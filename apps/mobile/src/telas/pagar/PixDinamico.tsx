@@ -1,4 +1,4 @@
-import { gerarId, type CobrancaPix } from '@pdv/shared';
+import type { CobrancaPix } from '@pdv/shared';
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -15,6 +15,7 @@ import { registrar } from '@/diagnostico/registro';
 import { mensagemDeErro } from '@/servicos/backend';
 import { provedoresPagamento, type CobrancaPix as CobrancaDemo, type SituacaoPix } from '@/servicos/provedoresPagamento';
 import { cores, textoMonograma } from '@/tema';
+import { novoId } from '@/util/ids';
 import { PROVEDORES } from '@/util/provedores';
 import { CabecalhoPagamento } from './CabecalhoPagamento';
 import { CartaoQr } from './CartaoQr';
@@ -100,8 +101,8 @@ function PixDinamicoServidor({
     setCarregando(true);
     setErro(null);
     try {
-      const vendaId = dados.carrinho.vendaIdAtual() ?? gerarId();
-      const pagamentoId = gerarId();
+      const vendaId = dados.carrinho.vendaIdAtual() ?? novoId();
+      const pagamentoId = novoId();
       const nova = await dados.backend.criarCobrancaIntegrada!({
         vendaId,
         pagamentoId,

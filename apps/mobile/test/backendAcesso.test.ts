@@ -10,6 +10,20 @@ const resposta = (status: number, body?: unknown) => new Response(body === undef
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe('acesso HTTP', () => {
+  it('inicia a autorização Mercado Pago na rota autenticada da API', async () => {
+    const autorizacao = { url: 'https://auth.mercadopago.com/authorization' };
+    const buscar = vi.fn().mockResolvedValue(resposta(201, autorizacao));
+    vi.stubGlobal('fetch', buscar);
+    const backend = new BackendHttp('https://api.example', () => 'sessao-de-teste');
+
+    await expect(backend.iniciarOAuthMercadoPago()).resolves.toEqual(autorizacao);
+    expect(buscar).toHaveBeenCalledWith('https://api.example/pagamentos/mercadopago/oauth/inicio', expect.objectContaining({
+      method: 'POST',
+      body: '{}',
+      headers: expect.objectContaining({ Authorization: 'Bearer sessao-de-teste', 'Content-Type': 'application/json' }),
+    }));
+  });
+
   it('envia prova na verificação antecipada sem credencial de outra sessão', async () => {
     const buscar = vi.fn().mockResolvedValue(resposta(204));
     vi.stubGlobal('fetch', buscar);

@@ -250,7 +250,7 @@ export class BackendHttp implements Backend {
   }
 
   iniciarOAuthMercadoPago(): Promise<InicioOAuthMercadoPago> {
-    return this.chamar('POST', '/pagamentos/mercadopago/oauth/iniciar', InicioOAuthMercadoPagoSchema, {});
+    return this.chamar('POST', '/pagamentos/mercadopago/oauth/inicio', InicioOAuthMercadoPagoSchema, { corpo: {} });
   }
 
   obterConexaoInfinitePay(): Promise<ConexaoInfinitePay> {

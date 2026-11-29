@@ -1,9 +1,9 @@
 # Matriz de testes automatizados do MVP
 
 - **Objetivo:** mostrar, por cenário e defeito já executados no piloto (F01–F19 e CPs 115–148), o que um teste automatizado já cobre, o que deve virar teste e o que só uma pessoa verifica.
-- **Data e sessão:** atualizado em 17/11/2026 na sessão de testes de F16 e F17 (CP 153, a registrar pelo supervisor), sobre o [CP 150](checkpoints-roadmap.md) (matriz criada na sessão M1, [CP 149](checkpoints-roadmap.md)).
+- **Atualização de 28/11/2026.** As regressões F01-g, F01-h e CP130-a passaram localmente. [CP 382C](checkpoints-roadmap.md#cp-382c-r5-troco-fechamento). [CP 382B](checkpoints-roadmap.md#cp-382b-r5-permissoes-android). [CP 382A](checkpoints-roadmap.md#cp-382a-r5-lanterna-camera).
 - **Regra:** só vale `coberto` quando o teste existe no repositório e está citado como `arquivo::teste`. Os arquivos `piloto*.test.ts` entregues na M1 existem e passam localmente; a execução completa no CI ainda não foi registrada.
-- **Contagem (118 itens, recontados nas tabelas em 17/11/2026; o cabeçalho anterior, 104, não incluía as linhas F15 do CP 152):** 82 `coberto`, 13 `automatizável`, 13 `somente humano`, 8 `backlog`, 1 `não aplicável`, 1 `executado no servidor` (F15-b). Nesta sessão: F17-e passou a `coberto`; entraram F16-d, F16-e, F16-f, F17-f, F17-g e F17-h (`coberto`) e F16-g e F17-i (`automatizável`: fluxos do driver entregues, execução no aparelho PENDENTE).
+- **Contagem de 118 itens.** 85 `coberto`, 10 `automatizável`, 13 `somente humano`, 8 `backlog`, 1 `não aplicável` e 1 `executado no servidor` (F15-b).
 
 ## Níveis (regra 5)
 
@@ -29,8 +29,8 @@ Arquivos entregues na M1: `apps/api/test/{pilotoCaixaValores,pilotoIsolamento,pi
 | F01-d | Leitura real de EAN com a câmera no APK com R8 | F01, CP 144 (S01) | somente humano | humano | — | Depende de câmera e embalagem físicas. |
 | F01-e | Lanterna acende | F01, CP 144 | somente humano | humano | — | Relato do usuário. |
 | F01-f | Bip único, sem duplicação | F01, CP 144/145 | somente humano | humano | — | Sem resposta registrada; continua pendente. |
-| F01-g | Manifesto instalado sem áudio, armazenamento amplo e biometria | F01, CP 143, CP 145 S02 | automatizável | unitário | planejado: verificação do `app.json` no gate `scripts/verificar-release-mobile.mjs` | Hoje só por `dumpsys package`. Nenhum teste cita `RECORD_AUDIO`. |
-| F01-h | "Ligar lanterna" ainda aparece com a câmera desligada | CP 146 | automatizável | unitário | planejado: `scannerCiclo.test.ts` | Não corrigido, baixo risco. |
+| F01-g | Manifesto instalado sem áudio, armazenamento amplo e biometria | F01, CP 143, CP 145 S02 | coberto | build e unitário | `scripts/test/operacao.test.mjs::manifesto final exige câmera e recusa gravação, armazenamento amplo e biometria` | O build verifica as permissões finais. O manifesto do APK 24 e o do AAB 25 assinado passaram localmente. |
+| F01-h | Lanterna disponível apenas enquanto a câmera está ativa | CP 146 | coberto | unitário | `apps/mobile/test/scannerCiclo.test.ts::oferece a lanterna somente enquanto a câmera está ativa` | Cobertura em componente com câmera simulada. Reteste físico da correção pendente. |
 | CP115-a | Crash nativo `addViewAt` ao salvar o primeiro produto com catálogo vazio | CP 115/117 | somente humano | humano | — | Intermitente, causa não provada, 1 tentativa sem recorrência na 0.1.12 (CP 143). Teste Jest não reproduz Fabric. |
 | CP115-b | Regressão: salvar o primeiro produto em conta nova sem entrada no buffer de crash | CP 115, CP 143 | automatizável | fluxo driver | planejado: `scripts/fluxos/` (produto primeiro, lê `logcat -b crash`) | **Fora da lista do item 3.** |
 | CP115-c | `useVoltar` (replace e back em quadros separados) e `removeClippedSubviews` das listas | CP 139 | automatizável | unitário | planejado em `apps/mobile/test` | **Fora da lista do item 3.** CP 139: nenhum teste cobre `useVoltar`. |
@@ -111,7 +111,7 @@ Arquivos entregues na M1: `apps/api/test/{pilotoCaixaValores,pilotoIsolamento,pi
 | CP129-a | Sangria recusada no primeiro toque não grava; a segunda é nova entrada | CP 129/130 | coberto | integração API | `caixaUsuario.test.ts::nega autoria forjada, saída sem permissão e fechamento incoerente sem alterar eventos` | Recusa não deixa evento. Texto do erro não guardado: veja CP129-b. |
 | CP129-b | Texto do erro da sangria não fica claro e não é guardado | CP 129/130 | automatizável | unitário | planejado: `apps/mobile/test/caixaTelas.test.ts` | **Fora da lista do item 3.** Achado de usabilidade. |
 | CP129-c | Dois avisos de falha sem texto no histórico (09h17 e 09h23) | CP 129 | somente humano | humano | — | Sem causa conhecida. |
-| CP130-a | Campo "Troco que permanece na gaveta" sem máscara de valor | CP 130 | automatizável | unitário | planejado: `apps/mobile/test/caixaTelas.test.ts` | **Fora da lista do item 3.** |
+| CP130-a | Troco que permanece na gaveta com máscara de valor | CP 130 | coberto | unitário | `apps/mobile/test/caixaTelas.test.ts::atalhos do troco exibem o valor inicial e zero com duas casas decimais` | A mesma suíte verifica a edição, a confirmação e os centavos enviados ao fechamento. |
 
 ## F13 — turno disputado e transferência
 

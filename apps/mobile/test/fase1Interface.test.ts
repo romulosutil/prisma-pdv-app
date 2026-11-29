@@ -12,6 +12,7 @@ vi.mock('react', async (original) => ({
   ...await original<typeof import('react')>(),
   useState: (value: unknown) => [typeof value === 'function' ? (value as () => unknown)() : value, vi.fn()],
   useEffect: vi.fn(),
+  useMemo: (calcular: () => unknown) => calcular(),
 }));
 vi.mock('expo-router', () => ({
   useRouter: () => ({ push: ui.push }),
@@ -49,8 +50,9 @@ vi.mock('@/dados/hooks', () => ({
   useAssinatura: () => ({ assinatura: null }),
   useConta: () => ({ perfil: null, primeiroNome: 'Ana' }),
   useDados: () => ({}),
+  useLicenca: () => ({ podeUsar: () => true }),
   usePreferencias: () => ({
-    preferencias: { conectados: { mercadopago: true, infinitepay: true } },
+    preferencias: { conectados: { mercadopago: true, infinitepay: true }, pixPadrao: 'mercadopago' },
     alterar: vi.fn(), definirConexao: ui.provider,
   }),
 }));
@@ -80,14 +82,28 @@ function elementos(node: React.ReactNode): React.ReactElement<any>[] {
   return [elemento, ...React.Children.toArray(elemento.props.children).flatMap(elementos)];
 }
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.unstubAllEnvs();
+});
 
 describe('cobrança manual na interface', () => {
   it('oferece Pix, cartão, dinheiro e divisão no checkout', () => {
+    vi.stubEnv('EXPO_PUBLIC_AMBIENTE', 'producao');
     const tiles = elementos(TelaCheckout()).filter((e) => e.type === TileMeio);
     expect(tiles.map((e) => e.props.titulo)).toEqual(['Pix', 'Cartão', 'Dinheiro', 'Dividir pagamento']);
     tiles[0]!.props.onPress();
     expect(ui.push).toHaveBeenCalledWith('/pagar/pix');
+  });
+
+  it('abre o Pix integrado com o Mercado Pago padrão em homologação e mantém o Pix manual', () => {
+    vi.stubEnv('EXPO_PUBLIC_AMBIENTE', 'homologacao');
+    const tiles = elementos(TelaCheckout()).filter((e) => e.type === TileMeio);
+    expect(tiles.slice(0, 2).map((e) => e.props.titulo)).toEqual(['Pix automático', 'Pix manual']);
+    tiles[0]!.props.onPress();
+    tiles[1]!.props.onPress();
+    expect(ui.push).toHaveBeenNthCalledWith(1, { pathname: '/pagar/pix', params: { provedor: 'mercadopago' } });
+    expect(ui.push).toHaveBeenNthCalledWith(2, '/pagar/pix');
   });
 
   it('mantém as opções manuais na divisão e encaminha o valor escolhido', () => {

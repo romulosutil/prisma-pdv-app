@@ -9,7 +9,7 @@ import { agendarConciliacaoPix } from '../src/jobsPagamentos';
 import { assinarManifesto, manifestoAssinatura } from '../src/pagamentos/assinaturaWebhook';
 import { criarCifradorPagamentos } from '../src/pagamentos/cifrador';
 import { ErroApi } from '../src/erros';
-import { ErroProvedorMp, lerPedido } from '../src/pagamentos/mercadoPago';
+import { criarProvedorMercadoPago, ErroProvedorMp, lerPedido } from '../src/pagamentos/mercadoPago';
 import { ambientePix, aplicarPedido, conciliarCobrancasPix, violacaoUnica } from '../src/servicos/cobrancasPix';
 import { abrirBanco, chamar, contaEmTeste, criarAmbiente, enviar, mutacao, NUMEROS, venda, type Ambiente } from './ajuda';
 import { ProvedorMercadoPagoSimulado } from './provedorMercadoPagoSimulado';
@@ -211,6 +211,28 @@ describe('criação da cobrança', () => {
     const salva = await linha(primeira.corpo.id);
     expect(salva).toMatchObject({ tentativas: 3, pedidoProvedorId: orderDe(primeira.pedido.pagamentoId), leaseAte: null, ultimoErro: null });
     expect((await eventos(salva.id)).map((e) => e.tipo).sort()).toEqual(['criada', 'falha_criacao', 'falha_criacao', 'pedido_criado']);
+  });
+
+  it.each([
+    ['UUID', '2066ca19-c6f1-498a-be75-1923005edd06', { requestIdProvedor: '2066ca19-c6f1-498a-be75-1923005edd06' }],
+    ['inválido', TOKEN_A, {}],
+    ['ausente', null, {}],
+  ] as const)('guarda o x-request-id %s somente no evento interno da criação', async (_caso, requestId, extra) => {
+    const dono = await contaEmTeste(amb);
+    await conectar(dono);
+    const mp = criarProvedorMercadoPago({
+      buscar: async () => Response.json({ errors: [{ code: 'invalid_users_involved', message: TOKEN_A }] }, {
+        status: 402,
+        headers: requestId === null ? undefined : { 'x-request-id': requestId },
+      }),
+    });
+    vi.spyOn(sim, 'criarPedidoPix').mockImplementationOnce(mp.criarPedidoPix);
+
+    const cobranca = await cobrar(dono);
+    expect(cobranca.corpo).toMatchObject({ estado: 'erro_provedor', pix: null });
+    expect(cobranca.corpo).not.toHaveProperty('requestIdProvedor');
+    const falha = (await eventos(cobranca.corpo.id)).find((evento) => evento.tipo === 'falha_criacao');
+    expect(falha?.dados).toEqual({ tentativa: 1, tipo: 'rejeitado', status: 402, codigo: 'invalid_users_involved', ...extra });
   });
 
   it('exige sessão, valor positivo, conexão da loja e e-mail do pagador configurado', async () => {

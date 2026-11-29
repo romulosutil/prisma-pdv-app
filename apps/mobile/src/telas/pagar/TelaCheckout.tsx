@@ -13,6 +13,7 @@ import { cores, raio, textoBotao } from '@/tema';
 import { useFoco } from '@/tema/useFoco';
 import { falarDinheiro } from '@/util/dinheiroFalado';
 import { CabecalhoPagamento } from './CabecalhoPagamento';
+import { useMeiosDisponiveis } from './meiosDisponiveis';
 import { TileMeio } from './TileMeio';
 import { useCobranca } from './useCobranca';
 
@@ -20,8 +21,10 @@ export function TelaCheckout() {
   const router = useRouter();
   const carrinho = useCarrinho();
   const { finalizar, ocupado } = useCobranca();
+  const { comProvedor, padrao } = useMeiosDisponiveis();
   const [itensAbertos, setItensAbertos] = useState(false);
 
+  const pixAutomatico = process.env.EXPO_PUBLIC_AMBIENTE === 'homologacao' && comProvedor && padrao?.id === 'mercadopago';
   const parcial = carrinho.pagoCentavos > 0;
   const quitado = carrinho.restanteCentavos === 0;
   const textoItens = carrinho.quantidade === 1 ? '1 item' : `${carrinho.quantidade} itens`;
@@ -58,7 +61,15 @@ export function TelaCheckout() {
             Como o cliente vai pagar?
           </Texto>
 
-          <TileMeio titulo="Pix" legenda="QR da sua chave Pix, você confirma" icone="pix" onPress={() => router.push('/pagar/pix')} />
+          {pixAutomatico ? (
+            <TileMeio
+              titulo="Pix automático"
+              legenda="QR Code e confirmação automática via Mercado Pago"
+              icone="pix"
+              onPress={() => router.push({ pathname: '/pagar/pix', params: { provedor: 'mercadopago' } })}
+            />
+          ) : null}
+          <TileMeio titulo={pixAutomatico ? 'Pix manual' : 'Pix'} legenda="QR da sua chave Pix, você confirma" icone="pix" onPress={() => router.push('/pagar/pix')} />
 
           <TileMeio
             titulo="Cartão"

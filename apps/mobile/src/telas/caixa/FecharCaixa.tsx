@@ -19,7 +19,7 @@ import { compararGaveta, mensagemDaFalhaAoFechar, textoDaGaveta, type ResultadoG
 import { registrar as registrarDiagnostico } from '@/diagnostico/registro';
 import { LinhaValor } from './LinhaValor';
 import { TelaDeValor } from './TelaDeValor';
-import { Campo } from '@/componentes/Campo';
+import { CampoPreco } from '@/componentes/CampoPreco';
 
 const VISUAL = {
   bate: { fundo: cores.folhaSoft, cor: cores.folha },
@@ -35,7 +35,7 @@ export function FecharCaixa() {
   const resumo = useResumoDoDia();
   const [contado, setContado] = useState<Centavos>(0);
   const [digitou, setDigitou] = useState(false);
-  const [trocoFica, setTrocoFica] = useState('0');
+  const [trocoFica, setTrocoFica] = useState<Centavos>(0);
   const [confirmando, setConfirmando] = useState(false);
   const [fechando, setFechando] = useState(false);
 
@@ -59,8 +59,7 @@ export function FecharCaixa() {
     if (!resultado) return;
     setFechando(true);
     try {
-      const fica = Number(trocoFica.replace(',', '.')) * 100;
-      await fechar(contado, Math.round(fica));
+      await fechar(contado, trocoFica);
       toast.mostrar(`Fechamento salvo. ${textoDaGaveta(resultado)}. Sincronize para confirmar no servidor.`, { tipo: 'sucesso' });
       router.replace('/caixa');
     } catch (erro) {
@@ -91,19 +90,20 @@ export function FecharCaixa() {
           setDigitou(true);
         }}
         depois={<View style={{ gap: 12 }}>
-          <Campo rotulo="Troco que permanece na gaveta (R$)" value={trocoFica} onChangeText={setTrocoFica} keyboardType="decimal-pad" ajuda={`O restante do valor contado será registrado como recolhido. A contagem é feita antes dessa destinação.`} />
+          <CampoPreco rotulo="Troco que permanece na gaveta" valorCentavos={trocoFica} onChange={setTrocoFica} />
+          <Texto estilo="legenda" cor={cores.ink2}>O restante do valor contado será registrado como recolhido. A contagem é feita antes dessa destinação.</Texto>
           <View style={estilos.atalhosTroco}>
             <Botao
               rotulo="Manter troco inicial"
               variante="terciario"
               tamanho="S"
-              onPress={() => setTrocoFica((caixa.abertura.trocoInicialCentavos / 100).toFixed(2).replace('.', ','))}
+              onPress={() => setTrocoFica(caixa.abertura.trocoInicialCentavos)}
             />
             <Botao
               rotulo="Zerar gaveta"
               variante="terciario"
               tamanho="S"
-              onPress={() => setTrocoFica('0')}
+              onPress={() => setTrocoFica(0)}
             />
           </View>
           {resultado ? <ResultadoDaContagem resultado={resultado} /> : null}

@@ -63,6 +63,7 @@ export class ErroProvedorMp extends Error {
     readonly status: number | null = null,
     readonly codigo: string | null = null,
     readonly repetirEmMs: number | null = null,
+    readonly requestIdProvedor: string | null = null,
   ) {
     super(`Mercado Pago: ${tipo}${status === null ? '' : ` (HTTP ${status}${codigo ? `, ${codigo}` : ''})`}`);
     this.name = 'ErroProvedorMp';
@@ -250,7 +251,13 @@ export function criarProvedorMercadoPago(opcoes: { buscar?: Buscar; baseUrl?: st
     if (res.ok) return corpo;
     const codigo = codigoDoErro(corpo);
     const segundos = Number(res.headers.get('retry-after'));
-    throw new ErroProvedorMp(falhaDoStatus(res.status, codigo), res.status, codigo, Number.isFinite(segundos) && segundos > 0 ? segundos * 1000 : null);
+    const requestId = res.headers.get('x-request-id');
+    const requestIdProvedor = requestId && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(requestId) ? requestId : null;
+    throw new ErroProvedorMp(
+      falhaDoStatus(res.status, codigo), res.status, codigo,
+      Number.isFinite(segundos) && segundos > 0 ? segundos * 1000 : null,
+      requestIdProvedor,
+    );
   }
 
   const caminhoPedido = (id: string) => `/v1/orders/${encodeURIComponent(id)}`;

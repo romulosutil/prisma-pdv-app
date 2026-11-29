@@ -3022,3 +3022,1868 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
 - **Limitações / pendências:**
   - Faltam ainda **8+** testadores válidos na lista (observando que endereços fora do domínio `@gmail.com` só funcionam no *opt-in* se estiverem vinculados como Conta Google na Play Store do aparelho) e o cumprimento dos **14 dias contínuos** após aceitação do **12º testador** e liberação pelo Google.
 - **Próximo passo:** informar os próximos **8+** e-mails de testadores (com Conta Google ativa na Play Store) para completar os **12+**, acompanhar a aprovação de **Teste fechado - Alpha** e registrar o link/data de entrada do 12º testador.
+
+<a id="cp-183-teste-fechado-grupo-google-testadores-26112026"></a>
+
+## CP 183 — Faixa `Teste fechado - Alpha` atualizada para Grupos do Google e links *opt-in* obtidos (26/11/2026)
+
+- **Data e etapa:** 26/11/2026, 22h54 (America/Sao_Paulo). R7 / Fase 1 — Configuração de testadores por Grupo do Google e obtenção dos links de participação do Teste Fechado (`Teste fechado - Alpha`), continua o [CP 182](#cp-182-teste-fechado-4-testadores-na-lista-21112026).
+- **Estado:** progresso **externo parcial no Play Console**. A publicação inicial da versão **`0.1.23 (24)`** em **`Teste fechado - Alpha`** já consta como **`Ativo` / `Versão disponível para testadores selecionados`** (lançamento em `21/11/2026, 20h23`). Na aba **Testadores**, a seleção foi alterada de **Listas de e-mails** (`Teste fechado MVP`) para **Grupos do Google** com o grupo configurado pelo usuário (sem gravar o endereço no repositório), links de participação Web e Android obtidos e **`1 mudança enviada para revisão`** em **Visão geral da publicação** (`Alterações em análise`). Ainda pendentes: aprovação dessa alteração de testadores pelo Google, adesão (*opt-in*) de **12+ testadores**, cumprimento dos **14 dias contínuos** e testes em Android físico (Play Billing real e pagamentos R\$ 1,00).
+- **Executado externamente no Google Play Console (`https://play.google.com`, `Prisma PDV` / `br.com.pdv.mobile`, conta `6759171071905571011`):**
+  - Conferido que **`Teste fechado - Alpha`** é a única faixa ativa de teste fechado (`Ativo · Última versão: 0.1.23 (24) · 1 país / região`; `Versão disponível para testadores selecionados`, `Data do lançamento: 21 de nov. 20:23`, com `Publicação gerenciada desativada` e última publicação em `21/11/2026`).
+  - Na aba **Testadores**, substituída a seleção **Listas de e-mails** (onde `Teste fechado MVP` aparecia com `8` usuários, mantida salva na conta) por **Grupos do Google**, inserindo o grupo informado pelo usuário e salvando (`"Changes updated"`).
+  - Conferidos os links oficiais da faixa na seção de participação: Web (`https://play.google.com/apps/testing/br.com.pdv.mobile`) e Android (`https://play.google.com/store/apps/details?id=br.com.pdv.mobile`).
+  - Em **Visão geral da publicação**, confirmado que apenas essa mudança de testadores constava pendente e executado **Enviar 1 mudança para revisão**, passando para **Alterações em análise** (verificações rápidas em andamento).
+- **Validações e verificações:**
+  - `BROWSER_HOST_FACTS` (subagente `49d214cc-eef0-4075-b2dd-db0e408b9e88`): `visited_origins: https://play.google.com`, `blocked_origins: none`.
+  - Captura final `final_step_25.png` inspecionada diretamente: confirma `Teste fechado - Alpha`, `Ativo · Última versão: 0.1.23 (24) · 1 país / região`, aba `Testadores`, opção `Grupos do Google` selecionada com o chip do grupo salvo e botões `Descartar`/`Salvar` desabilitados.
+  - Conferido que nenhum endereço de e-mail de testador, grupo privado ou segredo foi gravado no repositório; `git diff --check` aprovado após as edições documentais.
+- **Limitações / pendências:**
+  - A troca de **Listas de e-mails** para **Grupos do Google** ficou em **Alterações em análise** após o envio em **Visão geral da publicação**; o acesso pelo novo grupo depende da liberação dessa revisão pelo Google Play.
+  - Permanecem pendentes: adesão (*opt-in*) de **12+ testadores**, registro da data do 12º testador ativo para contagem dos **14 dias contínuos** e validação física completa (Play Billing real + pagamentos R\$ 1,00).
+- **Próximo passo:** acompanhar a aprovação da mudança em **Visão geral da publicação**, compartilhar o ícone (`builds/play-store/icon-play-512.png`) e os links de participação com os testadores do grupo e registrar a data em que os 12+ testadores estiverem ativos para contar os 14 dias.
+
+<a id="cp-184-teste-fechado-distribuicao-mundial-27112026"></a>
+
+## CP 184 — Distribuição mundial do teste fechado enviada ao Google Play (27/11/2026)
+
+- **Data e etapa:** 27/11/2026, 12h08 (America/Sao_Paulo). R7, publicação de `br.com.pdv.mobile` em `Teste fechado - Alpha`. Continuação do [CP 183](#cp-183-teste-fechado-grupo-google-testadores-26112026).
+- **Executado externamente:** o Console mostrava a versão `0.1.23 (24)` ativa com apenas Brasil segmentado. Foram selecionadas todas as opções da faixa, com o Brasil, mais 176 países/regiões e `Resto do mundo`. O Console passou a mostrar `178 países / regiões` e recebeu as duas mudanças de distribuição para revisão.
+- **Validação externa:** o [envio nº 3](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/publishing/submission-activity/3/details) confirma as duas mudanças com status `Em análise`. `Publicação gerenciada` está desativada. A atividade nº 2, da troca de testadores para o grupo, consta como `Publicado` em 26/11. A aba `Testadores` mantém `Grupos do Google` selecionado e o [link oficial de participação](https://play.google.com/apps/testing/br.com.pdv.mobile). A API de produção respondeu `HTTP 200` com `{"status":"ok"}` em `/saude` no reteste HTTPS fora da restrição de rede do shell.
+- **Limitações e pendências:** a aprovação da ampliação e a adesão ou instalação fora do Brasil ainda não foram confirmadas. `adb devices -l` não encontrou aparelho conectado para reproduzir a abertura do app. Não houve novo build, alteração na API ou aprovação de teste físico. O requisito de 12 participantes por 14 dias continua aberto.
+- **Próximo passo:** verificar a aprovação da expansão e confirmar participação, instalação e abertura a partir de uma conta Google Play de outro país que seja membro do grupo.
+
+<a id="cp-185-teste-fechado-distribuicao-mundial-publicada-27112026"></a>
+
+## CP 185 — Distribuição mundial do teste fechado publicada (27/11/2026)
+
+- **Data e etapa:** 27/11/2026, 12h17 (America/Sao_Paulo), horário de publicação exibido pelo Console. R7, `Teste fechado - Alpha`, versão `0.1.23 (24)`. Confirma o [CP 184](#cp-184-teste-fechado-distribuicao-mundial-27112026).
+- **Validação externa:** em `Detalhes do envio`, após recarregar a página, o Google Play Console mostra **Publicado** para o [envio nº 3](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/publishing/submission-activity/3/details). As duas mudanças são a adição de 176 países/regiões e a adição de `Resto do mundo` às opções existentes da faixa, que já incluíam o Brasil. A página do envio ficou aberta para o usuário.
+- **Limitações e pendências:** publicação da configuração de distribuição confirmada. Instalação e abertura fora do Brasil ainda precisam de teste físico. Os 12 participantes por 14 dias contínuos continuam pendentes.
+- **Próximo passo:** confirmar adesão, instalação e abertura em um Android com conta Google Play de outro país vinculada ao grupo de testadores. [Link de participação](https://play.google.com/apps/testing/br.com.pdv.mobile).
+
+<a id="cp-186-tentativa-teste-internacional-play-27112026"></a>
+
+## CP 186 — Verificação parcial do link e do aparelho para o teste internacional (27/11/2026)
+
+- **Data e etapa:** 27/11/2026, 14h47 (America/Sao_Paulo). R7, `Teste fechado - Alpha`, `0.1.23 (24)`. Continuação do [CP 185](#cp-185-teste-fechado-distribuicao-mundial-publicada-27112026).
+- **Verificação externa em navegador:** o [link de participação](https://play.google.com/apps/testing/br.com.pdv.mobile) mostrou `You are a tester` para a conta já autenticada. O link de download dessa página abriu uma resposta de página inexistente no navegador de desktop. O país da conta não foi verificado.
+- **Evidência no Android físico:** ADB no Samsung SM-S938B/Android 17 confirmou o pacote `br.com.pdv.mobile` na versão `0.1.23 (24)` já instalado por `com.android.vending`. O link foi encaminhado ao navegador do aparelho, que permaneceu com a tela bloqueada. O instalador registrado comprova a origem da instalação existente. A adesão internacional, uma nova instalação e a abertura não foram validadas.
+- **Próximo passo:** obter acesso a um Android desbloqueado com conta Google Play de outro país que já seja membro do grupo. Preferir um aparelho sem o Prisma PDV instalado para validar o download pela Play Store e a primeira abertura. Nenhum dado do app foi removido. O item de teste internacional permanece aberto.
+
+<a id="cp-187-teste-fisico-play-e-abertura-0123-27112026"></a>
+
+## CP 187 — Ficha indisponível na Play Store do Samsung e abertura da cópia instalada confirmada (27/11/2026)
+
+- **Data e etapa:** 27/11/2026, 14h50 (America/Sao_Paulo). R7, teste físico do Prisma PDV `0.1.23 (24)`, após o [CP 186](#cp-186-tentativa-teste-internacional-play-27112026).
+- **Validação em Android físico:** em Samsung SM-S938B/Android 17, a ficha de `br.com.pdv.mobile` abriu no aplicativo `com.android.vending` e exibiu `O item não foi encontrado.`. A cópia já presente, identificada pelo Android como instalada pela Play Store, iniciou do zero e mostrou `Prisma PDV` e o botão `Começar`. A atividade principal permaneceu em primeiro plano após a tela inicial carregar.
+- **Limitações e próximo passo:** o país da conta ativa não foi identificado durante a abertura da ficha e nenhum novo download foi iniciado. Conferir o país da conta e repetir do link de participação com conta de outro país, membro do grupo, em dispositivo apto a instalar. Nenhuma configuração de publicação ou dado do app foi alterado.
+
+<a id="cp-188-pais-da-conta-play-do-samsung-confirmado-27112026"></a>
+
+## CP 188 — Conta ativa da Play Store do Samsung confirmada como Brasil (27/11/2026)
+
+- **Data e etapa:** 27/11/2026, 14h52 (America/Sao_Paulo). R7, continuação do teste físico do [CP 187](#cp-187-teste-fisico-play-e-abertura-0123-27112026).
+- **Validação no aparelho:** na Play Store do Samsung, `Configurações > Geral > Preferências da conta e do dispositivo > País e perfis` mostrou `Brasil`. O erro da ficha observado no CP 187 ocorreu nessa conta. O emulador disponível usa uma imagem Google APIs sem Play Store habilitada. O Prisma PDV foi devolvido ao primeiro plano do Samsung após a consulta.
+- **Limitações e próximo passo:** uma conta estrangeira elegível não foi disponibilizada para a instalação real. Para completar o teste, usar a conta de outro país já incluída no Grupo do Google e um Android apto à instalação pela Play Store. Registrar o resultado do link, da instalação e da primeira abertura. O país da conta consultada não foi alterado.
+
+<a id="cp-189-erro-play-reproduzido-pelo-link-27112026"></a>
+
+## CP 189 — Erro da Play Store reproduzido pelo link de adesão (27/11/2026)
+
+- **Data e etapa:** 27/11/2026, 14h56 (America/Sao_Paulo). R7, investigação da distribuição de `0.1.23 (24)` em `Teste fechado - Alpha`. Continuação do [CP 188](#cp-188-pais-da-conta-play-do-samsung-confirmado-27112026).
+- **Validação externa em Android físico:** no Chrome do Samsung, o [link de adesão](https://play.google.com/apps/testing/br.com.pdv.mobile) mostrou `You are a tester`. Tocar no link de download dessa própria página abriu a Play Store nativa com `O item não foi encontrado`. O seletor da Play Store confirmou a mesma conta que o navegador de desktop reconhecia como participante. A origem Play Store da cópia existente também foi conferida por ADB.
+- **Limitações e próximo passo:** novo download bloqueado pela ficha. Conferir faixa, elegibilidade, catálogo e causas de distribuição no Console antes de alterar a configuração ou repetir a instalação. Nenhuma conta foi trocada e nenhum dado do app foi apagado.
+
+<a id="cp-190-integracoes-na-versao-0123-de-teste-27112026"></a>
+
+## CP 190 — Integrações presentes na versão 0.1.23 de teste e dependências de ativação (27/11/2026)
+
+- **Data e etapa:** 27/11/2026, 14h57 (America/Sao_Paulo). R6 e R7, auditoria solicitada antes da próxima implementação. Complementa os [CPs 165](#cp-165-n2-conectar-com-mercado-pago-oauth-no-servidor-e-gateways-do-lojista-18112026), [169](#cp-169-etapa-2-design-solar-balcao-maquininhas-pagamentos-e-play-billing-no-mobile-19112026), [180](#cp-180-aab-producao-0123-billing-830-gerado-e-verificado-21112026) e [185](#cp-185-teste-fechado-distribuicao-mundial-publicada-27112026).
+- **Artefatos conferidos:** `builds/pdv-producao-0.1.23-aab.aab` é a versão `0.1.23 (24)` publicada em `Teste fechado - Alpha` e aponta para `pdv-api`. O APK local `builds/pdv-homologacao-0.1.23.apk`, com a mesma versão, aponta para `pdv-api-homologacao`. SHA256 de ambos conferido contra os manifestos. Bundle Hermes do AAB conferido nas entradas do pacote e módulo nativo `PdvPlayBilling` encontrado no DEX dos dois artefatos. A referência de código na branch é `e31fe5b`. A abertura da cópia instalada pela loja no Samsung é evidência anterior do [CP 187](#cp-187-teste-fisico-play-e-abertura-0123-27112026).
+- **O que a versão entrega:** Mercado Pago com conexão OAuth por loja, Pix dinâmico e confirmação do servidor. Point permanece manual. InfinitePay com InfiniteTag, Checkout de Pix e cartão e confirmação via `payment_check`. InfiniteTap exige confirmação do operador e NSU ou código do comprovante. Stone e outras maquininhas têm registro manual identificado. Play Billing 8.3.0 inclui consulta de oferta, compra e restauração no app, com validação, confirmação e tratamento de notificações no servidor.
+- **Operação verificada externamente:** EasyPanel em leitura confirmou `pdv-api` no SHA `f689089` e `pdv-api-homologacao` em `e37e140`. A chave de cifra de pagamentos e a URL pública usada nos webhooks estavam ausentes nos dois serviços, assim como as credenciais OAuth/assinatura de webhook do Mercado Pago e a configuração de verificação e notificações do Play Billing. Sem a chave de cifra, os ambientes de cobrança de Mercado Pago e InfinitePay retornam indisponibilidade após autenticação, conforme `iniciarApi.ts`, `cobrancasPix.ts` e `cobrancasInfinitePay.ts`. Em ambos, `GET /saude` e `GET /auth/cadastro/configuracao` retornaram 200, `GET /assinatura/configuracao` retornou 200 com `modoGratuito: true` e `canal: disabled`, e os dois `GET /pagamentos/*/conexao` retornaram 401 sem sessão, confirmando a presença das rotas protegidas.
+- **Validação local:** 103 testes de API em seis suítes e 44 testes mobile em cinco suítes passaram. Cobertura dirigida a Pix, OAuth e vínculo por loja, Checkout InfinitePay, pagamentos manuais, Play Billing e persistência do checkout. Provedores simulados nos testes. Fora de pagamentos, a busca EAN com o catálogo próprio e Open Food Facts, Open Beauty Facts e Open Products Facts está implantada, com atribuição no app e evidência anterior em [CP 161](#cp-161-n1-producao-zerada-api-implantada-e-0119-com-atribuicao-18112026). A amostra física de 100 produtos e o p95 em 4G seguem abertos.
+- **Limites:** nenhum pagamento, compra de assinatura, recebimento na conta do lojista, estorno ou novo teste físico foi realizado nesta auditoria. Nenhuma mudança de código, build, configuração ou deploy e nenhum aceite de provedor ou do usuário. O novo download da Play segue em investigação no [CP 189](#cp-189-erro-play-reproduzido-pelo-link-27112026). O registro de conta de revisão no CP 175 comprova acesso de revisor, enquanto a compra/validação via Play continua pendente.
+- **Próximo passo:** começar pelo Mercado Pago no ambiente de homologação. Configurar a chave de cifra, a URL pública e o acesso do provedor para validar primeiro Pix em sandbox. Depois, testar OAuth e QR → pagamento → confirmação automática → venda sincronizada e conta recebedora no Android de teste. InfinitePay e Play Billing seguem em ciclos próprios. Stone e InfiniteTap continuam como registro manual até existir conector automático.
+
+<a id="cp-191-falta-adesao-ao-grupo-alpha-27112026"></a>
+
+## CP 191 — Conta do Samsung ainda não participa do Grupo do Google da faixa Alpha (27/11/2026)
+
+- **Data e etapa:** 27/11/2026, 14h59 (America/Sao_Paulo). R7, diagnóstico da distribuição de `0.1.23 (24)`. Continuação do [CP 189](#cp-189-erro-play-reproduzido-pelo-link-27112026).
+- **Validação externa:** Alpha ativa, versão disponível para testadores selecionados, lançamento completo, `178 de 178` países/regiões e um Grupo do Google vinculado. A faixa de teste interno está inativa e sem versões. No Google Groups, a mesma conta que a Play Store do Samsung está usando viu `Participar do grupo` e `Você não tem permissão para acessar o conteúdo` no grupo vinculado. A [documentação do Play Console](https://support.google.com/googleplay/android-developer/answer/9845334?hl=pt-BR) exige que a conta integre o grupo antes de aderir ao teste.
+- **Evidência adicional:** a cópia presente no Samsung foi instalada pela Play Store em 22/11, antes da troca da lista de e-mails pelo Grupo do Google. O Android suporta arquivamento com preservação dos dados do app. A cópia foi mantida instalada enquanto a ficha continua indisponível.
+- **Limitações e próximo passo:** a revisão automática bloqueou o botão `Participar do grupo` por falta de autorização explícita para a alteração de associação. Solicitar autorização, ingressar com a mesma conta, repetir o link de adesão e verificar download e abertura na Play Store. A associação e a faixa ainda não foram alteradas. A consulta ao catálogo de dispositivos exigiu termos adicionais e foi interrompida.
+
+<a id="cp-192-conta-samsung-inscrita-no-grupo-alpha-27112026"></a>
+
+## CP 192 — Conta do Samsung inscrita no Google Groups da faixa Alpha (27/11/2026)
+
+- **Data e etapa:** 27/11/2026, 15h07 (America/Sao_Paulo). R7, correção da condição de elegibilidade registrada no [CP 191](#cp-191-falta-adesao-ao-grupo-alpha-27112026).
+- **Executado externamente após autorização explícita:** a mesma conta usada na Play Store do Samsung ingressou no Grupo do Google vinculado ao teste fechado. Na inscrição, foi escolhido `Nenhum e-mail` e o perfil do Google não foi vinculado à exibição no grupo. O Google Groups confirmou a associação em `Minhas configurações de associação`, com a ação `Sair do grupo` disponível.
+- **Limitações e próximo passo:** associação confirmada no grupo. Reabrir o link oficial no Samsung e conferir se a Play Store já recebeu a elegibilidade. Download e abertura por esse fluxo ainda aguardam o reteste.
+
+<a id="cp-193-primeiro-reteste-apos-adesao-alpha-27112026"></a>
+
+## CP 193 — Primeiro reteste pela Play Store após a adesão ao grupo (27/11/2026)
+
+- **Data e etapa:** 27/11/2026, 15h09 (America/Sao_Paulo). R7, validação no Samsung SM-S938B/Android 17. Continuação do [CP 192](#cp-192-conta-samsung-inscrita-no-grupo-alpha-27112026).
+- **Validação externa:** o link de participação aberto no Chrome do Samsung mostrou `You are a tester`. O link de download na página abriu o aplicativo Play Store, que ainda exibiu `O item não foi encontrado`. Este foi o primeiro reteste, cerca de dois minutos após confirmar a associação ao grupo.
+- **Limitações e próximo passo:** o download permaneceu bloqueado nesse reteste. Renovar a sessão da loja e repetir o fluxo. A cópia já existente foi mantida instalada.
+
+<a id="cp-194-preparo-sandbox-mercado-pago-27112026"></a>
+
+## CP 194 — API preparada para o sandbox Pix do Mercado Pago (27/11/2026)
+
+- Em 27/11/2026, às 15h11 (America/Sao_Paulo), R6. Continua a conferência do [CP 190](#cp-190-integracoes-na-versao-0123-de-teste-27112026).
+- O código local da API aceita `PDV_MP_SANDBOX_TOKEN_SHA256` apenas com o endereço HTTPS de homologação e a chave de cifra de pagamentos. O cliente da Orders API confere o token antes de cada chamada. O sandbox usa o pagador de teste da documentação e `APRO`, com OAuth e chamadas à InfinitePay desativadas nesse modo. A configuração é opcional. Arquivos modificados em `apps/api/src/`, `apps/api/test/mercadoPagoUnidade.test.ts` e [roteiro N2](n2-pix-mercadopago.md). Base `e31fe5b`, sem commit deste lote.
+- A verificação de tipos da API passou. Os 93 testes de quatro suítes passaram, cobrindo credencial do sandbox, Pix, OAuth e InfinitePay com provedores simulados. O script que chama a Orders API parou antes da primeira requisição por falta de credencial de teste.
+- No EasyPanel, `pdv-api-homologacao` continuava em `e37e140`, com deploy automático desativado e variáveis de pagamento ausentes. O painel de integrações do Mercado Pago pediu login. O [roteiro oficial de teste Pix](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-orders/integration-test/pix) prevê QR em `waiting_transfer` e aprovação automática posterior. A API de homologação ainda aguarda implantação e configuração. Geração de QR, confirmação e sincronização externas não foram executadas. Nenhum pagamento, alteração de produção ou aceite.
+- Próximo passo é concluir o login no painel e obter o Access Token na seção **Credenciais de teste**. Com a credencial disponível, implantar e configurar `pdv-api-homologacao`, conectar a loja de teste, conferir o QR, acompanhar a confirmação e verificar o sync da venda.
+
+<a id="cp-195-ficha-play-alpha-e-abertura-restabelecidas-27112026"></a>
+
+## CP 195 — Ficha do teste fechado acessível e app aberto pela Play Store (27/11/2026)
+
+- **Data e etapa:** 27/11/2026, 15h14 (America/Sao_Paulo). R7, `0.1.23 (24)` em Samsung SM-S938B/Android 17. Continuação do [CP 193](#cp-193-primeiro-reteste-apos-adesao-alpha-27112026).
+- **Executado e validado no aparelho:** o cache da Play Store foi limpo por `Limpar cache` e confirmado em `0 B`. Às 15h13, seguir o link de download da página de adesão abriu `Prisma PDV (acesso antecipado)` na Play Store. O botão `Abrir` carregou a tela inicial `Prisma PDV` / `Começar`. A confirmação veio após a adesão ao grupo e a limpeza do cache. O efeito de cada etapa não foi isolado.
+- **Limitações e próximo passo:** a abertura foi da cópia já instalada. Validar novo download pela própria loja com arquivamento temporário, preservando dados do app.
+
+<a id="cp-196-reinstalacao-e-abertura-confirmadas-na-play-alpha-27112026"></a>
+
+## CP 196 — Reinstalação e abertura do Prisma PDV pela Play Store confirmadas (27/11/2026)
+
+- **Data e etapa:** 27/11/2026, 15h18 (America/Sao_Paulo). R7, teste fechado Alpha com `0.1.23 (24)` em Samsung SM-S938B/Android 17, conta Google Play registrada no Brasil. Continuação do [CP 195](#cp-195-ficha-play-alpha-e-abertura-restabelecidas-27112026).
+- **Validação física de ponta a ponta:** o APK foi arquivado pela função do Android que mantém os dados, com `installed=false` e sem caminho de APK ativo. Pelo [link oficial](https://play.google.com/apps/testing/br.com.pdv.mobile), a ficha de acesso antecipado mostrou `Restaurar` e, após acionar o botão, progresso de download e verificação do Play Protect. Ao concluir, foram encontrados quatro APKs instalados, `installerPackageName=com.android.vending`, `versionName=0.1.23`, `versionCode=24` e `lastUpdateTime` às 15h17. O botão `Abrir` da Play Store carregou `Prisma PDV` e `Começar` no aparelho. O Android manteve as referências ao armazenamento de dados do usuário durante a restauração. Os APKs de contingência e os arquivos temporários foram removidos após o sucesso.
+- **Limitações e próximo passo:** o reteste comprova novo download e abertura na conta do Samsung, por restauração com dados preservados. Falta repetir em conta Google Play de outro país e acompanhar o requisito de 12 participantes por 14 dias contínuos. Não houve alteração de versão, configuração da faixa ou código do app neste teste.
+
+<a id="cp-197-mercado-pago-validacao-adicional-27112026"></a>
+
+## CP 197 — Mercado Pago solicitou verificação adicional para criar a aplicação (27/11/2026)
+
+- Em 27/11/2026, às 15h18 (America/Sao_Paulo), R6. O usuário devolveu o navegador após o login solicitado no [CP 194 do sandbox](#cp-194-preparo-sandbox-mercado-pago-27112026).
+- Foram conferidas as duas páginas de integrações. A conta autenticada não apresentava uma aplicação Prisma PDV. A opção de criar aplicação levou à verificação adicional da identidade do titular. A criação não foi concluída e nenhuma credencial de outra aplicação foi usada.
+- A credencial de teste dedicada permanece pendente. Homologação, QR, confirmação e sync externos continuam em aberto. A conexão comercial vai usar a própria conta de cada lojista, conforme reafirmado pelo usuário. A integração presencial Point é a próxima frente autorizada para débito e crédito. [Guia do Point](https://www.mercadopago.com.br/developers/pt/docs/mp-point/payment-processing).
+- Próximo passo no Pix é concluir a verificação adicional no Mercado Pago. O código da integração de cartão pode avançar localmente enquanto esse acesso estiver pendente.
+
+<a id="cp-198-build-alpha-e-nota-de-atualizacao-27112026"></a>
+
+## CP 198 — Build Alpha conferida e texto da atualização preparado (27/11/2026)
+
+- **Data e etapa:** 27/11/2026, 15h25 (America/Sao_Paulo). R7, verificação do pacote e preparação do reteste internacional após o [CP 196](#cp-196-reinstalacao-e-abertura-confirmadas-na-play-alpha-27112026).
+- **Verificação local e evidência externa anterior:** o AAB mais recente e a configuração Android correspondem a `0.1.23 (24)`. O SHA256 do AAB coincide com o do [CP 180](#cp-180-aab-producao-0123-billing-830-gerado-e-verificado-21112026). O Play Console já exibia esse pacote como ativo em `Teste fechado - Alpha`, com `178 de 178` na distribuição publicada e confirmada no [CP 185](#cp-185-teste-fechado-distribuicao-mundial-publicada-27112026). A Play Store entregou o mesmo código de versão no Samsung no CP 196. A atualização de 27/11 foi de distribuição da build existente.
+- **Construído:** o [guia de teste fechado](play-console-teste-fechado.md) passou a apontar para a faixa vigente, o link de participação e o envio publicado. O texto de notas descreve a atualização do Play Billing na build e a data da expansão internacional.
+- **Limitações e próximo passo:** o usuário confirmou que não dispõe de uma conta Google Play de outro país. Instalação e abertura internacionais continuam pendentes. A conexão com o navegador expirou, inclusive após reiniciar a sessão de controle. Falta confirmar a tela atual das notas e gravar o texto no Console quando o acesso for restabelecido.
+
+<a id="cp-199-point-debito-credito-api-27112026"></a>
+
+## CP 199 — Débito e crédito no Mercado Pago Point implementados na API (27/11/2026)
+
+- Em 27/11/2026, às 15h30 (America/Sao_Paulo), R6. Trabalho local de cartão enquanto a autenticação adicional do [CP 197](#cp-197-mercado-pago-validacao-adicional-27112026) impede continuar no sandbox externo.
+- A API lista os terminais Point em modo PDV vinculados à conta Mercado Pago da loja. A order de débito ou crédito usa essa conta, o terminal e a chave de idempotência por pagamento. O cartão é processado no terminal. O sync aceita e vincula a cobrança confirmada para a mesma loja, venda, meio e valor. Solicitação de cancelamento assíncrono no terminal mantém a cobrança pendente. O novo fluxo é habilitado somente com a configuração local de sandbox preparada no CP 194.
+- Código em `apps/api/src/pagamentos/mercadoPago.ts`, `apps/api/src/servicos/cobrancasPix.ts`, `apps/api/src/servicos/sync.ts`, `apps/api/src/rotas/pagamentos.ts` e `packages/shared/src/contrato.ts`. A configuração da order Point utiliza o JSON de pedido existente, sem migração de banco. Sem novo APK, deploy ou commit neste lote.
+- Passaram 103 testes de API em cinco suítes e 2 testes do contrato shared. Os testes com terminal simulado cobrem débito, crédito, terminal por conta, repetição da order, cancelamento ainda pendente e push/pull da venda confirmada. A verificação de tipos da API, shared e mobile e `git diff --check` passaram.
+- Faltam a credencial dedicada, o fluxo Pix real no sandbox, a interface Point no caixa Android e a validação de débito e crédito com o provedor. Nenhuma ordem foi criada no Mercado Pago nesta sessão. O próximo passo é concluir a verificação adicional e executar primeiro o ciclo Pix em homologação. [Guia do Point](https://www.mercadopago.com.br/developers/pt/docs/mp-point/payment-processing) · [Terminal de teste](https://www.mercadopago.com.br/developers/pt/docs/mp-point/integration-test).
+
+<a id="cp-200-notas-alpha-atualizacao-de-distribuicao-publicadas-27112026"></a>
+
+## CP 200 — Notas da atualização de distribuição publicadas na faixa Alpha (27/11/2026)
+
+- **Data e etapa:** 27/11/2026, 15h31 (America/Sao_Paulo). R7, edição da versão `0.1.23 (24)` em `Teste fechado - Alpha`. Continuação do [CP 198](#cp-198-build-alpha-e-nota-de-atualizacao-27112026).
+- **Executado externamente:** as notas em `pt-BR` foram salvas com a descrição da expansão do teste em 27/11 para 178 países e regiões, usando o mesmo pacote Android `0.1.23` de código `24`. O texto mantém a descrição das funcionalidades da build e identifica a versão `8.3.0` da biblioteca de cobrança. O pacote e o lançamento exibido de 21/11 não foram alterados.
+- **Validação externa:** ao reabrir os [detalhes da versão ativa](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/tracks/4699275632427036422/releases/2/details), o Console exibiu o novo texto em `Notas da versão` e `Versão disponível para testadores selecionados`. A `Visão geral da publicação` não mostrou alterações aguardando revisão ou publicação. A ficha web do app abriu e mostrou 21/11 como data da versão, sem seção de notas visível.
+- **Limitações e próximo passo:** notas confirmadas na versão publicada no Console. A exibição das notas na Play Store nativa pode ser conferida no Samsung. A instalação internacional continua pendente de uma conta Google Play de outro país.
+
+<a id="cp-201-notas-confirmadas-na-play-store-do-samsung-27112026"></a>
+
+## CP 201 — Notas da faixa Alpha confirmadas na Play Store do Samsung (27/11/2026)
+
+- **Data e etapa:** 27/11/2026, 15h33 (America/Sao_Paulo). R7, confirmação externa das notas da build `0.1.23 (24)` após o [CP 200](#cp-200-notas-alpha-atualizacao-de-distribuicao-publicadas-27112026).
+- **Validação em Android físico:** a ficha `Prisma PDV (acesso antecipado)` foi aberta na Play Store do Samsung SM-S938B. A seção `Novidades` exibiu o texto salvo, incluindo a data 27/11/2026, as 178 opções de países e regiões e a indicação de que o pacote Android segue `0.1.23 (código 24)`.
+- **Resultado e próximo passo:** publicação das notas confirmada tanto no Console quanto para a conta testadora do Samsung. A evidência cobre uma conta Google Play no Brasil. O próximo teste de distribuição permanece a instalação e abertura com conta de outro país.
+
+<a id="cp-202-pix-roteiro-remoto-e-formulario-27112026"></a>
+
+## CP 202 — Roteiro Pix remoto validado com simulação e formulário do sandbox preparado (27/11/2026)
+
+- Em 27/11/2026, às 15h45 (America/Sao_Paulo), R6. O usuário concluiu a verificação adicional do [CP 197](#cp-197-mercado-pago-validacao-adicional-27112026). O formulário de criação de aplicação abriu com Checkout Transparente e API de Orders. Foi preparado o nome `Prisma PDV Sandbox`. O formulário exige autorização de uso de dados e declaração de conformidade com os Termos e Condições. A autorização foi solicitada ao usuário antes do envio. A aplicação ainda não foi criada.
+- `scripts/homologar-mercadopago-pix.mts` recebeu modo remoto restrito ao host de homologação, com cadastro por prova, cobrança, verificação do QR, reenvio idempotente, consulta, sync e vínculo. O valor de teste padrão remoto segue o exemplo de R$ 50,00 da documentação. Sem commit deste lote. [Roteiro oficial](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-orders/integration-test/pix).
+- O modo remoto foi exercitado com Fastify e PGlite locais e transportes simulados. Passaram as seis etapas, do cadastro de teste ao push e pull de uma venda, com QR fictício, transição `aguardando` → `paga` e vínculo da cobrança. A evidência `builds/n2-mercadopago-pix-roteiro-simulado.json` foi identificada como simulação local. O preflight sem credenciais recusou iniciar e `git diff --check` passou.
+- No EasyPanel, o serviço `pdv-api-homologacao` continuava em `e37e140`, com deploy automático desligado e sandbox desativado. O agendamento de backup de `pdv-postgres-homologacao` está habilitado. Nenhuma configuração, publicação ou cobrança real foi alterada. QR, confirmação automática e sync com o Mercado Pago aguardam credencial de teste e implantação.
+- Próximo passo é enviar o formulário após autorização, obter a credencial de teste, implantar e configurar somente a API de homologação e executar o roteiro contra o provedor de teste.
+
+<a id="cp-203-aplicacao-mercado-pago-sandbox-criada-27112026"></a>
+
+## CP 203 — Aplicação Prisma PDV Sandbox criada no Mercado Pago (27/11/2026)
+
+- Em 27/11/2026, às 15h47 (America/Sao_Paulo), R6. Após autorização explícita do usuário, a declaração foi marcada e o formulário preparado no [CP 202](#cp-202-pix-roteiro-remoto-e-formulario-27112026) foi enviado.
+- O painel do Mercado Pago confirmou a criação de `Prisma PDV Sandbox` como Checkout Transparente com API de Orders. O seletor mostrou **Teste** ativo e o painel exibiu as credenciais de teste. O Access Token foi acessado sem registrá-lo. [Aplicação no Mercado Pago](https://www.mercadopago.com.br/developers/panel/app/6176847304427710).
+- Esta evidência comprova a criação da aplicação. A implantação e o ciclo Pix externo ainda estão em preparação. Próximo passo é usar a credencial de teste na configuração de homologação e conferir QR, consulta autenticada e vínculo da venda.
+
+<a id="cp-204-pix-api-local-com-sandbox-externo-27112026"></a>
+
+## CP 204 — Pix confirmado no sandbox do Mercado Pago com a API local (27/11/2026)
+
+- Em 27/11/2026, às 15h50 (America/Sao_Paulo), R6. Continuação do [CP 203](#cp-203-aplicacao-mercado-pago-sandbox-criada-27112026). O roteiro usou o Access Token da aplicação de teste com a API Prisma local e PGlite em memória.
+- O Mercado Pago retornou um QR de teste para R$ 50,00, o mesmo pagamento foi reenviado sem duplicidade e a consulta autenticada confirmou `aguardando` → `paga` em 12 s. A API local aceitou a venda no push, devolveu uma ocorrência no pull e conferiu o vínculo e o valor pago. Evidência `builds/n2-mercadopago-pix-api-local-provedor.json`, sem credencial, código ou QR. A confirmação veio da consulta e nenhuma transferência real ocorreu.
+- Código do sandbox, contratos e roteiro fixados no commit `e470e02` para implantar a API de homologação. Este teste comprova o provedor externo com API local. A API hospedada ainda precisa ser configurada e receber o mesmo ciclo. Próximo passo é implantar exclusivamente em `pdv-api-homologacao` e repetir o teste por HTTPS.
+
+<a id="cp-205-configuracao-pix-homologacao-deploy-27112026"></a>
+
+## CP 205 — Sandbox Pix configurado e deploy de homologação solicitado (27/11/2026)
+
+- Em 27/11/2026, às 15h53 (America/Sao_Paulo), R6. Continua o [CP 204](#cp-204-pix-api-local-com-sandbox-externo-27112026). Commit `e470e02` publicado apenas em `codex/pdv-homologacao-real`. [CI 46052781847](https://github.com/romulosutil/prisma-pdv-app/actions/runs/46052781847) disparado com deploy de produção desativado.
+- EasyPanel recebeu a chave de cifra de homologação, a URL pública de homologação e o SHA256 do Access Token de teste. A leitura confirmou as 14 variáveis anteriores preservadas e as três adições somente em `pdv-api-homologacao`, com autoDeploy desligado. O backup local manual `pdv-pre-pix-sandbox-e470e02` foi solicitado ao agendamento existente de `pdv-postgres-homologacao`; conclusão do backup ainda não conferida.
+- O deploy de `pdv-api-homologacao` foi solicitado. A prontidão do contêiner e o fluxo Pix remoto ainda estão em validação. Produção foi preservada. Próximo passo é comprovar o novo contêiner por HTTPS e executar o roteiro com uma loja descartável.
+
+<a id="cp-206-pix-homologacao-implantada-e-retry-email-27112026"></a>
+
+## CP 206 — API de homologação implantada e primeira tentativa remota interrompida no e-mail (27/11/2026)
+
+- Em 27/11/2026, às 15h55 (America/Sao_Paulo), R6. Continua o [CP 205](#cp-205-configuracao-pix-homologacao-deploy-27112026). EasyPanel confirmou `e470e02` em `pdv-api-homologacao`. HTTPS retornou saúde 200 e a nova rota protegida de terminais 401 sem sessão. O [CI 46052781847](https://github.com/romulosutil/prisma-pdv-app/actions/runs/46052781847) estava em andamento.
+- A preparação da loja descartável parou ao consultar a caixa de teste Mail.tm, com HTTP 429. A tentativa remota encerrou antes de cadastrar a loja ou criar cobrança no Mercado Pago. A validação do [CP 204](#cp-204-pix-api-local-com-sandbox-externo-27112026) continua comprovada para API local e sandbox externo.
+- Próximo passo é repetir o cadastro com espera progressiva respeitando o limite do serviço de e-mail e executar o ciclo remoto completo. A configuração do sandbox já está ativa na homologação. Produção preservada.
+
+<a id="cp-207-pix-remoto-qr-com-confirmacao-pendente-27112026"></a>
+
+## CP 207 — Pix remoto gerou QR e ficou aguardando confirmação no Mercado Pago (27/11/2026)
+
+- Em 27/11/2026, às 16h00 (America/Sao_Paulo), R6. O [CI 46052781847](https://github.com/romulosutil/prisma-pdv-app/actions/runs/46052781847) concluiu com sucesso para `e470e02`. Após retentar o e-mail de teste com intervalo maior, a API hospedada cadastrou a loja descartável, conectou a credencial de teste, criou QR de R$ 50,00 e devolveu a mesma cobrança no reenvio.
+- A cobrança permaneceu `aguardando` na janela de 70 s e constou como `Ação requerida` no painel Teste. O roteiro encerrou antes do push. A primeira evidência foi preservada em `builds/n2-mercadopago-pix-homologacao-primeira-espera.json`. A confirmação automática e o vínculo já passaram com a API local no [CP 204](#cp-204-pix-api-local-com-sandbox-externo-27112026).
+- Próximo passo é verificar a order no painel e repetir com uma janela maior. A validação externa da confirmação e da sincronização na API hospedada permanece aberta.
+
+<a id="cp-208-pix-sandbox-ponta-a-ponta-homologacao-27112026"></a>
+
+## CP 208 — Pix do Mercado Pago aprovado de ponta a ponta em homologação (27/11/2026)
+
+- Em 27/11/2026, às 16h04 (America/Sao_Paulo), R6. Reteste após os [CPs 206](#cp-206-pix-homologacao-implantada-e-retry-email-27112026) e [207](#cp-207-pix-remoto-qr-com-confirmacao-pendente-27112026). `pdv-api-homologacao` executou `e470e02` e o [CI 46052781847](https://github.com/romulosutil/prisma-pdv-app/actions/runs/46052781847) foi aprovado. Somente o ambiente de homologação recebeu a configuração.
+- Por HTTPS, o roteiro criou uma loja descartável, conectou a credencial de teste cifrada e recebeu do Mercado Pago um QR Pix de R$ 50,00 de teste. A repetição da criação devolveu a mesma cobrança. O sandbox aprovou automaticamente e a consulta autenticada da API levou o estado de `aguardando` a `paga`, 5,7 s depois de registrado o QR, sem intervenção no painel ou webhook.
+- A API aceitou a venda e o reenvio da mesma mutação. O `sync/pull` retornou uma única venda, com pagamento Mercado Pago integrado de R$ 50,00. A consulta à cobrança confirmou o vínculo e o valor pago. As seis etapas do roteiro passaram. Evidência `builds/n2-mercadopago-pix-homologacao.json` e histórico da primeira espera preservado separadamente. [Procedimento de teste Pix do provedor](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-orders/integration-test/pix).
+- Validação externa por HTTP, em sandbox, com a credencial da loja de teste. OAuth do lojista, validação física no Android, webhook e transações de produção seguem pendentes. Próximo passo é validar o mesmo fluxo pelo Android e a conexão OAuth do próprio lojista.
+
+<a id="cp-209-oauth-credenciais-ativacao-pendente-27112026"></a>
+
+## CP 209 — Mercado Pago exige ativação no painel para liberar chaves OAuth (27/11/2026)
+
+- Em 27/11/2026, às 16h08 (America/Sao_Paulo), R6. Após o [CP 208](#cp-208-pix-sandbox-ponta-a-ponta-homologacao-27112026), o usuário solicitou OAuth e o ciclo Pix no Android com a conta do lojista.
+- No [painel Prisma PDV Sandbox](https://www.mercadopago.com.br/developers/panel/app/6176847304427710), a área Produção exibe o formulário de ativação que libera Client ID e Client Secret. O formulário pede setor, site e novo aceite. Foi solicitada autorização explícita para a ativação e o aceite. O formulário ficou aberto, sem envio. A autorização anterior era para a criação da aplicação.
+- A API de homologação permanece com o sandbox de token direto comprovado no CP 208. A preparação local pode avançar, com OAuth restrito às credenciais de teste. Próximo passo é cadastrar o callback e configurar as chaves após o aceite, conectar uma conta vendedora de teste e repetir QR, confirmação e sync no Android.
+
+<a id="cp-210-oauth-sandbox-preparado-e-apk-no-samsung-27112026"></a>
+
+## CP 210 — API preparada para OAuth de teste e APK aberto no Samsung (27/11/2026)
+
+- Em 27/11/2026, às 16h16 (America/Sao_Paulo), R6. Após o [CP 209](#cp-209-oauth-credenciais-ativacao-pendente-27112026), a API passou a aceitar o modo OAuth de teste no deploy hospedado com a configuração de sandbox e o callback exato de homologação. A troca e a renovação aceitam somente resposta com `live_mode=false` e vendedor identificado. O Pix usa o token OAuth da loja. O modo token direto continua com a credencial de teste fixada.
+- Em `apps/api/src/rotas/pagamentos.ts`, a consulta autenticada do InfinitePay desativado retorna conexão vazia para a tela de Maquininhas carregar a conexão do Mercado Pago. As operações do InfinitePay no sandbox continuam desativadas. Mudanças locais em `apps/api/src/{configuracao,deps,iniciarApi}.ts`, `servicos/{conexoesMercadoPago,oauthMercadoPago,cobrancasPix}.ts`, `rotas/pagamentos.ts` e testes de OAuth e InfinitePay.
+- Validação local com `tsc --noEmit` e 101 testes aprovados em quatro suítes de OAuth, Mercado Pago, Pix e InfinitePay. Os novos cenários cobrem QR com OAuth simulado, rejeição de credenciais sem confirmação de teste e bloqueio de uma renovação que devolve credencial de produção. Alterações ainda no workspace.
+- A execução ampla da API ficou sem resultado consolidado no ambiente restrito. As duas suítes que falharam ao usar SMTP local foram repetidas com acesso a localhost e passaram com 45 testes.
+- O APK `builds/pdv-homologacao-0.1.23.apk` (`br.com.pdv.mobile.homologacao`, versão 0.1.23, código 24) foi instalado e aberto no Samsung SM-S938B. Evidência física de instalação e abertura via ADB. O ciclo Pix OAuth no aparelho segue pendente.
+- Aguardar autorização e dados do formulário do Mercado Pago. Depois de obter as chaves, implantar na homologação, conectar a conta vendedora de teste pelo Android e verificar QR, confirmação automática e venda sincronizada.
+
+<a id="cp-211-oauth-autorizado-e-candidato-no-ci-27112026"></a>
+
+## CP 211 — Ativação autorizada e candidato OAuth em validação no CI (27/11/2026)
+
+- Em 27/11/2026, às 16h26 (America/Sao_Paulo), R6. O usuário autorizou a ativação e o aceite dos termos da aplicação Prisma PDV Sandbox. O site e o setor chegaram como marcadores de texto. A URL e o setor exatos foram solicitados. O formulário segue pendente de envio.
+- A preparação da API do [CP 210](#cp-210-oauth-sandbox-preparado-e-apk-no-samsung-27112026) foi publicada no commit `c9549a8` da branch `codex/pdv-homologacao-real`. O [CI 46056839222](https://github.com/romulosutil/prisma-pdv-app/actions/runs/46056839222) foi iniciado com `deploy_producao=false`. Tipos e 101 testes focados haviam passado no workspace.
+- Próximo passo é verificar o CI e o serviço de homologação. Após receber os dois dados de cadastro, ativar a aplicação, registrar o callback, configurar as chaves e testar o ciclo Pix com a conta vendedora de teste no Android.
+
+<a id="cp-212-mercado-pago-setor-selecionado-e-site-exigido-27112026"></a>
+
+## CP 212 — Setor selecionado e URL obrigatória para ativar no Mercado Pago (27/11/2026)
+
+- Em 27/11/2026, às 16h29 (America/Sao_Paulo), R6. Complemento do [CP 211](#cp-211-oauth-autorizado-e-candidato-no-ci-27112026). O usuário informou setor de tecnologia e que o produto ainda não tem site oficial. Foi selecionado `Serviços de informática`, a opção correspondente no painel. Marcado o aceite autorizado, o botão de ativação continua desabilitado com o site vazio. Formulário aberto e sem envio.
+- A página de privacidade cadastrada no Google Play respondeu HTTPS 200, com HTML do Prisma PDV. Foi consultado se ela pode ser usada no campo Site. [Procedimento de ativação do Mercado Pago](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-orders/go-to-production).
+- A conferência do EasyPanel identificou `aladdin/pdv-api-homologacao`, branch exclusiva de homologação, deploy automático desativado, commit `e470e02` e nenhuma chave OAuth instalada. O [CI 46056839222](https://github.com/romulosutil/prisma-pdv-app/actions/runs/46056839222) do candidato `c9549a8` estava executando testes com PostgreSQL.
+- Próximo passo é concluir o CI e verificar a implantação de homologação. Para liberar o OAuth e fazer o teste no Android, ainda é necessário enviar uma URL autorizada no formulário, obter as chaves e configurar o callback.
+
+<a id="cp-213-candidato-oauth-aprovado-e-validacao-de-conta-27112026"></a>
+
+## CP 213 — CI aprovou o candidato OAuth e Mercado Pago pediu validação da conta (27/11/2026)
+
+- Em 27/11/2026, às 16h33 (America/Sao_Paulo), R6. Após o [CP 212](#cp-212-mercado-pago-setor-selecionado-e-site-exigido-27112026), o usuário autorizou a página de privacidade do Prisma PDV no campo Site. O formulário com setor `Serviços de informática` e aceite autorizado foi enviado. O provedor abriu `Valide que esta é a sua conta` e pediu para escolher o método de recebimento do código. Ativação e chaves ainda sem confirmação.
+- O [CI 46056839222](https://github.com/romulosutil/prisma-pdv-app/actions/runs/46056839222) concluiu com sucesso para `c9549a8`, com produção desabilitada. Após solicitar o deploy, o painel de `aladdin/pdv-api-homologacao` passou a indicar `c9549a8` e `/saude` respondeu HTTPS 200 com `status=ok`. A configuração ainda mantém apenas o token direto de sandbox.
+- Próximo passo é retornar da validação da conta no Mercado Pago, conferir a ativação, cadastrar o callback e configurar as chaves de teste em `pdv-api-homologacao`. Falta validar no Android a conexão OAuth, o QR, a confirmação automática e a venda sincronizada.
+
+<a id="cp-214-mercado-pago-ativado-e-callback-oauth-salvo-27112026"></a>
+
+## CP 214 — Aplicação Mercado Pago ativada e callback OAuth salvo (27/11/2026)
+
+- Em 27/11/2026, às 18h23 (America/Sao_Paulo), R6. Na retomada do [CP 213](#cp-213-candidato-oauth-aprovado-e-validacao-de-conta-27112026), o usuário concluiu a validação. O painel reabriu o formulário e o mesmo cadastro autorizado foi reaplicado. O Mercado Pago confirmou `Ambiente de produção ativado!` para a aplicação Prisma PDV Sandbox.
+- Nas configurações da aplicação, foi salvo `https://aladdin-pdv-api-homologacao.jicnzg.easypanel.host/pagamentos/mercadopago/oauth/retorno` como único callback e `Sim` para PKCE. Depois de salvar, o painel voltou à integração. A configuração do servidor e o teste com o Android ainda estão pendentes.
+- Próximo passo é transferir as chaves da aplicação para o serviço exclusivo de homologação, solicitar `test_token=true` e usar uma conta vendedora de teste para verificar conexão, geração do QR, confirmação automática e sincronização da venda.
+
+<a id="cp-215-chaves-oauth-configuradas-na-homologacao-27112026"></a>
+
+## CP 215 — OAuth de teste configurado no serviço de homologação (27/11/2026)
+
+- Em 27/11/2026, às 18h29 (America/Sao_Paulo), R6. Depois do [CP 214](#cp-214-mercado-pago-ativado-e-callback-oauth-salvo-27112026), as chaves OAuth foram transferidas em memória diretamente ao ambiente de `aladdin/pdv-api-homologacao`, commit `c9549a8`. Foram configurados Client ID, Client Secret, callback HTTPS, `PDV_MP_OAUTH_PKCE=true` e `PDV_MP_OAUTH_TEST_TOKEN=true`. Conferência do painel confirmou as entradas novas e a preservação das variáveis anteriores. A transferência temporária foi encerrada.
+- O teste HTTPS pós-deploy confirmou `/saude` 200 e callback sem `state` 400 com `Cache-Control: no-store`. O APK 0.1.23, versão de código 24, abriu no Samsung físico SM-S938B na tela de boas-vindas. A caixa de e-mail descartável retornou HTTP 429 na preparação da loja de teste.
+- Próximo passo é preparar a loja descartável e entrar pelo Android, autorizar com a conta de vendedor de teste e acompanhar QR, confirmação automática e sincronização da venda. As verificações HTTP deste registro não exercitaram uma concessão OAuth nem uma cobrança.
+
+<a id="cp-216-inicio-oauth-externo-e-loja-de-teste-preparada-27112026"></a>
+
+## CP 216 — Início OAuth validado por HTTPS e loja de teste criada (27/11/2026)
+
+- Em 27/11/2026, às 18h36 (America/Sao_Paulo), R6. Após o [CP 215](#cp-215-chaves-oauth-configuradas-na-homologacao-27112026), o cadastro de uma loja descartável em `pdv-api-homologacao` passou por verificação de e-mail com uma caixa alternativa ao Mail.tm. A chamada autenticada `POST /pagamentos/mercadopago/oauth/inicio` respondeu HTTP 201 com `auth.mercadopago.com/authorization`, `response_type=code`, callback e desafio PKCE S256. A conta de teste gerada no painel do provedor foi preparada para o login do vendedor.
+- No Samsung físico, o APK 0.1.23 chegou à tela de login. A execução no aparelho foi interrompida devido ao uso concorrente. Foi criado um emulador Android 35 isolado para o restante do teste. A evidência deste registro é HTTP autenticado e abertura das telas de acesso no Android físico.
+- Próximo passo é entrar no emulador, concluir a concessão OAuth com o vendedor de teste e verificar o QR, a confirmação e a sincronização.
+
+<a id="cp-217-emulador-isolado-e-build-x86-27112026"></a>
+
+## CP 217 — Emulador isolado pronto e build x86 de homologação iniciado (27/11/2026)
+
+- Em 27/11/2026, às 18h38 (America/Sao_Paulo), R6. Na continuação do [CP 216](#cp-216-inicio-oauth-externo-e-loja-de-teste-preparada-27112026), foi criado o emulador isolado `pdv-oauth-homologacao` com Android 35. O APK 0.1.23 ARM instalou, mas encerrou ao carregar a biblioteca nativa do React Native no emulador. A versão ARM havia aberto no Samsung.
+- Foi iniciado `scripts/build-android.ps1 -Perfil homologacao -Emulador` para gerar APK `x86_64` com o mesmo perfil de API, em arquivo próprio para emulador. O Samsung continuava em uso. QR e sincronização via Android ainda pendentes.
+
+<a id="cp-218-build-x86-retomado-e-chrome-aguarda-aceite-27112026"></a>
+
+## CP 218 — Build x86 retomado com o JDK instalado e navegador aguarda aceite (27/11/2026)
+
+- Em 27/11/2026, às 18h43 (America/Sao_Paulo), R6. O script do [CP 217](#cp-217-emulador-isolado-e-build-x86-27112026) apontou para um diretório de JDK 17 que já não existe. Foi retomado com o JDK 17.0.21 instalado, em cópia temporária do script para manter o original do repositório. O Gradle avançou para as tarefas nativas e o bundle de release.
+- A URL de autorização da loja descartável foi aberta no Chrome do emulador isolado. Na primeira execução, o navegador apresentou os Termos de Serviço antes da navegação. O aceite foi solicitado ao usuário. O teste também pode seguir no Samsung se o aparelho for liberado. A janela com os termos ficou aberta.
+- Próximo passo é confirmar o APK x86, entrar pelo Android, autorizar a conta de teste no Mercado Pago e acompanhar QR, confirmação automática e sync.
+
+<a id="cp-219-login-da-loja-pix-no-samsung-27112026"></a>
+
+## CP 219 — Loja de teste autenticada no Samsung (27/11/2026)
+
+- Em 27/11/2026, às 18h49 (America/Sao_Paulo), R6. O Samsung voltou à tela inicial. O teste retomou no APK homologação 0.1.23 ARM e dispensou o aceite do Chrome no emulador, que fica pendente e fora deste percurso. O Samsung solicitou o código de acesso, autenticou a loja descartável e abriu o painel da loja e `Ajustes`.
+- Evidência física de login por código com a loja criada no [CP 216](#cp-216-inicio-oauth-externo-e-loja-de-teste-preparada-27112026). Próximo passo é abrir `Maquininhas e pagamentos`, iniciar a autorização da conta vendedora de teste e conferir QR, confirmação e venda sincronizada.
+
+<a id="cp-220-samsung-revelou-rota-e-recarga-oauth-incorretas-27112026"></a>
+
+## CP 220 — Teste no Samsung revelou rota e atualização incorretas no APK (27/11/2026)
+
+- Em 27/11/2026, às 18h53 (America/Sao_Paulo), R6. Após o [CP 219](#cp-219-login-da-loja-pix-no-samsung-27112026), o APK ARM chegou a `Maquininhas e pagamentos`, mas mostrou um aviso de rede e alternou o carregamento. A API retornou HTTP 200 nos estados de conexão Mercado Pago e InfinitePay na mesma loja.
+- A análise do app mostrou duas causas locais. `BackendHttp` chamava `/oauth/iniciar` enquanto a API registra `/oauth/inicio`. Além disso, a tela dependia de `definirConexao`, que recebia uma nova função a cada renderização e disparava repetidamente o efeito de consulta. Foram ajustados o endpoint com JSON vazio, a estabilidade da função e o teste de contrato HTTP no mobile. Falta gerar e validar o APK corrigido no Samsung.
+- O build x86_64 do [CP 218](#cp-218-build-x86-retomado-e-chrome-aguarda-aceite-27112026) concluiu com verificação estática de release e destino de homologação. Artefato `builds/pdv-homologacao-0.1.23-emulador.apk`, anterior a esta correção. O teste atual segue pelo Samsung.
+
+<a id="cp-221-vendedor-de-teste-autenticado-e-consentimento-pendente-27112026"></a>
+
+## CP 221 — Vendedor autenticado no Samsung e consentimento OAuth pendente (27/11/2026)
+
+- Em 27/11/2026, às 18h59 (America/Sao_Paulo), R6. Enquanto o APK ARM corrigido do [CP 220](#cp-220-samsung-revelou-rota-e-recarga-oauth-incorretas-27112026) estava em build, a URL da API foi aberta no Samsung como validação independente. Mercado Pago recebeu a seleção de Brasil, autenticou o vendedor fictício e exibiu `Autorize a conexão do aplicativo Prisma PDV Sandbox`.
+- A tela informa o aceite dos Termos e Condições da conexão e as permissões sobre perfil, movimentações, pagamentos, cancelamentos e devoluções da conta vendedora de teste. Foi solicitado o aceite para o botão `Autorizar`. O botão ainda não foi acionado.
+- A correção mobile passou em `tsc --noEmit` e nos 16 testes da suíte `backendAcesso.test.ts`, incluindo a rota OAuth usada pelo app. A autorização OAuth, o callback com concessão, a geração do QR, a confirmação automática e a venda sincronizada ainda precisam de validação externa no Samsung.
+- Próximo passo é instalar o APK ARM corrigido, iniciar a autorização pelo próprio app e fazer o teste de venda após o aceite no Mercado Pago. Uma nova autorização deve ser iniciada se o estado expirar.
+
+<a id="cp-222-apk-corrigido-chegou-ao-consentimento-oauth-no-samsung-27112026"></a>
+
+## CP 222 — APK corrigido chegou ao consentimento OAuth no Samsung (27/11/2026)
+
+- Em 27/11/2026, às 19h04 (America/Sao_Paulo), R6. Após os [CPs 220](#cp-220-samsung-revelou-rota-e-recarga-oauth-incorretas-27112026) e [221](#cp-221-vendedor-de-teste-autenticado-e-consentimento-pendente-27112026), foi gerado e instalado no Samsung o APK corrigido `builds/pdv-homologacao-0.1.23-oauth.apk`, versão 0.1.23, código 24, pacote `br.com.pdv.mobile.homologacao`. SHA-256 `56fae023b083ee327e136844eea89bdce98ea558f9f72faa7c3f5b0b871d4fac`. Build Gradle e inspeção estática de assinatura, pacote e URL de homologação passaram.
+- Validação local do mobile concluída com TypeScript e **681 testes em 84 suítes**. A primeira execução em ambiente restrito falhou nas cinco rotinas com servidor de teste em localhost. A suíte de sincronização isolada e a execução completa com acesso a localhost passaram.
+- Evidência física do APK corrigido. A sessão da loja foi preservada, a tela `Maquininhas e pagamentos` carregou, o botão `Conectar com Mercado Pago` ficou ativo sem aviso de rede e abriu o navegador Android. Após selecionar Brasil, o provedor mostrou o consentimento do Prisma PDV Sandbox para o vendedor de teste.
+- Aguardar confirmação do aceite dos termos dessa conexão antes de clicar em `Autorizar`. Depois, validar a concessão no callback, QR Pix, confirmação automática e venda sincronizada. A versão com as correções está no workspace e no Samsung.
+
+<a id="cp-223-rotina-diaria-teste-fechado-27112026"></a>
+
+## CP 223 — Rotina diária de teste fechado criada (27/11/2026)
+
+- Em 27/11/2026, às 19h25 (America/Sao_Paulo), R7. O usuário solicitou busca de testadores e participação recíproca nos testes, diariamente neste horário, pelo Samsung via depuração Wi-Fi.
+- O ADB fora do ambiente restrito identificou o Samsung SM-S938B conectado por Wi-Fi. Foram identificados os aplicativos Swaptest e 12testers instalados. Uma tentativa de abrir o Swaptest foi seguida pela observação de outro aplicativo em uso na tela; a operação foi interrompida para preservar a sessão. Nenhum convite aceito ou teste de terceiros concluído nesta rodada.
+- Criada automação diária às 19h25 neste chat para verificar disponibilidade do aparelho, compromissos e testadores, executar testes reais e registrar evidências. A execução depende da disponibilidade do Codex, da conexão e do aparelho. Não há nova comprovação do total de participantes ou da contagem dos 14 dias.
+- Próximo passo: com o Samsung disponível e conectado, inspecionar os convites e compromissos no Swaptest e no 12testers, participar dos testes adequados e conferir a contagem no Play Console. O teste fechado permanece em andamento.
+
+<a id="cp-224a-retorno-oauth-recusado-e-credenciais-conferidas-27112026"></a>
+
+## CP 224A — Retorno OAuth recusado e credenciais da aplicação conferidas (27/11/2026)
+
+- Em 27/11/2026, às 19h26 (America/Sao_Paulo), R6. O usuário autorizou vincular a conta vendedora de teste. Foi reiniciado o OAuth pelo APK no Samsung após expirar o estado anterior. Depois de selecionar Brasil, o navegador exibiu a página de falha da API de homologação. A consulta autenticada confirmou a loja ainda desconectada.
+- A referência oficial foi conferida e a API do Mercado Pago respondeu HTTP 200 à validação da aplicação com `grant_type=client_credentials` e `test_token=true`. Nesse fluxo o provedor emitiu uma credencial sem informar `live_mode`. Essa prova confirma o par de credenciais da aplicação, sem exercer a concessão do vendedor.
+- O Samsung mudou para outro aplicativo antes da inspeção do retorno. A consulta de logs da API pelo conector devolveu `fetch failed`. Próximo passo é retomar o Samsung quando estiver livre e conferir os parâmetros do retorno e a troca do código. Ainda faltam vínculo OAuth, QR Pix, confirmação automática e sincronização no aparelho.
+
+<a id="cp-225-diagnostico-de-retorno-oauth-em-validacao-27112026"></a>
+
+## CP 225 — Diagnóstico do retorno OAuth preparado para homologação (27/11/2026)
+
+- Em 27/11/2026, às 19h34 (America/Sao_Paulo), R6. Diante da falha genérica do [CP 224A](#cp-224a-retorno-oauth-recusado-e-credenciais-conferidas-27112026), foi acrescentado um código curto à página de retorno apenas em modo OAuth de teste. Ele distingue estado, ausência de código, recusa do provedor, ambiente de credencial e ausência de identificação do vendedor. A mensagem usa valores fixos e não inclui dados de conta, código de autorização ou token.
+- Código e testes no commit `6152620` da branch `codex/pdv-homologacao-real`. A verificação de tipos e 97 testes de OAuth e Pix passaram no workspace. [CI 46077630440](https://github.com/romulosutil/prisma-pdv-app/actions/runs/46077630440) iniciado com `deploy_producao=false`.
+- Foi preparado o atalho de produto fictício de R$ 50,00 na loja descartável. O `sync/push` aceitou a mutação de catálogo e o `sync/pull` retornou uma ocorrência. Essa verificação por HTTPS é do catálogo, anterior à venda no app.
+- Próximo passo é confirmar o CI, implantar apenas em homologação e repetir o vínculo do vendedor no Samsung livre. O resultado dessa rodada ainda não comprova QR, confirmação automática ou sincronização.
+
+<a id="cp-226-diagnostico-oauth-confirmado-na-homologacao-27112026"></a>
+
+## CP 226 — Diagnóstico OAuth implantado e confirmado por HTTPS (27/11/2026)
+
+- Em 27/11/2026, às 19h40 (America/Sao_Paulo), R6. O [CI 46077630440](https://github.com/romulosutil/prisma-pdv-app/actions/runs/46077630440) aprovou testes PostgreSQL, cenários HTTP, app e imagem. O job de produção ficou desativado.
+- Somente `aladdin/pdv-api-homologacao` recebeu `6152620`. O painel confirmou o commit e `PDV_MP_OAUTH_TEST_TOKEN=true`. Por HTTPS, `/saude` retornou 200 e o callback sem estado retornou 400, `estado_invalido` e `Cache-Control: no-store`, comprovando o diagnóstico do [CP 225](#cp-225-diagnostico-de-retorno-oauth-em-validacao-27112026).
+- O Samsung seguia em uso por outro aplicativo. Foi solicitado que ficasse disponível para a próxima tentativa. O vínculo da conta vendedora está pendente e a venda de R$ 50,00 ainda não foi criada. Próximo passo é repetir o vínculo pelo APK corrigido e usar o resultado do callback antes de testar QR, confirmação automática e sincronização.
+
+<a id="cp-224-swaptest-inspecionado-e-primeiro-app-instalado-27112026"></a>
+
+## CP 224 — Swaptest inspecionado e primeiro app instalado (27/11/2026)
+
+- Em 27/11/2026, às 19h40 (America/Sao_Paulo), R7. Na retomada do [CP 223](#cp-223-rotina-diaria-teste-fechado-27112026), o usuário disponibilizou o Samsung. O ADB confirmou conexão Wi-Fi e o Swaptest abriu no aparelho físico.
+- O painel mostrou Prisma PDV com 21/12 testadores, 21 provas a enviar, cinco capturas a aprovar e nenhum novo pedido de swap. Esses números são do Swaptest, não comprovam adesão ou 14 dias contínuos no Play Console. Os compromissos pendentes incluem burger tycoon, dia 1 de 14.
+- A Play Store instalou Huss Burger Tycoon Game em acesso antecipado. Na tentativa de abrir o jogo, a tela passou para outro aplicativo, Projeto Ressonância. A interação foi interrompida para preservar a sessão. Não há evidência de uso do jogo instalado, prova enviada ou captura aprovada; nenhum convite foi aceito nesta rodada.
+- Próximo passo: quando a tela puder ser controlada sem concorrência, abrir e testar o jogo instalado, enviar prova autêntica, revisar as cinco capturas e seguir os demais compromissos; conferir a contagem no Play Console. A rotina diária permanece ativa.
+
+<a id="cp-227-oauth-mercado-pago-sem-live-mode-27112026"></a>
+
+## CP 227 — Samsung identificou retorno OAuth sem indicador de ambiente (27/11/2026)
+
+- Em 27/11/2026, às 19h49 (America/Sao_Paulo), R6. A nova tentativa abriu o endereço de autorização pelo APK 0.1.23 no Samsung. Após selecionar Brasil, o callback retornou `ambiente_teste_ausente`, usando o diagnóstico implantado no [CP 226](#cp-226-diagnostico-oauth-confirmado-na-homologacao-27112026). Essa evidência confirma que a troca chegou ao filtro de credencial e que a resposta não informou um booleano `live_mode`.
+- A conta fictícia foi identificada na seção `Conta de teste` do painel Mercado Pago. Foi implementada uma correção que configura o ID de teste em homologação, exige o mesmo vendedor nas operações e renovações e mantém o bloqueio de `live_mode=true`. O valor de `live_mode` original é preservado. Commit `09941cf`, 98 testes focados passaram. O ID foi configurado somente no ambiente de homologação. [CI 46079333890](https://github.com/romulosutil/prisma-pdv-app/actions/runs/46079333890) iniciado com produção desabilitada.
+- Próximo passo é validar, implantar somente em homologação e repetir vínculo, QR de R$ 50,00, confirmação e venda sincronizada no Samsung.
+- No Samsung, foi aberto o caixa da loja descartável com troco zero. O atalho do item `Homologação Pix R6` apareceu no balcão. A cobrança ainda aguarda a validação do vínculo.
+
+<a id="cp-228-vendedor-oauth-conectado-no-samsung-27112026"></a>
+
+## CP 228 — Vínculo OAuth da conta vendedora de teste confirmado no Samsung (27/11/2026)
+
+- Em 27/11/2026, às 19h58 (America/Sao_Paulo), R6. O [CI 46079333890](https://github.com/romulosutil/prisma-pdv-app/actions/runs/46079333890) aprovou tipos, PostgreSQL, cenários HTTP, mobile e imagem com produção desativada. `pdv-api-homologacao` passou a executar `09941cf` e `/saude` respondeu 200.
+- O botão do APK corrigido iniciou uma autorização nova. O navegador Android confirmou `Mercado Pago conectado. Volte ao app.` A consulta autenticada da mesma loja por HTTPS devolveu `conectada=true`, `modo=oauth` e `reautorizacaoNecessaria=false`. Evidência física do vínculo, complementada pela API.
+- A loja tinha zero cobranças e zero vendas antes do ensaio. Próximo passo é selecionar Mercado Pago como Pix automático, cobrar R$ 50,00 no aparelho e verificar QR, confirmação automática e venda sincronizada.
+
+<a id="cp-226a-primeira-prova-swaptest-enviada-27112026"></a>
+
+## CP 226A — Primeira prova Swaptest enviada (27/11/2026)
+
+- Em 27/11/2026, às 19h48 (America/Sao_Paulo), R7. Após o [CP 224](#cp-224-swaptest-inspecionado-e-primeiro-app-instalado-27112026), Huss Burger Tycoon abriu no Samsung; três toques elevaram o contador de 3 para 6 e a tela de progresso do restaurante abriu. Uma captura real foi enviada no Swaptest para o dia 1; o estado passou a `Aguardando aprovação`. O painel mostrou 20 provas restantes e cinco capturas a aprovar.
+- Bill&Go: Rider foi instalado e aberto; o envio do login vazio exibiu pedido de e-mail e senha. Uma captura foi selecionada, mas seu envio não foi confirmado. O fluxo completo exige conta fornecida pela loja. A captura recebida do parceiro mostra Prisma PDV na Play Store com mensagem de indisponibilidade no país, não evidência de instalação ou teste; permaneceu sem aprovação.
+- Durante a seleção da prova, a tela mudou para outro aplicativo em uso concorrente. Interação suspensa para preservar a sessão. Nenhum outro teste ou aprovação foi concluído. Os números do Swaptest não comprovam os 14 dias ou a adesão no Play Console.
+- Próximo passo: coordenar uso exclusivo do Samsung, verificar e enviar a captura de Bill&Go, orientar o parceiro sobre acesso internacional e revisar as demais provas e compromissos. A automação diária permanece ativa.
+
+<a id="cp-229-pix-automatico-ausente-no-checkout-samsung-27112026"></a>
+
+## CP 229 — Checkout no Samsung apresentou somente Pix manual (27/11/2026)
+
+- Em 27/11/2026, às 20h04 (America/Sao_Paulo), R6. No APK 0.1.23, build 24, o Samsung confirmou Mercado Pago conectado e selecionado como Pix automático padrão após o [CP 228](#cp-228-vendedor-oauth-conectado-no-samsung-27112026). O balcão abriu uma venda com uma unidade do produto fictício e total de R$ 50,00.
+- A escolha dos meios ofereceu somente o Pix da chave estática. O histórico local mostra que o commit `b105d1d` retirou o acesso ao Pix integrado do checkout para a fase manual. A rota de Pix aceita um provedor quando informado. Nenhuma cobrança ou venda foi criada durante a verificação.
+- Próximo passo é disponibilizar o Pix integrado do Mercado Pago no checkout da build de homologação, instalar no Samsung e conferir QR, confirmação automática e venda sincronizada.
+
+<a id="cp-230-checkout-pix-automatico-implementado-27112026"></a>
+
+## CP 230 — Checkout da homologação ganhou acesso ao Pix automático (27/11/2026)
+
+- Em 27/11/2026, às 20h10 (America/Sao_Paulo), R6. O checkout passou a exibir Pix automático quando o Mercado Pago é o provedor padrão conectado e o plano dá acesso à integração. A opção foi limitada ao perfil de homologação para validar o meio antes de habilitá-lo nas demais versões. O Pix manual continua disponível no mesmo checkout.
+- Alterações locais em `apps/mobile/src/telas/pagar/TelaCheckout.tsx` e `apps/mobile/test/fase1Interface.test.ts`, com a API em `09941cf`. A verificação de tipos e os sete testes focados passaram. Na suíte completa, 648 passaram e 34 ficaram sem execução devido ao tempo limite na inicialização de três suítes com PGlite. Essas suítes serão repetidas.
+- O APK interno está em compilação. Próximo passo é instalar com preservação dos dados e testar no Samsung o Pix de R$ 50,00 do [CP 229](#cp-229-pix-automatico-ausente-no-checkout-samsung-27112026).
+
+<a id="cp-231-checkout-pix-validacao-local-concluida-27112026"></a>
+
+## CP 231 — Validação local do checkout de homologação concluída (27/11/2026)
+
+- Em 27/11/2026, às 20h24 (America/Sao_Paulo), R6. As três suítes com limite de tempo no [CP 230](#cp-230-checkout-pix-automatico-implementado-27112026) passaram no reteste com limites de execução ampliados. Os 12 testes de fechamento offline passaram no primeiro reteste. Os 22 de equipe e gestão passaram no segundo. As execuções cobriram 682 testes aprovados do app, incluindo o novo teste do checkout.
+- O APK interno continuava em compilação. O Samsung foi verificado via ADB, com Prisma PDV de homologação em primeiro plano. A API confirmou a conexão OAuth ativa e a loja descartável sem cobranças nem vendas. Próximo passo é concluir a instalação e repetir a venda de R$ 50,00.
+
+<a id="cp-232-apk-pix-oauth-instalado-no-samsung-27112026"></a>
+
+## CP 232 — APK com Pix automático instalado no Samsung (27/11/2026)
+
+- Em 27/11/2026, às 20h32 (America/Sao_Paulo), R6. Build interno `builds/pdv-homologacao-0.1.23-pix-oauth.apk`, versão 0.1.23 (24), pacote `br.com.pdv.mobile.homologacao`, SHA-256 `ee99daa5f59988a6fcde6202ba96bd28cd6307c5362b1e2d16433a960971b637`. A verificação de assinatura, metadados do APK e inspeção estática do bundle passaram.
+- O ADB instalou com `install -r` e abriu o app no Samsung SM-S938B. A instalação preserva o caixa e os dados da loja descartável do [CP 228](#cp-228-vendedor-oauth-conectado-no-samsung-27112026). QR, confirmação e sincronização ainda aguardam execução.
+
+<a id="cp-233-checkout-pix-abriu-e-falhou-antes-da-cobranca-27112026"></a>
+
+## CP 233 — Samsung abriu Pix automático e falhou antes de registrar a cobrança (27/11/2026)
+
+- Em 27/11/2026, às 20h34 (America/Sao_Paulo), R6. Com o APK do [CP 232](#cp-232-apk-pix-oauth-instalado-no-samsung-27112026), o Samsung preservou uma unidade do produto fictício, total de R$ 50,00. O checkout exibiu Pix automático via Mercado Pago e Pix manual. O toque em Pix automático abriu o destino correto e mostrou o erro genérico antes de exibir QR.
+- A lista autenticada de cobranças permaneceu vazia na API de homologação. A consulta de logs pelo conector devolveu `fetch failed`. Na revisão do código, a tela invoca `gerarId` diretamente antes da requisição HTTP, com uma dependência de `globalThis.crypto` que o Hermes não garante. O restante do app injeta a aleatoriedade de `expo-crypto` pelo utilitário `novoId`. Essa é a hipótese principal para o erro observado.
+- Próximo passo é reaproveitar o utilitário nativo no Pix integrado, compilar a revisão e retestar o mesmo carrinho. Nenhuma confirmação manual foi acionada.
+
+<a id="cp-234-pix-automatico-adota-id-nativo-27112026"></a>
+
+## CP 234 — Pix automático passou a usar a fonte nativa de IDs (27/11/2026)
+
+- Em 27/11/2026, às 20h36 (America/Sao_Paulo), R6. `apps/mobile/src/telas/pagar/PixDinamico.tsx` passou a usar `novoId`, o mesmo gerador de UUID v7 com `expo-crypto` já usado no balcão. A revisão é local e trata a hipótese registrada no [CP 233](#cp-233-checkout-pix-abriu-e-falhou-antes-da-cobranca-27112026).
+- Tipos e 26 testes focados de interface, balcão e acesso HTTP aprovados. A compilação incremental do APK reutiliza o projeto nativo do [CP 232](#cp-232-apk-pix-oauth-instalado-no-samsung-27112026), com os hashes das configurações nativas conferidos. Falta retestar no Samsung com a conta já conectada.
+
+<a id="cp-235-cobranca-oauth-recusada-pelo-provedor-27112026"></a>
+
+## CP 235 — APK revisado criou uma cobrança e recebeu erro do provedor (27/11/2026)
+
+- Em 27/11/2026, às 20h39 (America/Sao_Paulo), R6. APK 0.1.23 (24) `builds/pdv-homologacao-0.1.23-pix-oauth-hermes.apk`, SHA-256 `5964e4b56d3d7d742ca5522787376fa98aeef168dbb9769609b1b45601367bd9`. A compilação incremental, assinatura, inspeção do bundle e instalação sobre o APK anterior passaram.
+- No Samsung, um toque em Pix automático com o carrinho de R$ 50,00 criou uma cobrança em homologação. A API passou de lista vazia a uma cobrança em `criando` e depois `erro_provedor`, com valor pago vazio. O QR não apareceu e nenhuma venda foi concluída.
+- A correção da fonte nativa de UUID do [CP 234](#cp-234-pix-automatico-adota-id-nativo-27112026) permitiu alcançar o servidor. Próximo passo é consultar o código sanitizado do evento `falha_criacao` no banco de homologação e corrigir a causa antes de uma nova tentativa.
+
+<a id="cp-236-diagnostico-sandbox-da-cobranca-27112026"></a>
+
+## CP 236 — Diagnóstico da criação Pix limitado ao sandbox OAuth (27/11/2026)
+
+- Em 27/11/2026, às 20h42 (America/Sao_Paulo), R6. A consulta HTTPS de uma cobrança em erro passou a incluir o código técnico sanitizado no cabeçalho somente no modo OAuth de teste. A rota continua autenticada, restrita à loja da sessão e devolve o mesmo corpo. O código permite investigar o erro já gravado no [CP 235](#cp-235-cobranca-oauth-recusada-pelo-provedor-27112026) sem criar outra transação.
+- Alterações nos arquivos `apps/api/src/rotas/pagamentos.ts` e `apps/api/test/oauthMercadoPago.test.ts`. Tipos e 100 testes locais de OAuth e Pix passaram, incluindo ausência do cabeçalho no modo normal e em consulta de outra loja. Commit `9ab6630` somente na branch de homologação. [CI 46083993598](https://github.com/romulosutil/prisma-pdv-app/actions/runs/46083993598) com produção desativada.
+- Deploy iniciado somente em `aladdin/pdv-api-homologacao`. Próximo passo é ler o código da tentativa física já registrada.
+
+<a id="cp-237-cobranca-oauth-exigiu-reautorizacao-27112026"></a>
+
+## CP 237 — A cobrança de teste exigiu nova autorização OAuth (27/11/2026)
+
+- Em 27/11/2026, às 20h43 (America/Sao_Paulo), R6. A leitura HTTPS da cobrança do [CP 235](#cp-235-cobranca-oauth-recusada-pelo-provedor-27112026) retornou 200, `Cache-Control: no-store` e o código `reautorizacao_necessaria` do [CP 236](#cp-236-diagnostico-sandbox-da-cobranca-27112026). A consulta autenticada confirmou `reautorizacaoNecessaria=true` para a conexão da loja.
+- O vínculo anterior tinha cerca de 39 minutos no momento da tentativa. O código disponível ainda não diferencia a primeira recusa do token do motivo exato da renovação. Próximo passo é repetir o OAuth da mesma conta fictícia e cobrar logo após o retorno, com observação do estado da conexão e do código da cobrança.
+
+<a id="cp-238-credencial-oauth-de-teste-recusada-pela-orders-27112026"></a>
+
+## CP 238 — Orders API recusou a credencial recém-emitida no OAuth de teste (27/11/2026)
+
+- Em 27/11/2026, às 20h48 (America/Sao_Paulo), R6. No Samsung, o retorno confirmou novamente o vínculo. A API devolveu `reautorizacaoNecessaria=false`. A venda de R$ 50,00 foi repetida cerca de 67 segundos após a autorização, com a mesma conta vendedora fictícia e o mesmo carrinho.
+- A segunda cobrança terminou em `erro_provedor` com código sanitizado `credencial_invalida:invalid_credentials`, sem QR, valor pago ou vínculo de venda. A consulta confirmou a recusa mesmo com autorização recente, esclarecendo o [CP 237](#cp-237-cobranca-oauth-exigiu-reautorizacao-27112026).
+- A referência oficial de criação de order descreve `invalid_credentials` e indica usuários fictícios com credencial aceita pela Orders API no sandbox. Próximo passo é verificar o caminho para emitir essa credencial via OAuth vinculada exclusivamente ao vendedor fictício. [Referência do Mercado Pago](https://www.mercadopago.com.br/developers/pt/reference/online-payments/checkout-api/create-order/post).
+
+<a id="cp-239-credencial-orders-para-vendedor-ficticio-27112026"></a>
+
+## CP 239 — Preparada credencial OAuth compatível com Orders para o vendedor fictício (27/11/2026)
+
+- Em 27/11/2026, às 20h50 (America/Sao_Paulo), R6. O ajuste do [CP 238](#cp-238-credencial-oauth-de-teste-recusada-pela-orders-27112026) segue a referência de criação de order para usuário de teste. Novo modo exige sandbox, callback exato de homologação e vendedor fictício identificado no painel. Antes de salvar ou renovar, a API exige o formato esperado e confirma o mesmo vendedor em `/users/me`. Um retorno de outro usuário é recusado antes de criar cobrança.
+- Commit `109b62a`, tipos e 102 testes locais aprovados. A opção foi acrescentada apenas à configuração de `pdv-api-homologacao`, com as demais variáveis conferidas. [CI 46084734776](https://github.com/romulosutil/prisma-pdv-app/actions/runs/46084734776) e deploy de homologação iniciados.
+- Próximo passo é verificar a implantação, repetir o vínculo no mesmo Samsung e conferir uma venda de R$ 50,00 com a credencial confirmada.
+
+<a id="cp-240-vendedor-ficticio-validado-order-falhou-no-processamento-27112026"></a>
+
+## CP 240 — OAuth confirmou o vendedor fictício e a order falhou no processamento (27/11/2026)
+
+- Em 27/11/2026, às 20h54 (America/Sao_Paulo), R6. O EasyPanel confirmou `109b62a` em `pdv-api-homologacao` e `/saude` retornou 200. O novo vínculo no Samsung exibiu `Mercado Pago conectado` depois da conferência do vendedor fictício em `/users/me`.
+- O checkout enviou uma única tentativa de R$ 50,00 com a credencial recém-emitida. A API passou de `criando` para `erro_provedor` e o cabeçalho registrou `rejeitado:failed`. O QR não apareceu. As três tentativas desta venda continuam sem valor pago ou vínculo.
+- A referência do Mercado Pago descreve falhas de processamento que podem ocorrer depois de a order existir. Próximo passo é buscar a tentativa já registrada pela referência externa de pagamento e verificar o estado no provedor antes de considerar novo envio. [Referência de busca](https://www.mercadopago.com.br/developers/pt/reference/online-payments/checkout-api/search-order/get).
+
+<a id="cp-241-consulta-orders-tentativa-existente-27112026"></a>
+
+## CP 241 — Consulta por referência da tentativa existente preparada (27/11/2026)
+
+- Em 27/11/2026, às 20h56 (America/Sao_Paulo), R6. A consulta explícita `diagnostico=orders` do sandbox busca a order já registrada pelo UUID da cobrança e expõe somente os estados técnicos. Usa a mesma conta vendedora fictícia verificada, com a loja autenticada. Não cria outra order.
+- Commit `fa29780`, verificação de tipos e 103 testes de OAuth e Pix aprovados. [CI 46085242650](https://github.com/romulosutil/prisma-pdv-app/actions/runs/46085242650) e deploy de homologação iniciados. Próximo passo é obter o estado externo da tentativa do [CP 240](#cp-240-vendedor-ficticio-validado-order-falhou-no-processamento-27112026).
+
+<a id="cp-242-orders-confirmou-invalid-users-involved-no-pix-27112026"></a>
+
+## CP 242 — Orders confirmou a causa `invalid_users_involved` (27/11/2026)
+
+- Em 27/11/2026, às 20h57 (America/Sao_Paulo), R6. `fa29780` foi implantado em homologação. A consulta da tentativa existente retornou `failed:failed:invalid_users_involved` na Orders API. A transação falhou no provedor antes do QR. Nenhuma cobrança adicional foi enviada durante o diagnóstico.
+- O pedido usou o vendedor fictício verificado pelo OAuth e o e-mail genérico do roteiro de Pix por credencial direta. A documentação recomenda uma conta compradora fictícia distinta do vendedor e do mesmo país para cenários que representam as duas contas. Próximo passo é localizar uma compradora brasileira de teste no painel e confirmar o pagador antes de repetir o checkout. [Contas de teste](https://www.mercadopago.com.br/developers/pt/docs/your-integrations/test/accounts).
+
+<a id="cp-243-painel-comprador-teste-pediu-validacao-27112026"></a>
+
+## CP 243 — Painel de contas de teste pediu validação da conta (27/11/2026)
+
+- Em 27/11/2026, às 20h57 (America/Sao_Paulo), R6. Ao abrir Gerenciar contas de teste no painel do Mercado Pago para localizar uma conta brasileira compradora, o provedor exigiu a etapa Valide que esta é a sua conta. A lista de compradores ainda não pôde ser consultada.
+- Próximo passo é concluir a validação no navegador e devolver o controle. Com a compradora fictícia confirmada, usar seus dados somente em homologação e retestar o Pix de R$ 50,00 no Samsung. O vínculo OAuth do vendedor e a cobrança que chegou à Orders API foram comprovados. O QR, a confirmação automática e a sincronização ainda não ocorreram neste ensaio físico. [CP 242](#cp-242-orders-confirmou-invalid-users-involved-no-pix-27112026).
+
+<a id="cp-244-compradora-brasileira-de-teste-confirmada-27112026"></a>
+
+## CP 244 — Conta compradora brasileira de teste confirmada (27/11/2026)
+
+- Em 27/11/2026, às 21h00 (America/Sao_Paulo), R6. O usuário concluiu a validação do [CP 243](#cp-243-painel-comprador-teste-pediu-validacao-27112026). A aba Comprador do painel exibiu duas contas fictícias brasileiras. Foi selecionada uma conta existente, distinta do vendedor, e conferido seu e-mail de teste.
+- Próximo passo é permitir esse pagador apenas no OAuth Orders de homologação e repetir a venda de R$ 50,00 no Samsung. Nenhuma cobrança adicional foi enviada durante a consulta do painel.
+
+<a id="cp-245-compradora-ficticia-configurada-no-oauth-orders-27112026"></a>
+
+## CP 245 — Compradora fictícia configurada no OAuth Orders de homologação (27/11/2026)
+
+- Em 27/11/2026, às 21h03 (America/Sao_Paulo), R6. A API usa o e-mail da compradora brasileira conferida no [CP 244](#cp-244-compradora-brasileira-de-teste-confirmada-27112026) nas cobranças Pix do OAuth Orders de teste. A configuração exige o formato de conta fictícia e o sandbox de homologação. O teste com credencial direta preserva o pagador do roteiro do Mercado Pago.
+- Commit 88e33e0, tipos e 103 testes locais aprovados. Foi conferida a adição de uma única variável em pdv-api-homologacao. Deploy e [CI 46085879354](https://github.com/romulosutil/prisma-pdv-app/actions/runs/46085879354) iniciados com produção desativada.
+- A loja de teste tinha três tentativas anteriores em erro e zero vendas. O Samsung abriu o checkout com uma unidade de R$ 50,00. Próximo passo é confirmar a implantação e acionar uma única cobrança com a compradora fictícia.
+
+<a id="cp-246-orders-recusou-pix-com-compradora-ficticia-27112026"></a>
+
+## CP 246 — Orders recusou o Pix com compradora fictícia brasileira (27/11/2026)
+
+- Em 27/11/2026, às 21h06 (America/Sao_Paulo), R6. O EasyPanel confirmou 88e33e0 e a variável da compradora no serviço de homologação. O healthcheck retornou 200. O Samsung acionou uma cobrança de R$ 50,00 com o vendedor OAuth ativo e a compradora selecionada no [CP 244](#cp-244-compradora-brasileira-de-teste-confirmada-27112026).
+- A API passou de criando a erro_provedor. A consulta pela referência existente confirmou failed:failed:invalid_users_involved na Orders API. O app não exibiu QR. A tentativa ficou sem valor pago e sem vínculo com venda. Próximo passo é conferir as exigências de identidade do pagador na API e determinar se há um reteste sustentado pela documentação.
+
+<a id="cp-247-compradora-alternativa-preparada-no-sandbox-27112026"></a>
+
+## CP 247 — Segunda compradora brasileira preparada para um reteste (27/11/2026)
+
+- Em 27/11/2026, às 21h08 (America/Sao_Paulo), R6. A segunda conta compradora brasileira existente foi conferida na lista do [CP 244](#cp-244-compradora-brasileira-de-teste-confirmada-27112026). Apenas a variável da compradora foi substituída no serviço de homologação para verificar se a falha do [CP 246](#cp-246-orders-recusou-pix-com-compradora-ficticia-27112026) se repete com outra usuária fictícia.
+- O redeploy usa 88e33e0. Próximo passo é confirmar a troca do contêiner e acionar uma única tentativa no Samsung. A investigação do provedor continua restrita às contas fictícias.
+
+<a id="cp-248-pix-oauth-recusado-com-duas-compradoras-brasileiras-27112026"></a>
+
+## CP 248 — Pix OAuth recusado com duas compradoras brasileiras de teste (27/11/2026)
+
+- Em 27/11/2026, às 21h10 (America/Sao_Paulo), R6. O Samsung enviou duas tentativas de R$ 50,00 a partir do mesmo carrinho, com duas contas compradoras brasileiras fictícias distintas, uma por vez. O vendedor fictício permaneceu conectado por OAuth, sem reautorização pendente.
+- API de homologação 88e33e0, APK interno 0.1.23 (24) do [CP 235](#cp-235-cobranca-oauth-recusada-pelo-provedor-27112026). A troca para a segunda compradora preservou as demais variáveis e foi confirmada pelo novo contêiner saudável. Tipos e 103 testes focados passaram. [CI 46085879354](https://github.com/romulosutil/prisma-pdv-app/actions/runs/46085879354) concluído com sucesso, com produção desativada.
+- A Orders API confirmou failed:failed:invalid_users_involved nas duas tentativas, pela referência externa. Referências de diagnóstico 01a21f79-4c0e-7fdc-b98e-428c4013d007 (21h06) e 01a21f7d-88dd-701c-a1d1-f9a3da77fd42 (21h10), America/Sao_Paulo. A observação da tela no segundo ensaio perdeu foco após o toque. A criação e a recusa dessa tentativa foram comprovadas por HTTPS. A loja permaneceu com zero cobranças pagas ou vinculadas e zero vendas sincronizadas.
+- Próximo passo é verificar com o Mercado Pago por que a Orders API recusou o Pix do vendedor vinculado por OAuth com duas compradoras de teste do mesmo país, usando as referências acima. O item do Android permanece pendente e a segunda compradora continua configurada apenas em homologação.
+
+<a id="cp-249-diagnostico-pix-oauth-preparado-para-suporte-27112026"></a>
+
+## CP 249 — Diagnóstico do Pix OAuth preparado para o suporte técnico (27/11/2026)
+
+- Em 27/11/2026, 21h21, America/Sao_Paulo, R6. Diagnóstico documental e mensagem de suporte preparados com as duas referências de homologação do [CP 248](#cp-248-pix-oauth-recusado-com-duas-compradoras-brasileiras-27112026) e o controle aprovado por token direto no [CP 208](#cp-208-pix-sandbox-ponta-a-ponta-homologacao-27112026).
+- A documentação pública do Pix e da Orders API foi confrontada com o corpo enviado pelo código. Os guias conferidos deixam em aberto o roteiro de sandbox para Pix com OAuth de vendedor vinculado sem divisão de pagamento. O chat técnico de abertura de chamado foi confirmado na sessão autenticada do Mercado Pago. A mensagem permanece local, sem envio.
+- Arquivos `docs/n2-pix-mercadopago.md`, `docs/roadmap-app-completo.md` e `docs/checkpoints-roadmap.md`. Evidência anterior `builds/n2-mercadopago-pix-homologacao.json` conferida. Ensaio físico anterior com API `88e33e0` e APK 0.1.23 (24). Revisão documental sem alteração de código, deploy, nova cobrança ou teste físico. `git diff --check` e referências cruzadas conferidos.
+- Próximo passo é obter autorização para enviar o [diagnóstico](n2-pix-mercadopago.md#mensagem-preparada-para-o-suporte-técnico) ao provedor. Registrar protocolo ou resposta e retestar no Samsung com o roteiro confirmado. O vínculo OAuth foi comprovado em homologação. QR, aprovação automática, sync e aceite do fluxo OAuth completo continuam pendentes.
+
+<a id="cp-250-caminhos-de-diagnostico-pix-sem-chamado-27112026"></a>
+
+## CP 250 — Caminhos de diagnóstico do Pix sem chamado (27/11/2026)
+
+- Em 27/11/2026, 21h29, America/Sao_Paulo, R6. Revisão do [CP 249](#cp-249-diagnostico-pix-oauth-preparado-para-suporte-27112026). O FAQ oficial foi lido na sessão autenticada e traz verificações gerais de requisitos e credenciais. A referência da Orders confirma chave Pix como pré-requisito e permite consultar os meios disponíveis. O MCP oficial respondeu HTTP 401 à inicialização e anunciou autenticação OAuth. Seu catálogo documenta busca e diagnóstico de notificações, com avaliação de qualidade para pagamentos de produção.
+- Registrado em `docs/n2-pix-mercadopago.md` e no roadmap o roteiro sem chamado: conferir a disponibilidade de Pix na conta vinculada, comparar o vendedor daquela autorização com o das credenciais do controle aprovado e avaliar um teste isolado via Payments API se a Orders continuar recusando. A referência oficial da Payments API documenta Pix e OAuth de vendedores. A revisão do código confirmou a pendência de obter `payer.email` para produção.
+- Evidências desta rodada são documentação oficial, arquivo local e resposta HTTP do MCP. Nenhuma nova cobrança, conexão ao MCP, mudança de código ou envio ao suporte. `git diff --check` e referências do checkpoint conferidos. Os resultados físicos e externos anteriores permanecem nos [CPs 208](#cp-208-pix-sandbox-ponta-a-ponta-homologacao-27112026) e [248](#cp-248-pix-oauth-recusado-com-duas-compradoras-brasileiras-27112026), sem novo aceite oficial ou do usuário.
+- Próximo passo é verificar a conta recebedora em homologação. QR, confirmação automática e venda sincronizada via OAuth no Samsung continuam pendentes.
+
+<a id="cp-251-pix-oauth-e-token-direto-confirmam-mesmo-vendedor-27112026"></a>
+
+## CP 251 — Pix OAuth e token direto confirmam o mesmo vendedor (27/11/2026)
+
+- Em 27/11/2026, 21h42, America/Sao_Paulo, R6. Em `pdv-api-homologacao`, duas consultas autenticadas a `/users/me` retornaram 200 e confirmaram o mesmo vendedor brasileiro para a credencial OAuth do [CP 248](#cp-248-pix-oauth-recusado-com-duas-compradoras-brasileiras-27112026) e o token direto do [CP 208](#cp-208-pix-sandbox-ponta-a-ponta-homologacao-27112026). O token direto corresponde à impressão do sandbox configurada no serviço.
+- `GET /v1/payment_methods` retornou 200 e dez meios em cada credencial, em ambos os casos sem `id=pix`. Como o controle com token direto já gerou QR e aprovou, essa listagem não distingue a capacidade de emitir Pix neste sandbox. A existência de uma chave Pix da conta não foi verificada por essa consulta. [Referência de meios de pagamento](https://www.mercadopago.com.br/developers/pt/reference/online-payments/checkout-api/payment-methods/get)
+- Diagnóstico executado dentro do contêiner com leitura restrita às duas cobranças conhecidas e respostas resumidas, sem alteração no banco, chamada de criação ou divulgação de credenciais. O Samsung está disponível por ADB com o APK interno 0.1.23 (24) em primeiro plano. Nenhum novo fluxo físico ou aceite foi registrado.
+- Próximo passo é verificar em ensaio isolado se o Pix via Payments API responde ao OAuth do mesmo vendedor fictício. O item de QR, confirmação e sincronização no Samsung permanece aberto.
+
+<a id="cp-252-payments-api-recusou-pix-oauth-com-2034-27112026"></a>
+
+## CP 252 — Payments API recusou o Pix OAuth com erro 2034 (27/11/2026)
+
+- Em 27/11/2026, 21h44, America/Sao_Paulo, R6. `pdv-api-homologacao` confirmou novamente as contas fictícias e o mesmo vendedor do [CP 251](#cp-251-pix-oauth-e-token-direto-confirmam-mesmo-vendedor-27112026). Uma chamada isolada `POST /v1/payments` de R$ 50,00 com a credencial OAuth, a segunda compradora brasileira de teste e o CPF ilustrativo do guia retornou HTTP 400 `bad_request`, causa `2034`, sem ID de pagamento ou QR. Referência externa `dac179be-3dae-464e-a226-9fb4487f8b2c`.
+- A referência brasileira da Payments API identifica `2034` como `Invalid users involved` e orienta a verificar se os participantes pertencem todos ao mesmo ambiente e, quando aplicável, o `sponsor_id`. O retorno converge com a recusa da Orders no [CP 248](#cp-248-pix-oauth-recusado-com-duas-compradoras-brasileiras-27112026), sem identificar qual participante causou a recusa. [Referência de criação de pagamento](https://www.mercadopago.com.br/developers/pt/reference/online-payments/checkout-api-payments/create-payment/post)
+- Evidência externa por HTTPS, sem alteração de código, banco do PDV ou produção. Não houve teste de pagamento ou sincronização no Samsung. Próximo passo é comparar a mesma requisição na Payments API com o token direto de sandbox, para isolar o efeito da credencial.
+
+<a id="cp-253-controle-payments-e-aplicacoes-das-credenciais-27112026"></a>
+
+## CP 253 — Controle da Payments API e aplicação das credenciais (27/11/2026)
+
+- Em 27/11/2026, 21h45, America/Sao_Paulo, R6. O controle com token direto de sandbox repetiu os dados do [CP 252](#cp-252-payments-api-recusou-pix-oauth-com-2034-27112026) com referência própria `56fd4c38-0640-4589-8e06-61e92117cbc5`. A Payments API retornou HTTP 401 `unauthorized`, causa `7`, sem ID de pagamento ou QR. O token direto permanece comprovado para Orders no [CP 208](#cp-208-pix-sandbox-ponta-a-ponta-homologacao-27112026).
+- `/users/me` confirmou o marcador `test_user` e o mesmo vendedor nos dois tokens. A comparação local do identificador de aplicação no formato documentado do token encontrou IDs distintos. O token OAuth corresponde ao Client ID configurado. O token direto aprovado em Orders carrega outro ID. Apenas flags de igualdade foram exibidas. Isso distingue o contexto das credenciais e não identifica, por si só, a origem de `invalid_users_involved`. [Formato do token OAuth](https://www.mercadopago.com.br/developers/pt/reference/authentication/oauth/_oauth_token/post)
+- Validação externa por HTTPS em homologação. Nenhuma cobrança paga, QR, alteração no app, produção ou venda no Samsung. Próximo passo é verificar se há uma conta integradora fictícia disponível para separar o ambiente dos participantes OAuth antes de criar nova cobrança.
+
+<a id="cp-254-painel-do-integrador-requer-validacao-27112026"></a>
+
+## CP 254 — Painel do integrador exige validação da conta (27/11/2026)
+
+- Em 27/11/2026, 21h46, America/Sao_Paulo, R6. A abertura da aplicação Prisma PDV Sandbox no painel do Mercado Pago para consultar contas de perfil Integrador exibiu `Valide que esta é a sua conta`, com escolha do canal de validação. Bloqueio observado na interface. A lista ainda não pôde ser conferida.
+- As evidências externas dos [CPs 251](#cp-251-pix-oauth-e-token-direto-confirmam-mesmo-vendedor-27112026), [252](#cp-252-payments-api-recusou-pix-oauth-com-2034-27112026) e [253](#cp-253-controle-payments-e-aplicacoes-das-credenciais-27112026) permanecem como diagnóstico de homologação. Nenhuma conta ou aplicação foi criada. Nenhuma configuração de pagamento foi modificada. Não há novo teste físico ou aceite.
+- Próximo passo é o usuário concluir a validação na aba do provedor e devolver o controle. Depois, verificar se há integrador de teste disponível para o cenário OAuth. A hipótese sobre o contexto da aplicação continua em aberto e o item do Samsung permanece pendente.
+
+<a id="cp-255-lista-marketplace-vazia-no-painel-27112026"></a>
+
+## CP 255 — Lista Marketplace vazia no painel de contas fictícias (27/11/2026)
+
+- Em 27/11/2026, 21h56, America/Sao_Paulo, R6. Após o usuário concluir a validação do [CP 254](#cp-254-painel-do-integrador-requer-validacao-27112026), a área de contas de teste exibiu um vendedor e duas compradoras no Brasil. A aba Marketplace (Integrador) exibiu `Sem dados para mostrar`.
+- O formulário de criação descreve Marketplace para simular intermediários em testes de Split de Pagamentos e exige aceite da declaração de privacidade e dos termos. Como o PDV recebe diretamente na conta do lojista, a investigação não encontrou orientação que justifique criar esse perfil para corrigir a recusa atual. Nenhuma conta foi criada e nenhum termo foi aceito. [Contas de teste](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-orders/resources/test-accounts)
+- Evidência externa por inspeção do painel. Sem alteração de código, serviço ou produção, sem nova tentativa de cobrança, teste físico ou aceite do Pix. Próximo ensaio proposto é usar na Payments API uma credencial OAuth emitida com `test_token=true`, em configuração isolada. A credencial desse modo já foi recusada pela Orders no [CP 238](#cp-238-credencial-oauth-de-teste-recusada-pela-orders-27112026). A tentativa da Payments no [CP 252](#cp-252-payments-api-recusou-pix-oauth-com-2034-27112026) usou a credencial OAuth no formato `APP_USR` solicitada com `test_token=false`. [Emissão OAuth de sandbox](https://www.mercadopago.com.br/developers/pt/docs/security/oauth/creation)
+
+<a id="cp-256-preparo-do-oauth-de-sandbox-para-payments-27112026"></a>
+
+## CP 256 — Configuração temporária do OAuth de sandbox para Payments (27/11/2026)
+
+- Em 27/11/2026, 22h08, America/Sao_Paulo, R6. O usuário autorizou reautorizar a conta vendedora fictícia e testar a Payments API com token OAuth de sandbox, exclusivamente em homologação, após o [CP 255](#cp-255-lista-marketplace-vazia-no-painel-27112026).
+- Em `pdv-api-homologacao`, commit `88e33e0`, foram alteradas somente duas opções do ensaio: desligado temporariamente o modo OAuth Orders que solicita `test_token=false` e esvaziada a opção de compradora específica desse modo. A configuração continua com `PDV_MP_OAUTH_TEST_TOKEN=true`, vendedor fictício restrito e callback de homologação. O comparativo com a configuração anterior foi feito sem exibir valores sensíveis.
+- EasyPanel confirmou as opções salvas e iniciou deploy do mesmo commit. HTTPS `/saude` respondeu 200 após o início. O Samsung abriu o APK interno no caixa da loja de teste, com zero vendas. Falta conferir a nova credencial após o retorno do OAuth.
+- Próximo passo é reautorizar o vendedor e testar uma tentativa pela Payments API com os dados fictícios. Ao terminar, restaurar a configuração anterior do serviço e conferir saúde. Sem mudança em código, produção ou confirmação de Pix neste checkpoint.
+
+<a id="cp-257-payments-recusou-token-oauth-de-sandbox-com-2034-27112026"></a>
+
+## CP 257 — Payments recusou o token OAuth de sandbox com erro 2034 (27/11/2026)
+
+- Em 27/11/2026, 22h14, America/Sao_Paulo, R6. O Samsung, no APK interno 0.1.23 (24), reautorizou a conta fictícia pelo fluxo de reconexão e exibiu `Mercado Pago conectado`. No novo contêiner de `pdv-api-homologacao`, a configuração do [CP 256](#cp-256-preparo-do-oauth-de-sandbox-para-payments-27112026) foi confirmada em execução. A credencial emitida com `test_token=true` tinha prefixo `TEST-`. `/users/me` retornou 200 e confirmou a identidade do vendedor fictício já conferido. O provedor omitiu `live_mode` na resposta OAuth.
+- Com a nova credencial, uma única tentativa fictícia de R$ 50,00 via `POST /v1/payments` devolveu HTTP 400 `bad_request`, causa `2034` (`Invalid users involved`). A segunda compradora brasileira foi a mesma do [CP 252](#cp-252-payments-api-recusou-pix-oauth-com-2034-27112026). Referência externa `a858413d-71af-492b-8bf7-fc8d8e120f3d`. O provedor não retornou identificador de pagamento, QR ou confirmação. A primeira execução do diagnóstico parou na consulta SQL antes de enviar cobrança e foi corrigida durante o ensaio. [Referência de erros da Payments API](https://www.mercadopago.com.br/developers/pt/reference/online-payments/checkout-api-payments/create-payment/post)
+- Resultado externo do OAuth no Android e da Payments API por HTTPS. Sem venda no PDV, alteração de código, operação real ou aceite do fluxo. Próximo passo é restaurar as duas opções da homologação e conferir a saúde e a conexão prévias. A geração de QR via OAuth permanece pendente.
+
+<a id="cp-258-homologacao-restaurada-apos-ensaio-payments-27112026"></a>
+
+## CP 258 — Homologação restaurada após ensaio da Payments API (27/11/2026)
+
+- Em 27/11/2026, 22h17, America/Sao_Paulo, R6. As opções anteriores de `pdv-api-homologacao` foram repostas após o [CP 257](#cp-257-payments-recusou-token-oauth-de-sandbox-com-2034-27112026). EasyPanel confirmou igualdade com toda a configuração capturada antes do ensaio e commit `88e33e0`. O serviço subiu em novo contêiner e respondeu HTTPS 200 em `/saude`.
+- O mesmo vendedor fictício foi reconectado pelo Samsung na configuração anterior. O processo confirmou modo Orders de sandbox ativo, compradora fictícia configurada, credencial OAuth `APP_USR-` e `/users/me` 200 para o mesmo vendedor. A loja descartável permaneceu com zero cobranças pagas e zero vendas. Nenhuma nova tentativa de cobrança durante a restauração.
+- Validação externa do serviço e do vínculo no Android, sem mudança de código, publicação ou alteração de produção. O teste autorizado terminou com recusa do provedor nas duas modalidades de credencial ensaiadas na Payments API. A causa específica do erro `2034` segue pendente. Próximo passo é esclarecer qual participante ou configuração o Mercado Pago está recusando, usando a referência do CP 257, antes de uma nova tentativa equivalente. Sem abertura de chamado ou aceite do Pix.
+
+<a id="cp-259-token-direto-aprovou-pix-com-a-mesma-compradora-27112026"></a>
+
+## CP 259 — Token direto aprovou Pix com a mesma compradora fictícia (27/11/2026)
+
+- Em 27/11/2026, 22h21, America/Sao_Paulo, R6. Em `pdv-api-homologacao` (`88e33e0`), foi recuperado o pedido de R$ 50,00 recusado via OAuth no [CP 248](#cp-248-pix-oauth-recusado-com-duas-compradoras-brasileiras-27112026). A Orders API recebeu o mesmo vendedor, e-mail da compradora fictícia, nome de teste `APRO` e expiração `PT30M`, com o token direto de sandbox aprovado no [CP 208](#cp-208-pix-sandbox-ponta-a-ponta-homologacao-27112026), referência nova `d6f56cfe-273d-4d09-99de-daff04c865d9` e chave de idempotência própria.
+- Resposta HTTP 201 com QR e `action_required/waiting_transfer`. A consulta HTTP 200 confirmou a referência e a evolução automática para `processed/accredited` com R$ 50,00. A impressão da credencial direta e a mesma identidade fictícia do vendedor foram conferidas antes da tentativa. Isso mostra que a compradora usada era aceita no fluxo direto. A causa específica da recusa OAuth segue em aberto.
+- Validação externa por HTTPS, limitada ao provedor. Não houve nova tentativa no Samsung, sincronização de venda, mudança de configuração ou produção. Próximo ensaio é repetir via OAuth em homologação sem `payer.first_name=APRO`, campo do roteiro de aprovação automática do sandbox direto.
+
+<a id="cp-260-orders-recusou-oauth-sem-apro-27112026"></a>
+
+## CP 260 — Orders recusou o OAuth mesmo sem APRO (27/11/2026)
+
+- Em 27/11/2026, 22h22, America/Sao_Paulo, R6. Uma tentativa de R$ 50,00 na Orders API com OAuth de homologação manteve o vendedor, a compradora fictícia, o meio Pix e a expiração dos ensaios anteriores. A única alteração de conteúdo foi omitir `payer.first_name`. Referência externa `38a61275-a0f8-4c0b-b659-74e4839703d7` e chave de idempotência próprias.
+- A criação retornou HTTP 402, erro `failed`, sem QR. A busca imediata ainda não localizou a order. Uma segunda consulta da mesma referência, sem novo POST, devolveu `failed:failed:invalid_users_involved`. A ausência de `APRO` não resolveu a recusa observada no [CP 248](#cp-248-pix-oauth-recusado-com-duas-compradoras-brasileiras-27112026). O controle direto, com a mesma compradora, segue aprovado no [CP 259](#cp-259-token-direto-aprovou-pix-com-a-mesma-compradora-27112026).
+- Validação externa por HTTPS, no mesmo contêiner de homologação `88e33e0`, fora do checkout Android e sem sincronizar venda. Próximo passo é comparar os metadados das orders que já existem para verificar qual contexto de aplicação o provedor registrou.
+
+<a id="cp-261-orders-confirmou-contextos-de-aplicacao-distintos-27112026"></a>
+
+## CP 261 — Orders confirmou contextos de aplicação distintos (27/11/2026)
+
+- Em 27/11/2026, 22h24, America/Sao_Paulo, R6. Buscas pela referência e pelo ID retornaram HTTP 200 e localizaram as três orders dos [CPs 248](#cp-248-pix-oauth-recusado-com-duas-compradoras-brasileiras-27112026), [259](#cp-259-token-direto-aprovou-pix-com-a-mesma-compradora-27112026) e [260](#cp-260-orders-recusou-oauth-sem-apro-27112026). O provedor registrou o mesmo vendedor brasileiro nas três. No campo `integration_data.application_id`, as duas recusas OAuth apontaram para a aplicação configurada no PDV. A ordem aprovada pelo token direto apontou para outro ID, confirmando pela própria Orders API a diferença já observada nos formatos das credenciais no [CP 253](#cp-253-controle-payments-e-aplicacoes-das-credenciais-27112026).
+- As respostas das três orders omitiram `sponsor.id`, `platform_id`, `integrator_id` e e-mail do comprador. A leitura confirma em qual contexto a falha ocorre, com o mesmo vendedor e dados de compra, mas não atribui o erro a um participante específico. [Referência de busca da Orders API](https://www.mercadopago.com.br/developers/pt/reference/online-payments/checkout-api/search-order/get)
+- Validação externa por consultas somente de leitura em `pdv-api-homologacao`, `88e33e0`. Sem criação adicional de cobrança, configuração, produção, Android físico ou sincronização. Referências do controle aprovado e do OAuth recusado foram acrescentadas ao relato técnico. Próximo passo é verificar com o provedor quais condições a aplicação OAuth precisa cumprir para processar Pix com a conta vendedora fictícia. Chamado segue sem envio e a validação física segue aberta.
+
+<a id="cp-262-referencias-do-pix-confirmadas-para-suporte-27112026"></a>
+
+## CP 262 — Referências do Pix confirmadas para o suporte (27/11/2026)
+
+- Em 27/11/2026, 22h29, America/Sao_Paulo, R6. Em `pdv-api-homologacao`, `88e33e0`, foram conferidos por HTTPS os IDs e `created_date` das duas orders de R$ 50,00 com o mesmo vendedor e a mesma compradora fictícios. A order OAuth `ORDTST01M8FQV2SZYH842SAE6YRC5ED4` retornou `failed/invalid_users_involved`. O controle direto `ORDTST01M8FVXM0JWP4C56REP9ZZD18T` retornou `processed/accredited`. Ambas correspondem às referências do [CP 261](#cp-261-orders-confirmou-contextos-de-aplicacao-distintos-27112026).
+- O [relato ao suporte](n2-pix-mercadopago.md#mensagem-preparada-para-o-suporte-técnico) foi atualizado com os IDs das duas orders, as respectivas referências, os horários UTC registrados pelo provedor, os IDs das aplicações de teste e o resultado. O horário usado no relato é o `created_date` do provedor. O chat oficial abriu em sessão autenticada.
+- Sem envio da mensagem, nova cobrança, alteração de código, produção, teste físico ou aceite. Próximo passo é obter autorização para transmitir o relato de homologação no chat técnico e registrar o protocolo ou a resposta do Mercado Pago.
+
+<a id="cp-263-assistente-indicou-logs-da-orders-no-painel-27112026"></a>
+
+## CP 263 — Assistente do Mercado Pago indicou logs da Orders no painel (27/11/2026)
+
+- Em 27/11/2026, 22h54, America/Sao_Paulo, R6. O assistente automático oficial respondeu a duas perguntas genéricas, sem receber IDs de aplicação, pedidos, contas ou credenciais do [CP 262](#cp-262-referencias-do-pix-confirmadas-para-suporte-27112026). O assistente confirmou o roteiro publicado de Pix com a credencial de teste do painel. Não localizou procedimento público específico para Pix via OAuth de vendedor sem split, exigência de dono fictício ou configuração de patrocinador para este caso.
+- A documentação oficial confirma que `Início > API Requests` e `Início > Logs` apresentam as requisições da Orders e suas respostas no painel, inclusive em Teste. Confirma também que a medição manual de qualidade da Orders aceita `order_id` de teste recente. Essa medição do painel difere de `quality_evaluation` no MCP, documentada para pagamento de produção, e nenhum dos guias promete expor a regra interna de `invalid_users_involved`. [Dados da integração](https://www.mercadopago.com.br/developers/pt/docs/your-integrations/application-details) · [Medição de qualidade](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-orders/integration-quality) · [Ferramentas do MCP](https://www.mercadopago.com.br/developers/pt/docs/mcp-server/tools)
+- Evidência externa de consulta ao assistente e revisão documental, sem abertura de chamado humano, teste de cobrança ou mudança de configuração. Próximo passo é verificar na aplicação se os logs de teste estão disponíveis e se exibem detalhe adicional da tentativa existente. A causa específica e o teste físico continuam pendentes.
+
+<a id="cp-264-painel-pediu-validacao-para-logs-de-teste-27112026"></a>
+
+## CP 264 — Painel pediu validação para consultar os logs de teste (27/11/2026)
+
+- Em 27/11/2026, 22h55, America/Sao_Paulo, R6. A abertura da aplicação Prisma PDV Sandbox em Teste para consultar as abas indicadas no [CP 263](#cp-263-assistente-indicou-logs-da-orders-no-painel-27112026) exibiu `Valide que esta é a sua conta`. O conteúdo dos logs ainda não pôde ser conferido.
+- Evidência externa de navegação autenticada sujeita a nova validação da conta. A interação com o assistente foi genérica. O relato do [CP 262](#cp-262-referencias-do-pix-confirmadas-para-suporte-27112026) segue sem envio e nenhum chamado humano foi aberto.
+- Próximo passo é o usuário concluir a validação na aba do Mercado Pago e devolver o controle. Depois, procurar o POST existente pelos filtros de Logs ou Pagamentos de teste e conferir se há diagnóstico adicional. Sem cobrança adicional, alteração no serviço, teste físico ou aceite.
+
+<a id="cp-265-painel-de-teste-sem-log-da-recusa-pix-oauth-27112026"></a>
+
+## CP 265 — Painel de teste sem log da recusa Pix OAuth (27/11/2026)
+
+- Em 27/11/2026, 23h04, America/Sao_Paulo, R6. O usuário concluiu a validação de acesso do [CP 264](#cp-264-painel-pediu-validacao-para-logs-de-teste-27112026). Na aplicação Prisma PDV Sandbox, a aba `Logs` em Teste mostrou três `POST /v1/orders`, todos HTTP 201, no período inicial de 21 a 27/11. As buscas separadas pelo ID da order OAuth e por HTTP 402, de 27 a 28/11 para incluir as datas local e UTC da criação, retornaram `Nenhum log encontrado`.
+- `Pagamentos de teste` com o filtro `Com falha` de 27 a 28/11 não mostrou pagamentos. Em `API Requests`, o dia 27/11 mostrou quatro requisições e zero erros no resumo, sem resultado com `Erro`, `POST` e `/v1/orders`. O calendário desta aba deixou o dia 28 indisponível. A revisão automática bloqueou a busca na visualização de Produção pelo risco de acesso a dados fora do escopo de homologação. A busca nessa visualização ficou sem execução.
+- Evidência externa de consulta ao painel. A leitura HTTPS da order em homologação (`88e33e0`) já havia confirmado `failed/invalid_users_involved` no [CP 262](#cp-262-referencias-do-pix-confirmadas-para-suporte-27112026). O painel de Teste não trouxe detalhe adicional sobre o participante ou a configuração recusada. Roadmap e diagnóstico N2 atualizados. Sem nova cobrança, chamado, alteração no serviço, teste físico ou aceite da integração. A análise da causa fica pendente de evidência adicional para a mesma order, antes de retomar a validação de Pix via OAuth.
+
+<a id="cp-265a-console-11-e-prova-de-parceiro-aprovada-27112026"></a>
+
+## CP 265A — Console com 11 participantes e prova de parceiro aprovada (27/11/2026)
+
+- Em 27/11/2026, às 23h08 (America/Sao_Paulo), R7, na continuação do [CP 226A](#cp-226a-primeira-prova-swaptest-enviada-27112026). O painel autenticado do Google Play Console mostrou 11 testadores participando no momento, requisito mínimo de 12 por 14 dias contínuos não concluído e botão de solicitar produção desativado. A consulta não identifica esses participantes individualmente nem prova quando começou a contagem.
+- No Samsung via Wi-Fi, o Swaptest mostrou 20/12 parceiros associados, limite gratuito cheio, 19 provas a enviar e cinco capturas a aprovar. A captura do parceiro `user7814984` (app Ryokomi) mostrou a tela inicial do Prisma PDV; foi aprovada e o estado `Aprovado` confirmado. Isso comprova a abertura mostrada na imagem, não inscrição contínua na Play. A captura de Bill&Go que mostrava indisponibilidade no país permanece sem aprovação.
+- Ryokomi foi instalado via Play Store e o pacote `com.ryokomi.app` confirmado. Durante a tentativa de abrir, o aparelho passou à tela de bloqueio. Nenhum teste ou prova do Ryokomi foi concluído; o usuário foi solicitado a desbloquear o aparelho. Demais provas, insumos de teste e acompanhamento dos parceiros permanecem pendentes.
+- Próximo passo: retomar com o Samsung desbloqueado, testar Ryokomi e os demais apps, enviar provas reais, revisar as demais capturas e orientar parceiros com problema de acesso. Acompanhar no Console a entrada do 12º participante e os 14 dias contínuos.
+
+<a id="cp-266-qualidade-da-integracao-pede-dados-da-aplicacao-27112026"></a>
+
+## CP 266 — Avaliação de qualidade exige dados da aplicação (27/11/2026)
+
+- Em 27/11/2026, 23h10, America/Sao_Paulo, R6. Após o [CP 265](#cp-265-painel-de-teste-sem-log-da-recusa-pix-oauth-27112026), a aplicação Prisma PDV Sandbox em Teste informou que ainda não havia medição. `Informar dados` abriu um formulário de marcas, países, contas, meios de pagamento e funcionalidades. O formulário não foi preenchido nem salvo. Nenhum campo de `Order ID` apareceu nessa etapa.
+- A documentação exige os dados da aplicação e orienta usar um pagamento de teste realizado nos últimos sete dias. A pontuação avalia requisitos e boas práticas da integração. A documentação consultada não confirma que uma order recusada seja aceita ou que a medição explique `invalid_users_involved`. [Medição de qualidade da Orders](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-orders/integration-quality)
+- Conferência externa do painel e revisão documental. Sem alteração externa, reteste, chamado ou aceite. Próximo passo é conferir os registros disponíveis da API do PDV no horário da tentativa existente, somente em homologação.
+
+<a id="cp-267-api-do-pdv-sem-rastreio-do-post-original-27112026"></a>
+
+## CP 267 — API do PDV não guardou o rastreio do POST original (27/11/2026)
+
+- Em 27/11/2026, 23h11, America/Sao_Paulo, R6. A consulta filtrada ao log de `aladdin/pdv-api-homologacao` no EasyPanel retornou `fetch failed (HTTP 400)`, inclusive sem intervalo de datas. A falha da consulta não comprova ausência de logs no serviço.
+- A revisão local do código em `88e33e0` confirmou que `falha_criacao` registra o número da tentativa, tipo, HTTP e código do provedor. O cliente da Orders extrai o primeiro código e não conserva o corpo da recusa nem o `x-request-id` do provedor. A consulta anterior do [CP 262](#cp-262-referencias-do-pix-confirmadas-para-suporte-27112026) permanece a evidência externa da recusa. A [referência da Orders](https://www.mercadopago.com.br/developers/pt/reference/online-payments/checkout-api/create-order/post) orienta consultar `errors` no retorno original do HTTP 402.
+- Sem reteste, chamado, alteração no serviço, aceite ou validação física. Próximo passo é registrar a referência de rastreio retornada em falhas futuras no evento interno, com validação local e sem disparar cobranças.
+
+<a id="cp-268-rastreio-da-recusa-registrado-no-evento-interno-27112026"></a>
+
+## CP 268 — Rastreio da recusa registrado no evento interno (27/11/2026)
+
+- Em 27/11/2026, 23h13, America/Sao_Paulo, R6. O cliente da Orders passa a extrair `x-request-id` somente quando o cabeçalho é um UUID. A API grava `requestIdProvedor` no evento interno `falha_criacao` sem incluir o campo no contrato do app. O corpo do erro continua fora do evento. Sem migração ou recuperação retroativa do identificador da tentativa do [CP 267](#cp-267-api-do-pdv-sem-rastreio-do-post-original-27112026).
+- Construído em `apps/api/src/pagamentos/mercadoPago.ts` e `apps/api/src/servicos/cobrancasPix.ts`. A checagem de tipos da API e 106 testes focados em Pix, cliente Mercado Pago e OAuth passaram. A regressão em `apps/api/test/pagamentosPix.test.ts` usa respostas HTTP simuladas e confere ID válido, inválido e ausente no evento, além da ausência do campo na resposta ao app.
+- Sem deploy, nova cobrança, chamado, validação física ou aceite. O próximo passo para fechar o Pix OAuth é validar no Samsung uma cobrança aprovada em homologação, do QR à confirmação automática e à sincronização de uma única venda. O caminho sem chamado ainda não testado é usar uma aplicação de sandbox vinculada a uma conta integradora fictícia distinta da vendedora. O provedor documenta o papel de integrador para cenários marketplace e não garante esse fluxo de Pix sem split. É necessário autorizar o novo ensaio para prosseguir sob a restrição atual. [Contas de teste do Mercado Pago](https://www.mercadopago.com.br/developers/pt/docs/your-integrations/test/accounts)
+
+<a id="cp-269-ensaio-autorizado-conta-integradora-preparada-27112026"></a>
+
+## CP 269 — Ensaio autorizado e conta integradora preparada (27/11/2026)
+
+- Em 27/11/2026, 23h18, America/Sao_Paulo, R6. O usuário autorizou o novo ensaio em homologação, com uma aplicação vinculada a uma conta integradora fictícia e sem abrir chamado. A lista `Marketplace` do painel estava vazia. Foi preparado o formulário `Prisma PDV Integrador Pix Homologação`, país Brasil, perfil Marketplace, saldo fictício padrão. O painel exige a autorização de uso de dados e a certificação de conformidade com os Termos e Condições antes de criar a conta. A caixa ficou desmarcada e a conta não foi criada.
+- A suíte integral local da API teve 746 aprovados e 17 falhas. Dezesseis falhas envolveram os testes SMTP locais e uma atingiu o limite de 30 s ao reabrir o banco no teste de limites de autenticação. Tipos e os 106 testes focados no Pix e no OAuth passaram conforme o [CP 268](#cp-268-rastreio-da-recusa-registrado-no-evento-interno-27112026).
+- Evidência externa do formulário e autorização do usuário para o ensaio. Sem deploy, envio de chamado, nova cobrança ou validação física. Próximo passo é concluir a criação da conta após o aceite no painel, criar a aplicação fictícia, configurar o callback e o OAuth apenas em homologação e executar o roteiro de QR, confirmação e sincronização no Samsung.
+
+<a id="cp-265b-testes-ryokomi-azulejo-beleaf-27112026"></a>
+
+## CP 265B — Testes recíprocos e provas aprovadas (27/11/2026)
+
+- Em 27/11/2026, às 23h22 (America/Sao_Paulo), R7. Após o [CP 265A](#cp-265a-console-11-e-prova-de-parceiro-aprovada-27112026), o usuário desbloqueou o Samsung. Ryokomi foi aberto, apresentação percorrida até o login e captura enviada; ficou `Aguardando aprovação`. Fluxo autenticado não testado.
+- A prova do parceiro do Azulejo mostrou a etapa de solicitação de código do Prisma PDV e foi aprovada. No app Colorir Azulejos & Talavera, um desenho foi aberto e três regiões preenchidas; captura enviada e aguardando aprovação. A prova de SaCaWu mostrou a tela inicial do Prisma PDV e foi aprovada; no Beleaf uma frase fictícia foi criada e salva, e a captura enviada ficou aguardando aprovação. O conteúdo digitado apresentou caracteres imprevistos por entrada ADB, mas a persistência da frase foi visível.
+- Evidência física das ações e confirmações na interface Swaptest. As capturas dos parceiros provam as telas apresentadas, não adesão contínua na Play. Após o envio do Azulejo havia 17 provas a enviar e três a revisar; após Beleaf a contagem ainda não foi conferida. Testes dos demais parceiros e 12º participante continuam pendentes.
+- Próximo passo: revisar as provas restantes, testar os apps com insumos apropriados e enviar provas reais. Verificar e orientar o parceiro que relatou indisponibilidade por país; acompanhar contagem e 14 dias no Play Console.
+
+<a id="cp-270-criacao-da-integradora-retornou-erro-27112026"></a>
+
+## CP 270 — Criação da integradora retornou erro no painel (27/11/2026)
+
+- Em 27/11/2026, 23h29, America/Sao_Paulo, R6. O usuário informou o aceite e a caixa do [CP 269](#cp-269-ensaio-autorizado-conta-integradora-preparada-27112026) estava marcada no painel. O envio de `Prisma PDV Integrador Pix Homologação`, Brasil, tipo Marketplace, retornou um aviso genérico de erro do sistema. O formulário mostrava 12 contas disponíveis para criar.
+- Na volta para conferir a lista de contas, o Mercado Pago abriu `Valide que esta é a sua conta`. A criação não foi confirmada. Evidência externa do painel. Nenhuma aplicação, cobrança, alteração na API ou chamado foi iniciado neste avanço. Próximo passo é concluir a validação de acesso no painel e conferir se a conta apareceu na lista Marketplace antes de tentar criá-la novamente.
+
+<a id="cp-271-painel-repetiu-erro-com-conta-validada-27112026"></a>
+
+## CP 271 — Painel repetiu o erro com a conta validada (27/11/2026)
+
+- Em 27/11/2026, 23h31, America/Sao_Paulo, R6. Após o usuário validar o acesso, o painel abriu `Contas de teste`. A aba `Marketplace` estava vazia. O formulário da conta integradora fictícia do [CP 270](#cp-270-criacao-da-integradora-retornou-erro-27112026) foi reenviado uma vez com o mesmo nome, país, tipo e aceite. O Mercado Pago voltou a mostrar erro genérico de criação. O console acessível não mostrou código associado e a lista Marketplace continuou vazia após o envio, com a sessão autenticada.
+- Validação externa do erro e da ausência da conta no painel. Nenhuma aplicação, cobrança, alteração na API ou chamado. Próximo passo é conferir se o MCP oficial permite selecionar exatamente o papel de integrador fictício antes de considerar outro canal de criação.
+
+<a id="cp-272-mcp-oferece-criacao-de-integrador-27112026"></a>
+
+## CP 272 — MCP oferece criação de integrador fictício (27/11/2026)
+
+- Em 27/11/2026, 23h34, America/Sao_Paulo, R6. O catálogo oficial documenta `create_test_user` com `site_id=MLB` e `profile=integrator`. A consulta anônima retornou HTTP 401 e indicou metadados OAuth públicos. O servidor anuncia `read`, `write` e `offline_access`, sem escopo específico de sandbox. Nenhuma conexão foi autorizada nem chamada de criação enviada via MCP. [Ferramentas do MCP](https://www.mercadopago.com.br/developers/pt/docs/mcp-server/tools) · [Conexão oficial](https://www.mercadopago.com.br/developers/pt/docs/mcp-server/connection)
+- O painel desabilitou o botão de criação quando o saldo ficou em branco. O formulário do [CP 271](#cp-271-painel-repetiu-erro-com-conta-validada-27112026) usou o valor fictício padrão. Evidências do painel e revisão documental, sem nova tentativa de criação nesse avanço. Próximo passo é verificar se o próprio Assistente do Mercado Pago oferece um caminho restrito à conta de teste, sem chamado humano nem ampliação de acesso.
+
+<a id="cp-265c-paperink-bill-e-orientacao-27112026"></a>
+
+## CP 265C — PaperInk, Bill&Go e orientação a parceiros (27/11/2026)
+
+- Em 27/11/2026, às 23h32 (America/Sao_Paulo), R7, após [CP 265B](#cp-265b-testes-ryokomi-azulejo-beleaf-27112026). A captura de Tomas (PaperInk) mostrou mensagem da Play de indisponibilidade no país, assim como a de maleth (Bill&Go); ambas permanecem sem aprovação. Pelo chat Swaptest, cada um recebeu orientação para verificar associação ao grupo, adesão com a mesma conta da Play Store e tentar novamente, informando o país se o erro persistir. O envio das duas mensagens foi confirmado na interface.
+- PaperInk Lite foi instalado e aberto; três traços foram desenhados na página e a captura enviada ficou `Aguardando aprovação`. Em Bill&Go, a submissão vazia mostrou solicitação de e-mail e senha; a captura foi enviada e ficou `Aguardando aprovação`. Um teste autenticado requer conta de loja, ainda não fornecida.
+- Evidências físicas no Samsung e estados do Swaptest; as mensagens não comprovam solução ou que os parceiros aderiram no Console. Antes da prova Bill&Go havia 15 provas a enviar e duas capturas a revisar. Os demais compromissos permanecem pendentes.
+- Próximo passo: continuar os testes diários e as provas restantes, acompanhar as respostas dos parceiros e verificar a entrada do 12º participante no Console.
+
+<a id="cp-273-alternativa-mcp-depende-de-escopo-de-escrita-27112026"></a>
+
+## CP 273 — Alternativa pelo MCP depende de permissão de escrita (27/11/2026)
+
+- Em 27/11/2026, 23h35, America/Sao_Paulo, R6. Após o erro repetido do [CP 271](#cp-271-painel-repetiu-erro-com-conta-validada-27112026), o Assistente do Mercado Pago foi consultado sem dados da conta e sem abertura de chamado. Ele indicou o formulário do painel e o MCP. O FAQ autenticado confirmou o mesmo formulário e não ofereceu um fluxo alternativo para o erro. [Contas de teste](https://www.mercadopago.com.br/developers/pt/docs/your-integrations/test/accounts) · [FAQ](https://www.mercadopago.com.br/ajuda/38015)
+- O catálogo do Codex não retornou uma conexão Mercado Pago. A revisão automática rejeitou iniciar a sessão do MCP via OAuth com `write`, pois a conexão pode persistir e conceder capacidade de alteração além da operação autorizada. A tentativa usava a configuração local limitada a `create_test_user`, mas o provedor anuncia escrita sem escopo de sandbox, conforme [CP 272](#cp-272-mcp-oferece-criacao-de-integrador-27112026). Nenhuma conexão foi estabelecida, conta criada, cobrança feita ou chamado aberto.
+- Evidência externa do erro e da consulta automatizada e verificação técnica do mecanismo de autenticação. A homologação do Pix via OAuth segue aberta. O próximo passo depende de o painel voltar a criar a conta ou de autorização específica para estabelecer a conexão OAuth com `write` e expor no cliente apenas a criação de conta de teste. O ensaio no Samsung continua restrito à homologação.
+
+<a id="cp-265d-minik-e-falha-idle-vehicle-27112026"></a>
+
+## CP 265D — Minik aguarda aceite e Idle Vehicle falhou ao abrir (27/11/2026)
+
+- Em 27/11/2026, às 23h40 (America/Sao_Paulo), R7, após [CP 265C](#cp-265c-paperink-bill-e-orientacao-27112026). O Swaptest mostrou 14 provas a enviar e duas capturas a revisar. Minik Kaşif foi instalado e abriu na tela inicial; ao iniciar, mostrou aceite de Termos de Uso e Política de Privacidade. A tela foi deixada sem aceite e sem envio de prova; o teste permanece pendente.
+- Idle Vehicle Merge (anunciado como 5MB Game no Swaptest) foi instalado pela Play Store e fechou ao abrir. O Samsung exibiu diálogo informando erro no app. A limpeza do cache recém-criado e nova tentativa não permitiram chegar ao jogo. O parceiro user1067429 recebeu pelo chat relato factual com modelo do aparelho e tentativa de cache; envio confirmado. Não foi enviada captura de uso não realizado.
+- Evidência física limitada às telas e ao relato; nenhuma correção do parceiro ou retorno dele foi confirmada. Continuam pendentes as demais provas, o acesso de ao menos mais um participante na Play e os 14 dias contínuos.
+- Próximo passo: testar os demais compromissos, acompanhar respostas e voltar ao Minik após definição sobre os termos. Não aprovar as duas capturas que mostram indisponibilidade até novo teste.
+
+<a id="cp-265e-dragon-doku-prova-27112026"></a>
+
+## CP 265E — Prova do tutorial DragonDoku enviada (27/11/2026)
+
+- Em 27/11/2026, às 23h44 (America/Sao_Paulo), R7, após [CP 265D](#cp-265d-minik-e-falha-idle-vehicle-27112026). DragonDoku foi instalado pela Play Store no Samsung. O tutorial pediu toque duplo em uma célula; a ação posicionou o dragão e exibiu confirmação. Captura enviada ao parceiro dewa e estado `Aguardando aprovação` confirmado. O parceiro ainda não enviara prova do Prisma PDV naquele momento.
+- Evidência física limitada ao primeiro passo do tutorial, sem validar o jogo completo. Os demais compromissos, a solução dos acessos por país e a contagem de 12 por 14 dias seguem pendentes.
+- Próximo passo: continuar a fila, acompanhar respostas e novas provas e conferir a contagem do Console.
+
+<a id="cp-265f-arrow-puzzle-prova-27112026"></a>
+
+## CP 265F — Primeira fase de Arrow Puzzle concluída (27/11/2026)
+
+- Em 27/11/2026, às 23h48 (America/Sao_Paulo), R7. Após o [CP 265E](#cp-265e-dragon-doku-prova-27112026), Arrow Puzzle foi instalado no Samsung; a primeira fase foi concluída com 60 pontos e três estrelas. A captura foi enviada ao parceiro D.A.R.W. e o Swaptest confirmou `Aguardando aprovação`. O parceiro ainda não havia enviado prova do Prisma PDV.
+- Evidência física limitada à primeira fase. Antes do envio, o painel mostrava 13 provas a enviar e duas capturas a revisar, incluindo os erros de país. O Console havia mostrado 11 participantes às 23h08; não há nova contagem ou comprovação de 14 dias.
+- Próximo passo: continuar os compromissos, acompanhar as respostas e conferir o Console; Minik depende de decisão sobre termos e Idle Vehicle aguarda retorno sobre a falha.
+
+<a id="cp-274-consentimento-mcp-inclui-operacoes-financeiras-27112026"></a>
+
+## CP 274 — Consentimento do MCP inclui operações financeiras (27/11/2026)
+
+- Em 27/11/2026, 23h47, America/Sao_Paulo, R6. Após autorização expressa do usuário para a escrita limitada à criação da integradora, a revisão automática liberou iniciar o OAuth do [CP 273](#cp-273-alternativa-mcp-depende-de-escopo-de-escrita-27112026). O cliente foi configurado somente para `create_test_user`, com seleção do Brasil no portal OAuth.
+- Na sessão existente, o Mercado Pago exibiu um consentimento que também inclui criar e administrar pagamentos, cancelar compras e fazer devoluções, sem oferecer permissão separada para contas de teste. Foi selecionado `Agora não`. O portal confirmou a recusa e o processo local encerrou. Nenhum acesso foi concedido, conta criada, pagamento enviado ou chamado aberto.
+- Próximo passo é verificar se o OAuth do MCP pode ser iniciado em uma sessão que use exclusivamente uma conta fictícia, mantendo a autorização restrita à homologação.
+
+<a id="cp-275-mcp-documenta-autenticacao-por-token-de-aplicacao-27112026"></a>
+
+## CP 275 — MCP documenta autenticação por token de aplicação (27/11/2026)
+
+- Em 27/11/2026, 23h48, America/Sao_Paulo, R6. A segunda superfície de navegação abriu o portal com a mesma conta autenticada vista no [CP 274](#cp-274-consentimento-mcp-inclui-operacoes-financeiras-27112026). Nenhuma sessão OAuth exclusiva da conta fictícia foi confirmada.
+- A aba `Outros clientes` do guia oficial documenta autenticação por `Authorization: Bearer` com token de uma aplicação. Essa modalidade deixa indisponíveis as ferramentas de gestão de aplicações. A documentação não confirma se um token de sandbox tem permissão para `create_test_user`. Sem conexão, transmissão de credenciais, criação de conta, cobrança ou chamado. Próximo passo, mediante consentimento específico, é testar a credencial de homologação no MCP oficial e chamar apenas `create_test_user` para `MLB` e `integrator` se estiver disponível. [Conexão ao MCP](https://www.mercadopago.com.br/developers/pt/docs/mcp-server/connection) · [Ferramentas](https://www.mercadopago.com.br/developers/pt/docs/mcp-server/tools)
+
+<a id="cp-265g-chatapp-validacao-cadastro-27112026"></a>
+
+## CP 265G — Validação inicial de cadastro no ChatApp (27/11/2026)
+
+- Em 27/11/2026, às 23h51 (America/Sao_Paulo), R7, após [CP 265F](#cp-265f-arrow-puzzle-prova-27112026). O ChatApp foi instalado e abriu em criar conta. Com os campos vazios, o botão `Cadastrar` permaneceu desativado; uma captura dessa tela foi enviada para o dia 2 e ficou `Aguardando aprovação`.
+- Evidência física limitada à validação inicial de formulário; não foi criada conta nem testada conversa. O parceiro myname ainda não havia enviado a prova correspondente. Antes do envio, 12 provas estavam pendentes no Swaptest; as duas capturas com erro de país aguardam resposta dos parceiros.
+- Próximo passo: continuar os demais testes, criar insumos de teste adequados quando necessários, acompanhar parceiros e conferir o 12º participante no Console.
+
+<a id="cp-277-credencial-do-painel-divergiu-da-homologacao-28112026"></a>
+
+## CP 277 — Credencial do painel divergiu da homologação (28/11/2026)
+
+- Em 28/11/2026, 00h01, America/Sao_Paulo, R6. A validação do usuário abriu a aplicação Prisma PDV Sandbox no ambiente Teste. A credencial exibida no cartão de Teste tinha prefixo `APP_USR`, que o provedor também usa para credenciais de contas fictícias. A trava do cliente temporário passou a exigir o SHA-256 exato configurado em `aladdin/pdv-api-homologacao`, em vez de confiar no prefixo.
+- Após corrigir uma rejeição na comunicação com o formulário local, o cliente recebeu a credencial em memória e recusou a divergência da impressão digital antes de qualquer chamada ao MCP. A leitura da configuração confirmou a URL de homologação. Nenhuma credencial foi registrada ou enviada ao provedor nesse ensaio. Nenhuma conta, cobrança, deploy ou chamado foi iniciado.
+- Próximo passo é conferir a credencial na tela dedicada de Teste e a origem da credencial que passou no [CP 208](#cp-208-pix-sandbox-ponta-a-ponta-homologacao-27112026), mantendo como critério a impressão digital ativa da homologação.
+
+<a id="cp-276-envio-do-token-autorizado-painel-pede-validacao-27112026"></a>
+
+## CP 276 — Uso do token autorizado e painel requer validação (27/11/2026)
+
+- Em 27/11/2026, 23h52, America/Sao_Paulo, R6. O usuário autorizou o uso exclusivo do token de homologação no MCP oficial para criar a integradora fictícia, com o ensaio restrito à homologação e sem chamado. A aplicação Prisma PDV Sandbox em Teste pediu `Valide que esta é a sua conta` nas duas sessões consultadas. A credencial de teste ainda não foi lida nem transmitida.
+- Foi preparado em diretório temporário um cliente de execução única que recebe o token em memória pela interface local, aceita somente o prefixo `TEST-`, usa HTTPS com destino fixo `mcp.mercadopago.com` e só chama `create_test_user` para Brasil e perfil integrador. `node --check` passou. A execução de rede permanece pendente. Nenhum segredo foi registrado.
+- Sem conta criada, checkout no Samsung, mudança na API ou chamado. Próximo passo é concluir a validação do painel, obter a credencial na aba Teste e executar a criação pelo MCP. Se a conta for criada, configura-se a aplicação fictícia antes do ensaio físico. [CP 275](#cp-275-mcp-documenta-autenticacao-por-token-de-aplicacao-27112026)
+
+<a id="cp-265h-calculator-e-pakistani-drama-27112026"></a>
+
+## CP 265H — Cofre pede código e anúncio impede navegação (27/11/2026)
+
+- Em 27/11/2026, às 23h58 (America/Sao_Paulo), R7, após [CP 265G](#cp-265g-chatapp-validacao-cadastro-27112026). Smart Calculator foi instalada e abriu em uma tela para criar código de cofre oculto. Não foi criado código nem enviada prova; teste permanece pendente.
+- PK - Pakistani Drama & Serials foi instalado e abriu um catálogo. Um anúncio sobreposto não foi dispensado com Voltar ou toque fora; a navegação e a reprodução de vídeo não foram testadas. A captura da situação foi enviada e ficou `Aguardando aprovação`. O parceiro user7609003 recebeu pelo chat relato factual sobre o anúncio e as tentativas; envio confirmado.
+- Evidência física limitada às telas descritas; sem comprovação de resolução pelo parceiro, participação adicional na Play ou conclusão dos demais testes. Antes do envio, havia 11 provas pendentes e duas capturas com erro de país a revisar.
+- Próximo passo: continuar os compromissos, acompanhar os retornos, decidir os testes que exigem aceite ou credenciais e verificar no Console a adesão do 12º participante.
+
+<a id="cp-265i-non-stop-ball-anuncio-28112026"></a>
+
+## CP 265I — Non Stop Ball bloqueado por anúncio (28/11/2026)
+
+- Em 28/11/2026, às 00h01 (America/Sao_Paulo), R7, após [CP 265H](#cp-265h-calculator-e-pakistani-drama-27112026). O Swaptest exibia dez provas a enviar e duas capturas a revisar. Non Stop Ball foi instalado e abriu no Samsung, mas um anúncio em tela cheia com conteúdo sexualizado cobriu o jogo; Voltar não o fechou. A jogabilidade não foi testada e nenhuma prova foi enviada.
+- O parceiro MrHideo recebeu pelo chat relato do anúncio, do bloqueio e do aparelho; envio confirmado. Não há resposta ou correção comprovada. Há outro compromisso com o mesmo nome, ainda não inspecionado para confirmar se é o mesmo aplicativo.
+- Próximo passo: verificar os demais compromissos, acompanhar respostas e reavaliar a disponibilidade do Prisma PDV para os parceiros. Contagem de 12 participantes e 14 dias ainda pendente no Console.
+
+<a id="cp-278-mcp-aceitou-o-token-e-recusou-criacao-28112026"></a>
+
+## CP 278 — MCP aceitou o token e recusou a criação (28/11/2026)
+
+- Em 28/11/2026, 00h04, America/Sao_Paulo, R6. A tela dedicada de Credenciais de teste mostrou que a leitura ampla do cartão no [CP 277](#cp-277-credencial-do-painel-divergiu-da-homologacao-28112026) selecionara a Public Key. O Access Token foi então isolado pelo rótulo correto. Ele correspondeu à aplicação do controle direto do [CP 262](#cp-262-referencias-do-pix-confirmadas-para-suporte-27112026) e passou pela comparação SHA-256 com `pdv-api-homologacao`.
+- Com a credencial mantida em memória, o MCP oficial respondeu HTTP 200 à inicialização e à listagem de ferramentas. `create_test_user` foi chamada uma vez com `MLB` e `integrator`. O transporte retornou HTTP 200 e a resposta da ferramenta indicou falta de permissão. A aba `Marketplace` continuou mostrando `Sem dados para mostrar`. Nenhuma operação financeira foi chamada e nenhum segredo foi registrado.
+- Evidência externa do MCP e conferência no painel. O Samsung foi detectado conectado, mas o Pix OAuth no aparelho continua pendente porque a aplicação do ensaio depende da nova conta. Não houve cobrança, alteração do serviço, chamado ou aceite. Próximo passo é retomar quando o provedor disponibilizar uma forma de criar a integradora fictícia dentro do escopo autorizado.
+
+<a id="cp-265j-motu-patlu-anuncio-28112026"></a>
+
+## CP 265J — Motu Patlu abriu com anúncio sobreposto (28/11/2026)
+
+- Em 28/11/2026, às 00h05 (America/Sao_Paulo), R7, após [CP 265I](#cp-265i-non-stop-ball-anuncio-28112026). Motu Patlu Video foi instalado no Samsung e carregou o catálogo, mas um anúncio cobriu a tela e Voltar não o dispensou. Não foi testada reprodução. Captura da situação foi enviada e ficou `Aguardando aprovação`.
+- O parceiro user2687165 recebeu relato da limitação pelo chat; envio confirmado. Não há evidência de solução ou prova do parceiro. A contagem do Console permanece a última conferida de 11 em 27/11 às 23h08.
+- Próximo passo: continuar as demais tarefas, acompanhar respostas e verificar a adesão do 12º testador e os 14 dias no Console.
+
+<a id="cp-265k-livetalk-termos-28112026"></a>
+
+## CP 265K — LiveTalk aguarda definição sobre acesso (28/11/2026)
+
+- Em 28/11/2026, às 00h09 (America/Sao_Paulo), R7. LiveTalk foi instalado e abriu na tela que solicita ano de nascimento, confirmação de maioridade e aceite de termos. Nenhuma informação, confirmação ou aceite foi enviado; nenhuma chamada ou prova foi realizada.
+- As duas linhas Non Stop Ball inspecionadas levam ao parceiro MrHideo, já informado no [CP 265I](#cp-265i-non-stop-ball-anuncio-28112026). Ainda não há prova de solução. O painel mostrava nove provas pendentes antes da inspeção.
+- Próximo passo: avançar nos demais testes e decidir com o usuário os acessos que exigem aceite ou credencial. Permanecem pendentes o 12º participante e os 14 dias no Console.
+
+<a id="cp-279-cli-de-teste-sem-perfil-integrador-28112026"></a>
+
+## CP 279 — CLI de sandbox não oferece perfil integrador (28/11/2026)
+
+- Em 28/11/2026, 00h09, America/Sao_Paulo, R6. Foram consultados o guia oficial e a ajuda local de `mercadopago-cli@1.0.10`, sem autenticação. `tester create --help` lista `buyer` e `seller` como tipos de conta. A API pública de usuários de teste do Mercado Livre recebe apenas `site_id` e não documenta seleção do papel integrador do Mercado Pago. [CLI do Mercado Pago](https://www.mercadopago.com.br/developers/pt/docs/mp-cli/commands) · [Usuários de teste do Mercado Livre](https://developers.mercadolivre.com.br/pt_br/realizacao-de-testes/realizacao-de-testes)
+- Sem nova conta, envio de credencial, chamado ou cobrança. Próximo passo é verificar se o MCP pode ser autorizado em sessão isolada usando uma conta fictícia preexistente, sem acesso a pagamentos reais.
+
+<a id="cp-265l-sudoku-prova-28112026"></a>
+
+## CP 265L — Teste inicial de Sudoku enviado (28/11/2026)
+
+- Em 28/11/2026, às 00h14 (America/Sao_Paulo), R7, após [CP 265K](#cp-265k-livetalk-termos-28112026). Sudoku: Classic Puzzle Game foi instalado no Samsung. Uma partida fácil foi iniciada; uma célula foi preenchida com o valor correto e o contador permaneceu em zero erros. A captura foi enviada ao parceiro mdaside e ficou `Aguardando aprovação`; ele ainda não havia enviado sua prova.
+- Evidência física limitada a essa jogada, sem conclusão da partida. Antes do envio havia nove provas pendentes no Swaptest e duas capturas de erro de país aguardando revisão.
+- Próximo passo: continuar os compromissos e acompanhar os parceiros e a contagem no Console.
+
+<a id="cp-265m-resposta-parceiro-12testers-28112026"></a>
+
+## CP 265M — Feedback ao parceiro e verificação do 12testers (28/11/2026)
+
+- Em 28/11/2026, às 00h16 (America/Sao_Paulo), R7, após [CP 265L](#cp-265l-sudoku-prova-28112026). D.A.R.W. pediu feedback na Play Store. Pelo chat Swaptest foi enviado retorno factual sobre o passo do tutorial DragonDoku e a primeira fase de Arrow Puzzle, com alcance limitado desses testes; envio confirmado. Nenhuma avaliação pública foi publicada.
+- O aplicativo 12 Testers Closed Testing apresentou oferta de serviço com promessa de 12 testadores e botão para adicionar app. Não houve contratação ou inclusão de dados. O Swaptest marcou limite gratuito cheio no [CP 265A](#cp-265a-console-11-e-prova-de-parceiro-aprovada-27112026); isso não comprova o total de adesões do Console.
+- O painel Swaptest variou para dez provas pendentes, uma captura a revisar e uma mensagem não lida antes da leitura; a mudança em relação a contagens anteriores não foi reconciliada. Continuam pendentes os demais compromissos e a verificação do 12º participante no Console.
+- Próximo passo: testar os demais apps possíveis, acompanhar respostas de acesso internacional e conferir novamente o Console. Sem contratação de serviço pago.
+
+<a id="cp-280-login-ficticio-em-sessao-anonima-28112026"></a>
+
+## CP 280 — Login fictício isolado em janela anônima (28/11/2026)
+
+- Em 28/11/2026, 00h15, America/Sao_Paulo, R6. O login do vendedor fictício associado ao Sandbox chegou à página inicial do Mercado Pago em uma janela anônima nova. A sessão principal ficou separada. Nenhuma senha foi registrada no checkpoint.
+- Os metadados públicos do MCP confirmaram OAuth com PKCE `S256`, registro de cliente público e escopo `write`. Não houve consentimento OAuth, criação, cobrança ou chamado. Próximo passo é inspecionar o consentimento nessa mesma sessão para confirmar o vínculo com a conta fictícia antes de conceder acesso.
+
+<a id="cp-281-oauth-da-conta-ficticia-aguarda-autorizacao-28112026"></a>
+
+## CP 281 — OAuth da conta fictícia aguarda autorização específica (28/11/2026)
+
+- Em 28/11/2026, 00h17, America/Sao_Paulo, R6. Foi preparado um fluxo OAuth temporário para a conta vendedora fictícia do [CP 280](#cp-280-login-ficticio-em-sessao-anonima-28112026), com PKCE, escopo `write`, sem solicitação de token de renovação e com uma única operação após a autenticação, `create_test_user` para o perfil integrador fictício.
+- A revisão automática recusou iniciar o registro e a autorização, por se tratar de um novo vínculo OAuth com capacidade de escrita e sem aprovação específica para a conta vendedora fictícia. Nenhum cliente foi registrado ou token emitido nesta tentativa. Nenhum acesso a pagamentos reais, conta integradora, cobrança ou chamado.
+- Próximo passo é obter a autorização específica para iniciar esse vínculo exclusivamente na conta fictícia e verificar se o Mercado Pago permite criar a integradora a partir dela. O Pix OAuth no Samsung depende desse resultado.
+
+<a id="cp-265n-filmywap-anuncio-28112026"></a>
+
+## CP 265N — FilmyWap abriu com anúncio sobreposto (28/11/2026)
+
+- Em 28/11/2026, às 00h22 (America/Sao_Paulo), R7, após [CP 265M](#cp-265m-resposta-parceiro-12testers-28112026). O compromisso DilmyWap abriu a ficha FilmyWap Movies & Web Series. O app foi instalado e abriu no Samsung, mas um anúncio cobriu a tela e Voltar não o dispensou. O catálogo e a reprodução não foram testados.
+- Captura da situação foi enviada e ficou `Aguardando aprovação`; o parceiro user1107151 recebeu relato factual pelo chat, com envio confirmado. Ele ainda não enviara prova do Prisma PDV. Não há evidência de solução.
+- Próximo passo: continuar os testes restantes, acompanhar os relatos de erro e verificar novamente a contagem da Play. O último valor confirmado no Console segue 11 participantes em 27/11 às 23h08.
+
+<a id="cp-265o-fila-reconciliada-28112026"></a>
+
+## CP 265O — Fila diária revisada após mudança de dia (28/11/2026)
+
+- Em 28/11/2026, às 00h25 (America/Sao_Paulo), R7. O Swaptest exibiu nove provas a enviar, uma captura aguardando revisão e nenhuma mensagem não lida. Na fila, DragonDoku e Arrow Puzzle já passaram para dia 2 apesar de suas provas anteriores terem sido enviadas na mesma sessão; ficam para a rotina diária. Outras pendências identificadas incluem Minik (termos), 5MB Game (falha), Calculator (código de cofre), Non Stop Ball (anúncio e linhas repetidas) e LiveTalk (maioridade/termos).
+- As capturas anteriores de parceiros foram aprovadas apenas pelas telas observadas; as de indisponibilidade por país não foram aceitas como evidência de teste. Uma nova tentativa de consultar o Play Console não conseguiu reconectar ao navegador. Última evidência confirmada: 11 participantes em 27/11 às 23h08 [CP 265A](#cp-265a-console-11-e-prova-de-parceiro-aprovada-27112026). O painel Swaptest e o Console contam coisas diferentes.
+- Nesta sessão foram enviadas provas de Ryokomi, Azulejo, Beleaf, PaperInk, Bill&Go, DragonDoku, Arrow Puzzle, ChatApp, Pakistani Drama, Motu Patlu e FilmyWap. Algumas mostram apenas abertura ou limitações, conforme registros precedentes. Foram aprovadas três capturas de parceiros; orientações e relatos foram enviados conforme CPs 265A–N.
+- Próximo passo: rotina diária às 19h25, acompanhar respostas e contagem do Console, repetir testes do novo dia e resolver os bloqueios. O 12º participante e 14 dias contínuos ainda não foram comprovados.
+
+<a id="cp-282-consentimento-na-sessao-ficticia-aberto-28112026"></a>
+
+## CP 282 — Consentimento do MCP aberto na sessão fictícia (28/11/2026)
+
+- Em 28/11/2026, 00h51, America/Sao_Paulo, R6. O usuário autorizou expressamente o OAuth de escrita para o vendedor fictício e exclusivamente para criar a integradora. A revisão liberou iniciar o fluxo que estava bloqueado no [CP 281](#cp-281-oauth-da-conta-ficticia-aguarda-autorizacao-28112026). O cliente OAuth temporário foi registrado com PKCE, `write` e retorno local, sem solicitar renovação.
+- A tela do Mercado Pago abriu o consentimento `Prisma PDV Homologacao`. Uma segunda aba no mesmo navegador anônimo confirmou o perfil de teste. O consentimento informa que o clique em `Autorizar` também implica aceite dos Termos e Condições. O botão ficou sem acionamento enquanto o aceite específico é solicitado.
+- Nenhum token foi emitido, nenhuma integradora foi criada, nenhum Pix foi iniciado e nenhum chamado foi aberto. Próximo passo é concluir o consentimento nessa conta fictícia, receber o retorno local e verificar a criação pelo MCP antes do ensaio no Samsung.
+
+<a id="cp-283-mcp-recusou-criacao-com-oauth-da-conta-ficticia-28112026"></a>
+
+## CP 283 — MCP recusou criação com OAuth da conta fictícia (28/11/2026)
+
+- Em 28/11/2026, 00h58, America/Sao_Paulo, R6. O usuário aceitou os termos do [CP 282](#cp-282-consentimento-na-sessao-ficticia-aberto-28112026). A tela foi atualizada para reabilitar o botão. O navegador informou interação concorrente ao tentar acioná-lo e, na observação seguinte, já exibia o retorno local concluído. O cliente confirmou a troca OAuth com escopo `write` sem token de renovação e encerrou com a credencial transitória em memória.
+- O MCP oficial respondeu HTTP 200 à inicialização e à listagem. A única chamada `create_test_user`, para `MLB` e `integrator`, retornou HTTP 200 no transporte e erro de permissão na ferramenta. Não houve criação confirmada, cobrança, chamado ou uso da conta real. A condição para testar Pix OAuth no Samsung não foi atendida.
+- Próximo passo é conferir as permissões de aplicativos no vendedor fictício e remover apenas o vínculo temporário deste ensaio, se estiver listado.
+
+<a id="cp-284-acesso-temporario-do-mcp-revogado-28112026"></a>
+
+## CP 284 — Acesso temporário do MCP revogado (28/11/2026)
+
+- Em 28/11/2026, 01h00, America/Sao_Paulo, R6. A lista `Segurança > Aplicativos conectados` da conta fictícia mostrou o vínculo `Prisma PDV Homologacao` criado no [CP 283](#cp-283-mcp-recusou-criacao-com-oauth-da-conta-ficticia-28112026). Foi removida a permissão desse cliente OAuth. A lista reaberta confirmou sua ausência e manteve o vínculo existente da aplicação Prisma PDV Sandbox.
+- Evidência externa da revogação. Sem alteração no serviço do PDV, cobrança no Samsung, acesso à conta real ou chamado. A homologação do Pix via OAuth permanece pendente da integradora fictícia. O próximo passo é retomar quando houver uma conta integradora disponível dentro do sandbox ou quando o painel voltar a permitir sua criação.
+
+<a id="cp-285-samsung-pronto-para-reteste-com-vendedor-ficticio-28112026"></a>
+
+## CP 285 — Samsung pronto para reteste com o vendedor fictício (28/11/2026)
+
+- Em 28/11/2026, 01h08, America/Sao_Paulo, R6. O usuário autorizou tentar o Pix OAuth no Samsung com a conta fictícia existente, sem criar integradora. A consulta a `pdv-api-homologacao` confirmou `88e33e0`, saúde 200, guardas de sandbox, OAuth de teste e identificação do vendedor e da compradora fictícios. Nenhuma variável foi alterada.
+- O Samsung SM-S938B foi distinguido do emulador. O APK `br.com.pdv.mobile.homologacao` 0.1.23 (24) foi comparado por SHA-256 e corresponde a `builds/pdv-homologacao-0.1.23-pix-oauth-hermes.apk`. Um app diferente tomou o foco durante a primeira conferência. Após a tela voltar ao APK interno, `Maquininhas e pagamentos` mostrou `Mercado Pago`, `Conectado` e `Reconectar com Mercado Pago`, mantendo o vínculo restaurado no [CP 258](#cp-258-homologacao-restaurada-apos-ensaio-payments-27112026).
+- O guia oficial documenta o Pix de teste pela Orders com token da aplicação e não estabelece a integradora como pré-requisito para iniciar um ensaio sem split. As tentativas OAuth anteriores continuam recusadas conforme o [CP 248](#cp-248-pix-oauth-recusado-com-duas-compradoras-brasileiras-27112026). Nenhuma cobrança foi feita nesta conferência. Próximo passo é executar um único checkout fictício com a conexão atual e conferir QR, confirmação e sincronização ou a recusa. [Guia de Pix de teste](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-orders/integration-test/pix)
+
+<a id="cp-286-reteste-pix-oauth-no-samsung-sem-qr-28112026"></a>
+
+## CP 286 — Pix OAuth sem integradora ficou sem QR no Samsung (28/11/2026)
+
+- Em 28/11/2026, 01h11, America/Sao_Paulo, R6. Após o [CP 285](#cp-285-samsung-pronto-para-reteste-com-vendedor-ficticio-28112026), foi acionado uma vez `Pix automático` no checkout interno, com um item `Homologação Pix R6` e total fictício de R$ 50,00. O Samsung exibiu `Gerando cobrança em Mercado Pago…` e depois `Gerar nova cobrança`. A leitura final confirmou `Pix · Mercado Pago`, sem QR, copia e cola ou confirmação visível.
+- A evidência desta tentativa é de interface física no APK 0.1.23 (24), com `pdv-api-homologacao` em `88e33e0`. A tela não expôs o código do provedor e os eventos visíveis no diagnóstico móvel não incluíram a chamada da cobrança. `invalid_users_involved` permanece comprovado para as tentativas anteriores no [CP 248](#cp-248-pix-oauth-recusado-com-duas-compradoras-brasileiras-27112026). Não foi confirmado o mesmo código para a tentativa atual.
+- Sem segundo envio, confirmação manual, sincronização comprovada de venda, criação de integradora, produção ou chamado. O Pix via OAuth do vendedor fictício segue pendente. Próximo passo é obter a resposta técnica da cobrança já criada em homologação ou identificar uma configuração de sandbox diferente antes de novo ensaio equivalente.
+
+<a id="cp-287-consulta-da-cobranca-de-50-reais-do-samsung-28112026"></a>
+
+## CP 287 — Consulta da cobrança de R$ 50,00 do Samsung (28/11/2026)
+
+- Em 28/11/2026, 01h28, America/Sao_Paulo, R6. A consulta em sessão PostgreSQL somente leitura, pelo contêiner `aladdin/pdv-api-homologacao` (`88e33e0`), encontrou uma cobrança Pix Mercado Pago de R$ 50,00 na janela de 01h08min10s a 01h11min40s do [CP 286](#cp-286-reteste-pix-oauth-no-samsung-sem-qr-28112026). O código da falha segue pendente de leitura do evento dessa cobrança.
+- Nenhum novo teste, alteração em homologação ou produção, ou chamado. Próximo passo é correlacionar o evento `falha_criacao` da cobrança encontrada com a consulta de leitura à Orders, se houver referência recuperável.
+
+<a id="cp-288-mesmo-erro-orders-confirmado-no-pix-do-samsung-28112026"></a>
+
+## CP 288 — Orders confirma o mesmo erro no Pix do Samsung (28/11/2026)
+
+- Em 28/11/2026, 01h30, America/Sao_Paulo, R6. No banco de homologação, a cobrança de R$ 50,00 do [CP 287](#cp-287-consulta-da-cobranca-de-50-reais-do-samsung-28112026), referência `01a22059-1912-73f6-87e9-d67c402c8d6b`, foi registrada às 01h10min39s na conexão OAuth ativa do vendedor fictício esperado. O evento `falha_criacao`, tentativa 1, registrou HTTP 402, tipo `rejeitado`, código `failed`. A cobrança ficou em `erro_provedor`.
+- A consulta externa `GET /v1/orders` com a referência exata e a conexão fictícia usada na cobrança devolveu HTTP 200 e uma única order de teste no valor de R$ 50,00. A order estava `failed/failed` e a transação Pix estava `failed/invalid_users_involved`. É o mesmo detalhe técnico das duas tentativas do [CP 248](#cp-248-pix-oauth-recusado-com-duas-compradoras-brasileiras-27112026). A resposta não identificou qual participante ou configuração provocou a rejeição.
+- Evidências de leitura do PostgreSQL de homologação e da Orders API, vinculadas ao teste físico já registrado no [CP 286](#cp-286-reteste-pix-oauth-no-samsung-sem-qr-28112026). Sem reenvio, alterações operacionais ou chamado. Atualizados o roadmap e o [diagnóstico R6](n2-pix-mercadopago.md). A validação de QR, aprovação e sincronização do Pix OAuth no Android continua pendente de uma configuração de sandbox aceita pelo provedor.
+
+<a id="cp-289-leitura-cruzada-das-orders-de-teste-28112026"></a>
+
+## CP 289 — Credenciais do mesmo vendedor enxergam orders de teste diferentes (28/11/2026)
+
+- Em 28/11/2026, 07h58, America/Sao_Paulo, R6. No contêiner `aladdin/pdv-api-homologacao`, consultas em leitura recuperaram a credencial OAuth da cobrança do [CP 288](#cp-288-mesmo-erro-orders-confirmado-no-pix-do-samsung-28112026) e a credencial direta conferida pelo SHA-256 de sandbox. `GET /users/me` retornou HTTP 200 para ambas com o mesmo vendedor brasileiro marcado `test_user`.
+- Na consulta cruzada das duas orders existentes do [CP 262](#cp-262-referencias-do-pix-confirmadas-para-suporte-27112026), cada credencial retornou HTTP 200 para a própria order e HTTP 404 `order_not_found` para a order criada com a outra credencial. A order OAuth (`6176847304427710`) mostrou `failed/invalid_users_involved` e a direta (`4049688234714275`) mostrou `processed/accredited`. Nas duas, a resposta confirmou o vendedor e omitiu identificadores do comprador, patrocinador, plataforma e integrador. A separação de acesso foi observada. A regra interna que rejeitou o Pix OAuth permanece indeterminada.
+- A referência da Orders aceita o campo `integration_data.sponsor.id`. A documentação de migração não o estabelece como requisito para o Pix online sem split. Sem nova cobrança, configuração, deploy ou chamado. Próximo passo é conferir o vínculo entre as aplicações no painel de teste para identificar uma configuração OAuth genuinamente diferente. [Criar order](https://www.mercadopago.com.br/developers/pt/reference/online-payments/checkout-api/create-order/post) · [Migração para Orders](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-orders/resources/migrate-payments-to-orders)
+
+<a id="cp-290-ensaio-oauth-com-outra-aplicacao-de-teste-28112026"></a>
+
+## CP 290 — Próximo ensaio OAuth precisa isolar a conta titular da aplicação (28/11/2026)
+
+- Em 28/11/2026, 08h00, America/Sao_Paulo, R6. A documentação do erro `2034` orienta conferir o ambiente de todos os usuários e o patrocinador, quando aplicável. O [CP 289](#cp-289-leitura-cruzada-das-orders-de-teste-28112026) confirmou o vendedor fictício nos dois contextos. O comprador fictício já foi aceito no controle direto do [CP 259](#cp-259-token-direto-aprovou-pix-com-a-mesma-compradora-ficticia-27112026). Como o retorno das orders omite os participantes adicionais, uma divergência no contexto da aplicação que emite o OAuth é a hipótese a isolar. A causa exata segue aberta. [Erro 2034](https://www.mercadopago.com.br/developers/pt/reference/online-payments/checkout-api-payments/create-payment/post)
+- O guia do provedor para Adobe Commerce demonstra a criação de uma aplicação de teste dentro de uma sessão de usuário fictício. É um caminho para avaliar outra titularidade de aplicação, com vendedor e comprador fictícios distintos. O guia geral da Orders descreve o perfil Integrador para marketplace. Seu uso como pré-requisito de Pix OAuth sem split segue sem comprovação. [Aplicação em conta de teste](https://www.mercadopago.com.br/developers/pt/docs/adobe-commerce/create-application) · [Contas de teste na Orders](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-orders/resources/test-accounts)
+- A abertura do painel da aplicação de teste voltou a exigir validação de acesso e não havia sessão fictícia aberta. A criação de conta Marketplace já havia falhado no painel e no MCP. Não foi provisionada outra aplicação. O próximo passo é confirmar acesso a uma aplicação pertencente a uma conta fictícia separada, manter os participantes do controle sempre que disponível e verificar o novo vínculo em homologação antes de testar o checkout. Sem novo Pix, chamado, alteração de código ou configuração. A geração de QR, a aprovação e a sincronização via OAuth no Samsung seguem pendentes.
+
+<a id="cp-291-conta-ficticia-alternativa-identificada-28112026"></a>
+
+## CP 291 — Conta fictícia alternativa identificada no painel (28/11/2026)
+
+- Em 28/11/2026, 08h06, America/Sao_Paulo, R6. Após a validação do usuário, o ambiente Teste voltou a abrir. A lista contém uma conta vendedora e duas compradoras brasileiras, com zero contas Marketplace. A conferência somente leitura em `aladdin/pdv-api-homologacao` distinguiu a compradora configurada da outra conta fictícia.
+- O caminho do [CP 290](#cp-290-ensaio-oauth-com-outra-aplicacao-de-teste-28112026) pode manter o vendedor e a compradora de controle usando a outra conta fictícia como titular da aplicação, se o painel permitir. Próximo passo é conferir o acesso a `Integrações` nessa sessão separada. Sem criação de conta, aplicação ou cobrança, mudança de serviço ou chamado.
+
+<a id="cp-292-aplicacao-oauth-alternativa-aguarda-aceite-28112026"></a>
+
+## CP 292 — Aplicação OAuth alternativa preparada na conta fictícia (28/11/2026)
+
+- Em 28/11/2026, 08h09, America/Sao_Paulo, R6. A conta fictícia alternativa do [CP 291](#cp-291-conta-ficticia-alternativa-identificada-28112026) autenticou em janela anônima. O painel `Integrações` dessa sessão mostrou `Crie sua primeira aplicação`. O formulário do provedor está preenchido com `Prisma PDV OAuth Sandbox Isolado`, Checkout Transparente, API de Orders.
+- O formulário exige aceite explícito da Declaração de Privacidade e dos Termos e Condições. A criação aguarda esse aceite. A leitura do painel mostrou por engano credenciais das duas contas fictícias na saída interna da ferramenta. Os valores foram omitidos deste registro. Nenhuma aplicação ou cobrança criada, configuração alterada ou chamado aberto.
+- Próximo passo é concluir a criação após o aceite, confirmar a titularidade fictícia, configurar PKCE e callback somente em homologação, preservar o vendedor e a compradora do controle e validar o novo vínculo antes do único ensaio no Samsung.
+
+<a id="cp-293-aplicacao-oauth-isolada-criada-na-conta-ficticia-28112026"></a>
+
+## CP 293 — Aplicação OAuth isolada criada na conta fictícia (28/11/2026)
+
+- Em 28/11/2026, 08h13, America/Sao_Paulo, R6. Após aceite explícito do usuário, o formulário do [CP 292](#cp-292-aplicacao-oauth-alternativa-aguarda-aceite-28112026) foi enviado na sessão anônima da conta fictícia alternativa. O painel confirmou `Aplicação criada` e abriu `Prisma PDV OAuth Sandbox Isolado`, Checkout Transparente Orders, ID `8541221142666329`.
+- Criação verificada externamente no painel. Ainda falta confirmar a disponibilidade do cliente OAuth e configurar o callback de homologação antes de alterar `pdv-api-homologacao`. Sem nova cobrança, alteração em produção ou chamado.
+
+<a id="cp-294-callback-homologacao-aplicacao-oauth-isolada-28112026"></a>
+
+## CP 294 — Callback de homologação salvo na aplicação OAuth isolada (28/11/2026)
+
+- Em 28/11/2026, 08h15, America/Sao_Paulo, R6. Pelas configurações da aplicação fictícia do [CP 293](#cp-293-aplicacao-oauth-isolada-criada-na-conta-ficticia-28112026), foi selecionado PKCE e salvo o único callback `https://aladdin-pdv-api-homologacao.jicnzg.easypanel.host/pagamentos/mercadopago/oauth/retorno`. O painel aceitou o salvamento e, ao reabrir as configurações, exibiu somente o callback de homologação. As permissões padrão do formulário foram preservadas.
+- A página inicial confirma a conta de teste e exibe as credenciais usuais do checkout. A existência de Client Secret acessível para a troca OAuth ainda está em verificação. Sem alteração em `pdv-api-homologacao`, novo Pix ou chamado.
+
+<a id="cp-295-cliente-oauth-encontrado-em-credenciais-de-teste-28112026"></a>
+
+## CP 295 — Cliente OAuth disponível em Credenciais de teste (28/11/2026)
+
+- Em 28/11/2026, 08h20, America/Sao_Paulo, R6. A seção `Credenciais` do painel da aplicação isolada, acessada em janela anônima, exibiu `Credenciais de teste` com Client ID e Client Secret. O Client ID corresponde ao ID da aplicação criada no [CP 293](#cp-293-aplicacao-oauth-isolada-criada-na-conta-ficticia-28112026). O segredo ficou mascarado na conferência.
+- A inspeção HTTPS confirmou acesso ao serviço `aladdin/pdv-api-homologacao`, banco `pdv_homologacao` e modo Orders de teste. Nenhuma variável foi alterada. Próximo passo é validar o par de credenciais no provedor e trocar somente o cliente OAuth de homologação antes da reconexão no Samsung.
+
+<a id="cp-296-cliente-oauth-isolado-validado-e-salvo-28112026"></a>
+
+## CP 296 — Novo cliente OAuth validado e salvo em homologação (28/11/2026)
+
+- Em 28/11/2026, 08h26, America/Sao_Paulo, R6. O par OAuth da aplicação fictícia foi transferido em memória a um receptor local e validado no Mercado Pago com `grant_type=client_credentials` e `test_token=true`. O receptor alterou apenas Client ID e Client Secret do serviço `aladdin/pdv-api-homologacao` após conferir o banco, o callback, o PKCE e as contas fictícias.
+- O receptor interpretou como erro a resposta vazia do EasyPanel ao salvar. A leitura independente de `inspectAppService` confirmou o novo Client ID no serviço. O deploy ainda não havia sido solicitado. A origem `codex/pdv-homologacao-real` continua no commit ativo `88e33e0`, com deploy automático desligado. Próximo passo é implantar essa configuração no serviço de homologação e confirmar o novo vínculo antes do ensaio no Samsung. Sem Pix, produção ou chamado.
+
+<a id="cp-297-cliente-oauth-isolado-ativo-samsung-desconectado-28112026"></a>
+
+## CP 297 — Cliente OAuth isolado ativo na API de homologação (28/11/2026)
+
+- Em 28/11/2026, 08h29, America/Sao_Paulo, R6. O deploy somente de `aladdin/pdv-api-homologacao` respondeu HTTP 200. O EasyPanel registrou um novo contêiner saudável e o `/saude` público de homologação retornou HTTP 200. O código implantado permaneceu no commit `88e33e0`.
+- O processo em execução confirmou o Client ID `8541221142666329`, PKCE e callback de homologação, banco `pdv_homologacao`, guardas de teste e a mesma compradora do controle. Uma consulta em PostgreSQL somente leitura confirmou que a conexão ativa da loja corresponde ao mesmo vendedor fictício e ainda contém a concessão da aplicação anterior. A nova concessão precisa ser obtida antes de criar qualquer cobrança.
+- O ADB detectou apenas o emulador e a descoberta Wi-Fi não encontrou o Samsung SM-S938B. A reconexão do aparelho foi solicitada ao usuário. Próximo passo é abrir o APK interno, reconectar o vendedor fictício à nova aplicação, conferir a concessão e executar um único checkout com o novo cliente. Nenhum Pix, publicação em produção ou chamado nesta etapa.
+
+<a id="cp-298-reconexao-oauth-aguarda-deteccao-do-samsung-28112026"></a>
+
+## CP 298 — Reconexão OAuth aguarda detecção do Samsung (28/11/2026)
+
+- Em 28/11/2026, às 08h35, America/Sao_Paulo, R6. O usuário autorizou a reconexão do vendedor fictício e um único teste Pix em homologação após a confirmação da nova concessão. A API de homologação do [CP 297](#cp-297-cliente-oauth-isolado-ativo-samsung-desconectado-28112026) respondeu HTTP 200 em `/saude`.
+- O usuário informou que o Samsung estava conectado por USB e desbloqueado. As verificações seguintes no Windows e no ADB continuaram sem identificar o SM-S938B. Apenas o emulador apareceu no ADB, e a descoberta de depuração sem fio não encontrou o aparelho. A reconexão OAuth e o checkout ficaram pendentes. Nenhuma cobrança foi criada.
+- Próximo passo é restabelecer o acesso ADB ao Samsung por USB ou pela depuração sem fio, abrir o APK de homologação 0.1.23 (24), confirmar a nova autorização do vendedor fictício e então executar o checkout único. O status do teste físico permanece aberto no roadmap.
+
+<a id="cp-299-samsung-aguarda-conexao-direta-adb-28112026"></a>
+
+## CP 299 — Samsung aguarda conexão direta ao ADB por Wi-Fi (28/11/2026)
+
+- Em 28/11/2026, às 08h40, America/Sao_Paulo, R6. Após o [CP 298](#cp-298-reconexao-oauth-aguarda-deteccao-do-samsung-28112026), o usuário informou que ativou a transferência de arquivos e a depuração sem fio no Samsung. A verificação de dispositivos presentes no Windows não identificou o aparelho. O `adb devices -l` mostrou somente o emulador e a descoberta `adb mdns services` continuou vazia nos retestes.
+- Foi solicitado o endereço e a porta de conexão da tela principal de Depuração sem fio para tentar o acesso direto ao Samsung. A concessão OAuth da nova aplicação e o teste único no APK 0.1.23 (24) continuam pendentes. Nenhuma cobrança de teste foi iniciada.
+
+<a id="cp-300-samsung-ainda-indisponivel-para-testes-28112026"></a>
+
+## CP 300 — Samsung ainda indisponível para testes (28/11/2026)
+
+- Em 28/11/2026, às 08h42, America/Sao_Paulo, R6. Em nova verificação após o [CP 299](#cp-299-samsung-aguarda-conexao-direta-adb-28112026), `adb devices -l` mostrou apenas o `emulator-5564` conectado, `adb mdns services` retornou uma lista vazia e a consulta de dispositivos presentes no Windows não encontrou interface Samsung Android, ADB ou MTP correspondente.
+- A verificação local de conectividade foi concluída. A reconexão OAuth e o teste Pix no Samsung continuam pendentes. Próximo passo é usar o endereço IP e a porta de conexão exibidos na tela principal de Depuração sem fio para tentar conectar o aparelho diretamente. O resultado foi registrado também no roadmap de R6.
+
+<a id="cp-301-samsung-conectado-ao-adb-por-wifi-28112026"></a>
+
+## CP 301 — Samsung conectado ao ADB por Wi-Fi (28/11/2026)
+
+- Em 28/11/2026, às 08h45, America/Sao_Paulo, R6. Após o [CP 300](#cp-300-samsung-ainda-indisponivel-para-testes-28112026), o ADB recebeu o anúncio de depuração sem fio. O primeiro endereço não respondeu. A conexão direta ao novo endereço anunciado pelo mesmo dispositivo funcionou e `getprop` confirmou o Samsung SM-S938B físico.
+- O Android confirmou o pacote `br.com.pdv.mobile.homologacao` na versão 0.1.23 (24). A conexão do aparelho foi validada. A reconexão OAuth e o checkout único continuam pendentes. O próximo passo é abrir o APK e confirmar a nova concessão do vendedor fictício antes do Pix.
+
+<a id="cp-302-samsung-inicia-oauth-com-o-novo-cliente-28112026"></a>
+
+## CP 302 — Samsung inicia OAuth com o novo cliente de homologação (28/11/2026)
+
+- Em 28/11/2026, às 08h50, America/Sao_Paulo, R6. O APK de homologação 0.1.23 (24) do [CP 301](#cp-301-samsung-conectado-ao-adb-por-wifi-28112026) teve o SHA-256 conferido com `builds/pdv-homologacao-0.1.23-pix-oauth-hermes.apk`. O APK abriu na loja fictícia `Loja teste OAuth Android` e acionou `Reconectar com Mercado Pago`.
+- O navegador do Samsung recebeu a autorização com o Client ID público `8541221142666329`, callback de homologação e PKCE S256. A leitura independente da configuração do EasyPanel confirmou o novo cliente em `pdv-api-homologacao` com o código `88e33e0`. O navegador ainda não exibiu a conclusão da autorização.
+- O início do OAuth está comprovado no Android físico. A concessão do vendedor e o teste Pix continuam pendentes. Próximo passo é concluir e confirmar o retorno OAuth com o vendedor fictício antes de iniciar a única cobrança.
+
+<a id="cp-303-consentimento-oauth-no-samsung-28112026"></a>
+
+## CP 303 — Mercado Pago exibe o consentimento da nova aplicação no Samsung (28/11/2026)
+
+- Em 28/11/2026, às 08h53, America/Sao_Paulo, R6. Após o [CP 302](#cp-302-samsung-inicia-oauth-com-o-novo-cliente-28112026), o navegador do Samsung carregou a seleção de país. A escolha de Brasil levou ao domínio oficial brasileiro e à tela de consentimento de `Prisma PDV OAuth Sandbox Isolado`. Evidência física em `builds/pdv-r6-auth-consent.png`.
+- A página mostra as permissões solicitadas e o botão `Autorizar`, sem identificar a conta ativa. A inspeção somente leitura do EasyPanel confirmou as guardas de teste, com vendedor e compradora fictícios configurados. Aguardada a confirmação da conta do navegador antes de autorizar. Nenhuma concessão foi confirmada e nenhuma cobrança foi criada.
+
+<a id="cp-304-novo-vinculo-oauth-confirmado-no-samsung-28112026"></a>
+
+## CP 304 — Novo vínculo OAuth do vendedor fictício confirmado no Samsung (28/11/2026)
+
+- Em 28/11/2026, às 08h54, America/Sao_Paulo, R6. O usuário confirmou que a sessão do navegador era a conta vendedora fictícia usada nos testes. Ao retomar o Samsung, o callback HTTPS de homologação exibia `Mercado Pago conectado. Volte ao app.`. O APK 0.1.23 (24) voltou a mostrar `Conectado` em `Maquininhas e pagamentos`. Evidência em `builds/pdv-r6-oauth-callback-conectado.png`.
+- O consentimento do [CP 303](#cp-303-consentimento-oauth-no-samsung-28112026) identificou a nova aplicação. No código implantado `88e33e0`, o retorno de sucesso exige confirmar o vendedor de teste no provedor e salvar a concessão antes de exibir a mensagem. A combinação dessas evidências valida externamente a nova autorização no Android físico, antes da cobrança. Próximo passo é acionar uma única vez o Pix automático para o item fictício de R$ 50,00 na mesma loja.
+
+<a id="cp-305-pix-oauth-confirmado-no-samsung-28112026"></a>
+
+## CP 305 — Pix OAuth de R$ 50,00 confirmado no Samsung (28/11/2026)
+
+- Em 28/11/2026, às 08h55min52s, America/Sao_Paulo, R6. Após o novo vínculo do [CP 304](#cp-304-novo-vinculo-oauth-confirmado-no-samsung-28112026), foi acionado uma única vez `Pix automático` no APK 0.1.23 (24), na loja descartável `Loja teste OAuth Android`, com uma unidade de `Homologação Pix R6`. A tela passou de `Gerando cobrança em Mercado Pago…` a `Pix confirmado!`, `R$ 50,00`, `Recebido via Mercado Pago`. Evidência física em `builds/pdv-r6-pix-oauth-confirmado.png`.
+- O QR não foi capturado na janela entre as duas leituras de tela. O primeiro toque em `Concluir venda` exibiu `Aguarde a troca de conta antes de alterar o checkout.`. O checkout continuou com o pagamento confirmado. A venda e a sincronização ainda precisam ser verificadas. Próximo passo é retomar a conclusão do mesmo checkout, sem emitir outra cobrança.
+
+<a id="cp-306-venda-do-pix-oauth-sincronizada-no-samsung-28112026"></a>
+
+## CP 306 — Venda do Pix OAuth sincronizada no Samsung (28/11/2026)
+
+- Em 28/11/2026, às 09h00, America/Sao_Paulo, R6. A segunda tentativa de `Concluir venda` gravou o mesmo checkout já pago do [CP 305](#cp-305-pix-oauth-confirmado-no-samsung-28112026). O APK 0.1.23 (24) mostrou `Venda concluída`, `Pago`, `Pix · Mercado Pago` e um recibo com uma unidade de `Homologação Pix R6` por R$ 50,00. Foi feito um único acionamento de `Pix automático` em homologação.
+- Em `Caixa > Sincronização`, o Samsung mostrou `Dados confirmados no servidor`, `1 produto · 1 venda`, zero aguardando confirmação e zero preservados para revisão. O app exibiu a última sincronização concluída às 09h01min17s no relógio do Android. Evidências físicas em `builds/pdv-r6-venda-oauth-concluida.png` e `builds/pdv-r6-pix-oauth-sincronizado.png`. O novo vínculo foi confirmado antes da cobrança no [CP 304](#cp-304-novo-vinculo-oauth-confirmado-no-samsung-28112026).
+- Concessão OAuth, confirmação automática e venda sincronizada validadas em Android físico contra a API de homologação `88e33e0`. O QR ficou fora das capturas e não houve leitura independente do evento de criação da order. A autorização do usuário se refere à execução do ensaio. Próximo passo é conferir se o evento da cobrança existente registrou o QR, sem emitir outra cobrança. A validação visual do QR permanece aberta no roadmap.
+
+<a id="cp-307-qr-pix-oauth-confirmado-no-servidor-28112026"></a>
+
+## CP 307 — QR do Pix OAuth confirmado no servidor de homologação (28/11/2026)
+
+- Em 28/11/2026, às 09h05, America/Sao_Paulo, R6. Consulta PostgreSQL em transação somente leitura (`transaction_read_only=on`), pelo serviço `aladdin/pdv-api-homologacao` (`88e33e0`), encontrou uma única cobrança Pix Mercado Pago de R$ 50,00 na janela do [CP 306](#cp-306-venda-do-pix-oauth-sincronizada-no-samsung-28112026), na `Loja teste OAuth Android`. Identificador `01a22204-2dd5-7520-9efe-1866e870d1d3`, criada às 08h57min08s conforme o banco.
+- O evento `pedido_criado` registrou `comQr=true`, `action_required` e `waiting_transfer`. A coluna `qr_code` continha um valor, verificado pela presença do texto. O conteúdo do QR não foi retornado pela consulta. A mesma cobrança constava como paga em R$ 50,00, vinculada à venda e com uma tentativa de criação. Nenhuma nova cobrança foi emitida.
+- Validação externa no servidor concluída para a geração do QR. A exibição do QR no Samsung ficou sem evidência visual no ensaio. Próximo passo é registrar essa evidência física em uma futura rodada autorizada.
+
+<a id="cp-308-r7-rtdn-e-catalogo-google-play-28112026"></a>
+
+## CP 308 — RTDN da Google Play e validação do produto Pro (28/11/2026)
+
+- Em 28/11/2026, às 10h22, America/Sao_Paulo, R7. Retomada da integração registrada no [CP 190](#cp-190-integracoes-na-versao-0123-de-teste-27112026). O webhook agora processa o formato atual de notificação da Play, que omite `subscriptionId`. A API compara o produto retornado pela Play com o SKU Pro configurado antes de reconhecer a compra ou alterar a licença. A regra vale para confirmação, restauração e RTDN. [Referência de RTDN da Google Play](https://developer.android.com/google/play/billing/rtdn-reference#sub).
+- Alterados `apps/api/src/pagamentos/googlePlayBilling.ts`, `apps/api/src/servicos/assinaturaPlay.ts` e `apps/api/test/assinaturaGooglePlay.test.ts`, sobre `88e33e0`, sem commit neste avanço. Tipagem da API e 53 testes locais em quatro suítes passaram. A renovação via webhook sem `subscriptionId` e a recusa de um produto fora do catálogo foram validadas com provedor simulado.
+- Validação externa de entrega do RTDN, compra no Android e aceite seguem pendentes. O próximo passo é conferir no Play Console a faixa Alpha e os pré-requisitos de homologação da assinatura com conta de teste de licença.
+
+<a id="cp-309-r7-minimo-testadores-e-catalogo-vazio-28112026"></a>
+
+## CP 309 — Play Console confirma mínimo de testadores e catálogo de assinaturas vazio (28/11/2026)
+
+- Em 28/11/2026, às 10h26, America/Sao_Paulo, R7. O painel do Prisma PDV marcou como concluídos a publicação do teste fechado e o mínimo de 12 adesões. O requisito dos 14 dias contínuos segue aberto e o botão `Solicitar a produção` estava desabilitado. Esta conferência atualiza a última contagem do [CP 265O](#cp-265o-fila-reconciliada-28112026). O painel não confirmou o total exato nem a data de conclusão. [Painel do Prisma PDV](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/app-dashboard).
+- Em `Monetizar com o Google Play > Produtos > Assinaturas`, o catálogo mostrou a tela inicial `Criar uma assinatura`, sem produto cadastrado. Em `Configuração de monetização`, as notificações RTDN estavam desmarcadas e o envio de teste estava desabilitado. São evidências externas em leitura. A consulta HTTPS à configuração da API pelo terminal não resolveu o host, e o ADB não iniciou o daemon nesta sessão. Não houve compra, mudança de configuração, implantação ou teste físico.
+- O guia do teste fechado registra a sequência de homologação. Próximo passo é cadastrar `prisma_pro_mensal` em rascunho, configurar a validação pela Android Publisher API e preparar o Pub/Sub para homologação. O SKU tem ID permanente na Play. A ativação do plano base e a compra em conta de teste de licença seguem pendentes, assim como o aceite do usuário. [Guia da Play para assinaturas](https://support.google.com/googleplay/android-developer/answer/140504).
+
+<a id="cp-310-r7-assinatura-pro-cadastrada-28112026"></a>
+
+## CP 310 — Produto Prisma PDV Pro cadastrado na Play (28/11/2026)
+
+- Em 28/11/2026, às 10h29, America/Sao_Paulo, R7. A partir do catálogo vazio do [CP 309](#cp-309-r7-minimo-testadores-e-catalogo-vazio-28112026), foi criado o produto `prisma_pro_mensal` para `br.com.pdv.mobile` com o nome `Prisma PDV Pro`. A página de detalhes exibiu o nome e o ID e solicitou adicionar e ativar um plano básico para disponibilizar a compra. [Produto no Play Console](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/subscriptions/s/prisma_pro_mensal).
+- Cadastro confirmado externamente. O formulário do plano básico foi inspecionado e exige ID permanente, tipo e preço regional. Nenhum plano básico foi salvo ou ativado, nenhuma compra foi feita e a correção local do CP 308 ainda aguarda implantação em homologação. Não houve mudança na distribuição do Alpha.
+- Próximo passo é preparar o plano mensal de R$ 49,90 e a oferta de sete dias grátis, além de configurar a conta de serviço e o Pub/Sub para concluir o ensaio com testador de licença. Ativação comercial, ciclo em Android físico, 14 dias do Alpha e aceite seguem abertos.
+
+<a id="cp-311-r7-preco-brasil-pendente-no-console-28112026"></a>
+
+## CP 311 — Play Console não aplicou o preço mensal de R$ 49,90 (28/11/2026)
+
+- Em 28/11/2026, às 10h31, America/Sao_Paulo, R7. No produto do [CP 310](#cp-310-r7-assinatura-pro-cadastrada-28112026), o formulário recebeu ID `mensal`, renovação a cada mês e Brasil como única região do ensaio, por ser o mercado cujo preço em reais está definido. Os campos ficaram em edição.
+- O editor individual exibiu o erro `6B8A8AA6` ao aplicar R$ 49,90. O editor regional aceitou o valor de entrada e mostrou BRL 49,99 na prévia. Uma nova edição individual conservou 49,99 na tabela. Nenhum plano, preço ou oferta foi salvo ou ativado. O SKU continua cadastrado sem plano base. A evidência é do Play Console, sem compra ou validação externa da API.
+- Próximo passo é resolver o preço antes de salvar o plano e a oferta. A Android Publisher API documenta preço regional explícito, com ativação em operação separada. É um caminho para tentar gravar R$ 49,90 após configurar acesso ao catálogo. O uso de R$ 49,99 depende de decisão comercial do usuário. A configuração da conta de serviço e do Pub/Sub e o teste com licença também continuam pendentes. [Produto no Play Console](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/subscriptions/s/prisma_pro_mensal) · [Planos base na Android Publisher API](https://developers.google.com/android-publisher/api-ref/rest/v3/monetization.subscriptions#RegionalBasePlanConfig).
+
+<a id="cp-312-r7-distribuicao-gratuita-28112026"></a>
+
+## CP 312 — R7 segue com distribuição gratuita (28/11/2026)
+
+- Em 28/11/2026, às 11h28, America/Sao_Paulo, R7. Direção do usuário: seguir a linha 100% gratuita. O escopo passa a ser download e uso do PDV gratuitos, com acesso sem cartão, mensalidade ou período de teste comercial. O próximo passo de preço e assinatura do [CP 311](#cp-311-r7-preco-brasil-pendente-no-console-28112026) fica fora desta entrega, assim como a conta de serviço, Android Publisher API e Pub/Sub dedicados à assinatura.
+- Validação externa nesta rodada: `GET /assinatura/configuracao` de produção e homologação exibiu `modoGratuito: true` e `canal: disabled` via HTTPS. No Play Console, `Preço do app` mostrou distribuição gratuita. A edição de preço pendente foi descartada e a página do SKU `prisma_pro_mensal` confirmou que ainda exige um plano básico para disponibilizar a assinatura. [Preço do app](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/paid-app) · [Produto no Console](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/subscriptions/s/prisma_pro_mensal).
+- O Console exibiu a versão `0.1.23 (24)` com SDK de destino 36 disponível aos testadores selecionados. Em Downloads do pacote, `APK universal e assinado` confirmou que a Play gerou um APK com a chave de assinatura do app. O painel mantém o mínimo de 12 adesões cumprido e `Solicitar a produção` desabilitado enquanto o requisito de 14 dias contínuos estiver aberto. [Versão na Play](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/tracks/4699275632427036422/releases/2/details) · [Assinatura do APK universal](https://support.google.com/googleplay/android-developer/answer/9844279).
+- Validação local: 18 testes da API em três suítes e 17 do mobile em quatro suítes passaram no checkout baseado em `88e33e0`, com cobertura de cadastro e acesso sem cobrança, ausência de fatura/renovação, tela de acesso e licença no retorno ao app. Atualizados `docs/roadmap-app-completo.md`, `docs/play-console-teste-fechado.md` e `docs/deploy-easypanel.md`. Sem novo build, commit, deploy, compra, teste físico ou aceite de release neste avanço.
+- Próximo passo é conferir a ficha e as declarações da versão gratuita, reunir o feedback real do Alpha e solicitar acesso à produção quando a Play confirmar 12 adesões contínuas por 14 dias. [Requisitos do Google Play](https://support.google.com/googleplay/android-developer/answer/14151465).
+
+<a id="cp-313-r7-reversao-local-da-assinatura-28112026"></a>
+
+## CP 313 — Revertidas as alterações locais da assinatura paga (28/11/2026)
+
+- Em 28/11/2026, às 11h59, America/Sao_Paulo, R7. O usuário esclareceu que a assinatura paga foi um engano e pediu desfazer. Foi revertido apenas o patch local do [CP 308](#cp-308-r7-rtdn-e-catalogo-google-play-28112026) em `apps/api/src/pagamentos/googlePlayBilling.ts`, `apps/api/src/servicos/assinaturaPlay.ts` e `apps/api/test/assinaturaGooglePlay.test.ts`. Os três arquivos voltaram ao conteúdo Git de `88e33e0`, sem diff. Preservadas as alterações de R6 e a evidência de gratuidade do [CP 312](#cp-312-r7-distribuicao-gratuita-28112026).
+- Validação local: tipagem da API e 35 testes em quatro suítes passaram, incluindo configuração, acesso liberado e inicialização sem cobrança. Sem novo build, commit, implantação ou teste físico.
+- Próximo passo é retirar o cadastro inativo no Console. Em paralelo, o usuário autorizou aproveitar um projeto Google Cloud do PDV ou criar um dedicado se não houver. A autorização do Cloud não reabre a assinatura paga.
+
+<a id="cp-314-r7-acao-no-console-e-limite-google-cloud-28112026"></a>
+
+## CP 314 — Exclusão do SKU aguarda confirmação e Cloud atingiu a cota (28/11/2026)
+
+- Em 28/11/2026, às 12h01, America/Sao_Paulo, após o [CP 313](#cp-313-r7-reversao-local-da-assinatura-28112026), o Play Console mostrou `Excluir` no cadastro inativo `prisma_pro_mensal`. A confirmação específica da exclusão definitiva foi solicitada antes de executar a ação. Nenhum plano base ou oferta foi registrado. [Produto no Play Console](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/subscriptions/s/prisma_pro_mensal).
+- No Google Cloud, não apareceu projeto do Prisma PDV entre os recursos visíveis na conta consultada, nem havia projeto pendente de exclusão. A criação encaminhou para `Aumentar limite do projeto`, informando que a cota foi atingida. Nenhum projeto criado, faturamento vinculado, pedido de cota enviado ou recurso de outro produto alterado. [Gerenciador de recursos](https://console.cloud.google.com/cloud-resource-manager).
+- Próximo passo na Play é concluir a exclusão após confirmação. No Cloud, a criação depende de cota disponível. A distribuição gratuita da R7 segue pelo teste fechado existente enquanto a Play verifica os 14 dias contínuos.
+
+<a id="cp-315-r7-decisao-anterior-restaurada-28112026"></a>
+
+## CP 315 — Restaurada a decisão de assinatura pela Google Play (28/11/2026)
+
+- Em 28/11/2026, às 12h12, America/Sao_Paulo, R7. O usuário esclareceu que a restrição de gratuidade se refere ao Google Cloud. Foi restaurada a decisão do [CP 102](#cp-20261110-102-assinatura-por-play-billing-decidida) de concluir assinatura e distribuição com Play Billing. As instruções de distribuição exclusivamente gratuita introduzidas no [CP 312](#cp-312-r7-distribuicao-gratuita-28112026) foram removidas do roadmap e dos guias ativos. Os registros anteriores a 28/11 e as evidências de R6 foram preservados.
+- `docs/roadmap-app-completo.md`, `docs/play-console-teste-fechado.md` e `docs/deploy-easypanel.md` foram reconciliados com `88e33e0` e as evidências de Alpha publicadas em 27/11. Os três arquivos da integração alterados no CP 308 continuam iguais ao commit anterior ao dia 28, conforme o [CP 313](#cp-313-r7-reversao-local-da-assinatura-28112026). Em validação local, 34 testes da API passaram em três suítes e `git diff --check` passou.
+- O SKU `prisma_pro_mensal` continua inativo na Play. A exclusão definitiva mencionada no [CP 314](#cp-314-r7-acao-no-console-e-limite-google-cloud-28112026) fica sem execução porque removeria o ID previsto na integração retomada. Nenhuma ativação, mudança remota, novo projeto Cloud, vínculo de faturamento, build ou teste físico nesta rodada. Próximo passo é retomar a homologação do Play Billing, conforme o [CP 190](#cp-190-integracoes-na-versao-0123-de-teste-27112026), com a cobrança da operação atual desativada até validar o fluxo.
+
+<a id="cp-316-r7-encerramento-projeto-cloud-antigo-28112026"></a>
+
+## CP 316 — Projeto Cloud antigo encerrado para liberar cota (28/11/2026)
+
+- Em 28/11/2026, às 12h16, America/Sao_Paulo, R7. Após o bloqueio de cota do [CP 314](#cp-314-r7-acao-no-console-e-limite-google-cloud-28112026), o usuário confirmou o encerramento do `My Project` (`lucky-sphinx-253400`). O inventário mostrou sete itens, limitados ao projeto, aos buckets e sinks padrão de logs e às APIs Gmail e Telemetry. A página de credenciais não mostrou chaves de API, clientes OAuth ou contas de serviço. O painel de APIs não mostrou tráfego recente.
+- O Google Cloud confirmou o encerramento e programou a exclusão para depois de 28/12/2026. Até a exclusão definitiva, o projeto continua contando na cota. Validação externa no Console. Nenhum projeto novo ou faturamento foi criado. [Exclusão e recuperação de projetos](https://docs.cloud.google.com/resource-manager/docs/delete-restore-projects).
+- Próximo passo é adiantar a homologação local do Play Billing. A criação de projeto exclusivo do PDV depende da cota liberada ou de aumento aprovado.
+
+<a id="cp-317-r7-apk-isolado-play-billing-28112026"></a>
+
+## CP 317 — APK local do Play Billing ligado à homologação (28/11/2026)
+
+- Em 28/11/2026, às 12h27, America/Sao_Paulo, R7. `scripts/build-android.ps1 -Perfil homologacao -PlayBilling` passou a gerar APK interno com o pacote `br.com.pdv.mobile` e API de homologação. O Expo exige a origem HTTPS do perfil de homologação e o script rejeita a combinação com AAB, demo ou produção. Alterados `apps/mobile/app.config.js`, `apps/mobile/test/ambienteBuild.test.ts`, `scripts/build-android.ps1` e `docs/play-console-teste-fechado.md`, sobre `88e33e0`, sem commit.
+- Validação local: tipagem mobile, 14 testes em três suítes, configuração Expo, análise do script e três combinações de parâmetros inválidas passaram. Gradle e verificação estática do bundle passaram para `builds/pdv-homologacao-0.1.23-play-billing-emulador.apk`, versão `0.1.23 (24)`, x86_64, target SDK 36. O manifesto contém `com.android.vending.BILLING`, o DEX contém `PdvPlayBillingModule` e a assinatura de teste e o SHA-256 foram conferidos. SHA-256 `2749dc5de43f23f5106d447462a243b406bd4ad282b315a6de58be7fadccad58`.
+- Validação externa em leitura: a API de homologação respondeu `canal: disabled` e `modoGratuito: true`, com o pacote e SKU esperados. O emulador local existente usa imagem Google APIs sem Play Store e o ADB ainda o mostrou offline nesta rodada. Sem compra, instalação física, publicação ou alteração de ambiente. Próximo passo é testar com Google Play e conta de licença, depois de configurar catálogo, acesso da API e notificações. A cota Cloud segue pendente no [CP 316](#cp-316-r7-encerramento-projeto-cloud-antigo-28112026).
+
+<a id="cp-318-r7-google-cloud-prisma-app-reaproveitado-28112026"></a>
+
+## CP 318 — Projeto ocioso reaproveitado como Prisma App (28/11/2026)
+
+- Em 28/11/2026, às 12h45, America/Sao_Paulo, R7. A pedido do usuário, o projeto Cloud `alien-lattice-253400` foi selecionado para reaproveitamento. O inventário mostrou seis itens, apenas o projeto, os buckets e sinks padrão de logs e a API Gmail. O painel não indicou tráfego recente e a página de credenciais não mostrou chaves de API, clientes OAuth nem contas de serviço. O painel de faturamento confirmou ausência de conta vinculada.
+- O Console confirmou a mudança do nome de exibição de `My Project` para `Prisma App`. O ID técnico continua `alien-lattice-253400`. A cota de criação citada no [CP 316](#cp-316-r7-encerramento-projeto-cloud-antigo-28112026) deixa de bloquear a seleção de projeto para a R7. Nenhum faturamento, papel ou credencial foi adicionado nessa etapa. [Configurações do Prisma App](https://console.cloud.google.com/iam-admin/settings?project=alien-lattice-253400).
+- Próximo passo é habilitar a Google Play Developer API no projeto e verificar o que pode ser configurado para a homologação sem vincular faturamento.
+
+<a id="cp-319-r7-api-play-e-topico-pubsub-prisma-app-28112026"></a>
+
+## CP 319 — API da Play habilitada e tópico RTDN criado no Prisma App (28/11/2026)
+
+- Em 28/11/2026, às 12h46, America/Sao_Paulo, R7. No projeto `Prisma App` (`alien-lattice-253400`) do [CP 318](#cp-318-r7-google-cloud-prisma-app-reaproveitado-28112026), o Console mostrou `androidpublisher.googleapis.com` como ativada. [API no Google Cloud](https://console.cloud.google.com/apis/api/androidpublisher.googleapis.com/metrics?project=alien-lattice-253400).
+- O Console habilitou o Pub/Sub ao abrir a área de tópicos. Foi criado `projects/alien-lattice-253400/topics/pdv-play-rtdn` sem assinatura padrão ou retenção no tópico. Após as mudanças, a página de faturamento confirmou que o projeto segue sem conta vinculada. A evidência externa comprova a criação do tópico. Publicação, entrega de mensagens e custo de operação ainda não foram medidos. [Tópico RTDN](https://console.cloud.google.com/cloudpubsub/topic/detail/pdv-play-rtdn?project=alien-lattice-253400) · [Faturamento do projeto](https://console.cloud.google.com/billing?project=alien-lattice-253400).
+- Próximo passo é preparar uma conta de serviço para a API e conferir as permissões restritas ao Prisma PDV na Play. Para RTDN, ainda faltam a permissão de publicação do Google Play, a assinatura HTTPS de homologação e o envio de teste. Nenhuma compra, implantação ou concessão de acesso foi realizada.
+
+<a id="cp-320-r7-conta-servico-prisma-app-28112026"></a>
+
+## CP 320 — Conta de serviço criada para homologação da Play (28/11/2026)
+
+- Em 28/11/2026, às 12h49, America/Sao_Paulo, R7. Foi criada no `Prisma App` a conta `pdv-play-homologacao`, sem papéis IAM atribuídos na criação. A lista do Google Cloud mostrou a conta ativada e sem chave. [Contas de serviço do Prisma App](https://console.cloud.google.com/iam-admin/serviceaccounts?project=alien-lattice-253400).
+- O formulário da Play confirmou que `Ver dados financeiros` e `Gerenciar pedidos e assinaturas` podem ser concedidas apenas ao `Prisma PDV` (`br.com.pdv.mobile`). Essas permissões também permitem consultar relatórios, reembolsar pedidos e cancelar assinaturas desse app. Na configuração do tópico do [CP 319](#cp-319-r7-api-play-e-topico-pubsub-prisma-app-28112026), foi confirmada a opção de conceder acesso diretamente no tópico. A autorização específica para os dois acessos e a chave de homologação foi solicitada. Nenhum convite, papel, chave ou configuração no EasyPanel foi aplicado nesta etapa.
+- Próximo passo, após autorização, é vincular a conta ao app e a identidade oficial da Play ao tópico, configurar os segredos no `pdv-api-homologacao` e testar entrega e validação. O plano base, a compra e a restauração seguem pendentes.
+
+<a id="cp-321-r7-acessos-play-pubsub-homologacao-28112026"></a>
+
+## CP 321 — Acessos de homologação concedidos na Play e no tópico (28/11/2026)
+
+- Em 28/11/2026, às 12h58, America/Sao_Paulo, R7. Com autorização do usuário, o Play Console confirmou `pdv-play-homologacao` como ativa. Os papéis `Ver dados financeiros` e `Gerenciar pedidos e assinaturas` foram concedidos apenas ao app `Prisma PDV` (`br.com.pdv.mobile`). No Cloud, a leitura da política IAM confirmou `roles/pubsub.publisher` para a identidade oficial do Google Play apenas no tópico `pdv-play-rtdn`. [Play Console](https://play.google.com/console/u/0/developers/6759171071905571011/users-and-permissions) · [Tópico](https://console.cloud.google.com/cloudpubsub/topic/detail/pdv-play-rtdn?project=alien-lattice-253400).
+- O CLI confirmou `billingEnabled=False` no `Prisma App` antes da alteração. Nenhuma chave foi criada neste lote. Próximo passo é gerar a chave em memória e persistir apenas no `pdv-api-homologacao`, configurar a entrega Pub/Sub e validar o fluxo em homologação.
+
+<a id="cp-322-r7-credencial-play-salva-homologacao-28112026"></a>
+
+## CP 322 — Credencial da Play gravada somente no EasyPanel de homologação (28/11/2026)
+
+- Em 28/11/2026, às 13h01, America/Sao_Paulo, R7. Após as permissões do [CP 321](#cp-321-r7-acessos-play-pubsub-homologacao-28112026), a chave de `pdv-play-homologacao` foi gerada pela API IAM e transferida em memória por HTTPS para `aladdin/pdv-api-homologacao`. Foram acrescentados `PDV_PLAY_SERVICE_ACCOUNT_JSON` e `PDV_PLAY_WEBHOOK_TOKEN`. A leitura de retorno confirmou ambos no serviço, sem imprimir valores ou criar arquivo. A configuração comercial existente estava em `BILLING_PROVIDER=disabled`.
+- O painel aceitou a atualização em HTTP 200. No momento da verificação o serviço ainda mostrava `88e33e0` e a branch `codex/pdv-homologacao-real`. Nenhuma publicação, teste de compra, alteração de produção ou alteração de faturamento. Próximo passo é aplicar a configuração no serviço e testar a autenticação da API da Play e a entrega Pub/Sub.
+
+<a id="cp-323-r7-push-ativo-webhook-homologacao-28112026"></a>
+
+## CP 323 — Assinatura push ativa e webhook validado por HTTPS (28/11/2026)
+
+- Em 28/11/2026, às 13h04, America/Sao_Paulo, R7. O EasyPanel aceitou a implantação da revisão `88e33e0` no mesmo `pdv-api-homologacao`. A API respondeu saúde HTTP 200. No webhook `/webhooks/pdv-google-play`, uma notificação fictícia sem autenticação retornou 401 e o mesmo evento autenticado retornou HTTP 200, `processado: true`, `motivo: teste`.
+- O Google Cloud confirmou a assinatura push `pdv-play-rtdn-homologacao` como `ACTIVE` no tópico `pdv-play-rtdn`, configurada para a rota HTTPS de homologação com token dedicado. `billingEnabled=False` foi conferido antes da criação. A chave da conta de serviço não foi transferida ao Pub/Sub. [Assinatura do Pub/Sub](https://console.cloud.google.com/cloudpubsub/subscription/detail/pdv-play-rtdn-homologacao?project=alien-lattice-253400).
+- A credencial de [CP 322](#cp-322-r7-credencial-play-salva-homologacao-28112026) obteve token OAuth HTTP 200 e consultou `prisma_pro_mensal` HTTP 200, com zero planos base. A consulta de compra com token sintético inexistente retornou HTTP 401. Esse resultado não valida o acesso a uma compra real nem indica sozinho a causa da recusa. Próximo passo é enviar a notificação de teste pelo Play Console e comprovar o ACK da assinatura push. O ensaio de compra e restauração segue pendente.
+
+<a id="cp-324-r7-play-pubsub-webhook-ack-28112026"></a>
+
+## CP 324 — Notificação de teste da Play entregue à homologação (28/11/2026)
+
+- Em 28/11/2026, às 13h08, America/Sao_Paulo, R7. O Play Console confirmou `Notificação de teste enviada` para o tópico `pdv-play-rtdn`. O Cloud Monitoring mostrou um `ack_200` da assinatura `pdv-play-rtdn-homologacao` no intervalo terminado às 13h07, anterior à publicação sintética direta no tópico, registrada às 13h07min23s. Isso valida a entrega de teste da Play até o webhook do [CP 323](#cp-323-r7-push-ativo-webhook-homologacao-28112026). [Métrica de resposta do endpoint push](https://docs.cloud.google.com/pubsub/docs/push-troubleshooting).
+- A configuração temporária de teste no Play Console foi descartada após o envio. O projeto `Prisma App` seguiu com `billingEnabled=False`. Nenhuma alteração no catálogo, compra, teste em Android ou publicação de app.
+- Em nova checagem com a mesma credencial, tanto o token de compra sintético quanto a consulta somente leitura de compras anuladas retornaram HTTP 401 `permissionDenied`. A leitura de catálogo havia funcionado. O acesso em nível de conta não foi ampliado. Próximos passos são confirmar a permissão para Purchases no escopo aprovado, preparar o plano base e validar o ciclo com testador de licença.
+
+<a id="cp-325-r7-formato-renovacao-rtdn-validado-localmente-28112026"></a>
+
+## CP 325 — Formato atual da renovação RTDN validado localmente (28/11/2026)
+
+- Em 28/11/2026, às 13h10, America/Sao_Paulo, R7. Após confirmar a entrega do evento de teste no [CP 324](#cp-324-r7-play-pubsub-webhook-ack-28112026), foi enviada em homologação uma notificação fictícia de renovação no formato documentado, com token inexistente e sem `subscriptionId`. A revisão implantada retornou HTTP 200 com `payload_invalido`. Nenhuma assinatura ou compra foi alterada. [Formato atual de SubscriptionNotification](https://developer.android.com/google/play/billing/rtdn-reference#sub).
+- Corrigido localmente o decodificador em `apps/api/src/pagamentos/googlePlayBilling.ts` para aceitar o formato atual e preservar a leitura do campo legado quando presente. `apps/api/test/assinaturaGooglePlay.test.ts` verificou a renovação de uma assinatura simulada com o novo formato. Tipagem da API, 52 testes em quatro suítes e `git diff --check` passaram. A correção está sem commit e sem implantação neste avanço.
+- Próximo passo é implantar e retestar essa correção em homologação na revisão autorizada, resolver o HTTP 401 da consulta de compras e preparar o plano base para testar compra e restauração. O ACK do teste sintético da Play confirma o transporte. A atualização de uma compra real ainda não foi validada.
+
+<a id="cp-326-r7-vinculo-billing-bloqueado-pela-cota-28112026"></a>
+
+## CP 326 — Conta de faturamento ativa encontrada, vínculo recusado pela cota (28/11/2026)
+
+- Em 28/11/2026, às 13h14, America/Sao_Paulo, R7. O usuário autorizou vincular o perfil de faturamento ativo ao `Prisma App`. O Cloud listou uma única conta aberta. A tentativa de vincular somente `alien-lattice-253400` retornou `FAILED_PRECONDITION`, com violação de cota da conta de faturamento. O vínculo não foi aplicado e nenhuma conta de outro projeto foi alterada. [Vincular uma conta de faturamento](https://docs.cloud.google.com/sdk/gcloud/reference/billing/projects/link) · [Pedido de cota de faturamento](https://support.google.com/code/contact/billing_quota_increase).
+- A restrição de cota de faturamento é distinta da cota de criação de projetos do [CP 316](#cp-316-r7-encerramento-projeto-cloud-antigo-28112026). Próximo passo é prosseguir com a implantação e a investigação do 401 em homologação. Um novo vínculo de faturamento depende de cota disponível.
+
+<a id="cp-327-r7-correcao-play-publicada-para-ci-28112026"></a>
+
+## CP 327 — Correção RTDN enviada ao CI de homologação (28/11/2026)
+
+- Em 28/11/2026, às 13h15, America/Sao_Paulo, R7. A correção do [CP 325](#cp-325-r7-formato-renovacao-rtdn-validado-localmente-28112026) foi isolada em `9db9eb4`, contendo apenas o decodificador e o teste de assinatura Play. O commit está na branch `codex/pdv-homologacao-real`. O CI `46164250085` foi disparado com `deploy_producao=false`. [CI da revisão](https://github.com/romulosutil/prisma-pdv-app/actions/runs/46164250085).
+- O catálogo voltou a responder HTTP 200 e mostrou zero planos base. Os dois endpoints Purchases repetiram 401 `permissionDenied` com a conta de homologação. Foi iniciada a compilação ARM do APK interno. Um Android emulado com Play Store e sem o pacote do PDV também foi detectado. Sem deploy ou compra neste checkpoint. Próximo passo é conferir o escopo da conta na Play e implantar após sucesso do CI.
+
+<a id="cp-328-r7-correcao-rtdn-implantada-28112026"></a>
+
+## CP 328 — Correção RTDN implantada e verificada em homologação (28/11/2026)
+
+- Em 28/11/2026, às 13h22, America/Sao_Paulo, R7. O CI `46164250085` passou no commit `9db9eb4`, com o job de produção ignorado. O EasyPanel implantou `9db9eb4` somente no `pdv-api-homologacao`. Saúde HTTP 200. Um webhook autenticado de renovação sem `subscriptionId` retornou HTTP 200, `token_desconhecido` para um token fictício inexistente. Em `88e33e0`, o mesmo formato retornava `payload_invalido` no [CP 325](#cp-325-r7-formato-renovacao-rtdn-validado-localmente-28112026). [CI](https://github.com/romulosutil/prisma-pdv-app/actions/runs/46164250085).
+- A Play exibiu as duas permissões de compra marcadas na linha do Prisma PDV da conta de homologação. O usuário confirmou manter esse acesso restrito ao app. Nenhuma permissão global concedida. A validação de transporte do [CP 324](#cp-324-r7-play-pubsub-webhook-ack-28112026) foi complementada com a decodificação do formato atual. Sem alteração em produção nem compra. Próximo passo é investigar o 401 dentro do escopo autorizado e conferir a execução do APK no Android.
+
+<a id="cp-329-r7-apk-arm-e-abertura-no-emulador-28112026"></a>
+
+## CP 329 — APK ARM gerado e abertura verificada no emulador (28/11/2026)
+
+- Em 28/11/2026, às 13h25, America/Sao_Paulo, R7. `scripts/build-android.ps1 -Perfil homologacao -PlayBilling` concluiu `builds/pdv-homologacao-0.1.23-play-billing.apk`, pacote `br.com.pdv.mobile`, versão `0.1.23 (24)`. O manifesto e a verificação do bundle confirmaram API de homologação, `arm64-v8a`, `armeabi-v7a`, target SDK 36, permissão de cobrança e assinatura de teste. O SHA-256 do APK foi conferido independentemente: `33502a16d042ab81869d5eb7862d1ec4f5b9aec4565763e3bbdb5dc0a452f5a4`.
+- O APK x86_64 do [CP 317](#cp-317-r7-apk-isolado-play-billing-28112026) foi instalado e abriu em inicialização fria em um emulador Android com Play Store. O emulador tinha uma conta Google diferente da publicadora e voltou ao launcher após a checagem. Nenhum aparelho físico apareceu no ADB. Essas evidências cobrem a compilação e a abertura emulada. Compra, restauração e execução do APK ARM em aparelho físico seguem pendentes.
+- Próximo passo é confirmar uma conta de teste de licença, preparar o plano base de R$ 49,90 e liberar a consulta Purchases no escopo exclusivo do Prisma PDV. [Teste de faturamento da Play](https://developer.android.com/google/play/billing/test).
+
+<a id="cp-330-r7-preco-exato-no-formulario-da-play-28112026"></a>
+
+## CP 330 — Preço exato aceito no formulário da Play (28/11/2026)
+
+- Em 28/11/2026, às 13h28, America/Sao_Paulo, R7. O editor individual de preço da Play aceitou a digitação de `49,90` e a tabela exibiu `Brasil BRL 49,90`, resolvendo a edição provisória do [CP 311](#cp-311-r7-preco-brasil-pendente-no-console-28112026). O formulário contém `mensal`, com renovação automática a cada mês e Brasil como única região. O ID `mensal` já aparece nos testes da API e do Android.
+- A revisão automática bloqueou o salvamento do plano por criar um ID permanente. Foi solicitada confirmação específica ao usuário. O formulário segue aberto. Nenhum plano ou oferta foi gravado ou ativado nesse avanço.
+- Com OAuth renovado e os mesmos papéis limitados ao Prisma PDV, a leitura de `prisma_pro_mensal` retornou HTTP 200 com zero planos. As consultas de assinatura e compras anuladas retornaram HTTP 401 `permissionDenied`, com mensagem de permissões insuficientes. A prévia via `pricing:convertRegionPrices` retornou HTTP 403. A confirmação do usuário é o próximo passo para salvar o plano inativo. A validação de compra e restauração ainda depende da conta de licença, de um plano ativo e da consulta Purchases. [Permissões da Play](https://support.google.com/googleplay/android-developer/answer/9844686).
+
+<a id="cp-331-r7-play-recusou-gravar-plano-inativo-28112026"></a>
+
+## CP 331 — Play recusou gravar o plano mensal inativo (28/11/2026)
+
+- Em 28/11/2026, às 13h31, America/Sao_Paulo, R7. O usuário confirmou criar o plano `mensal` inativo, com renovação automática mensal e Brasil a R$ 49,90. Após o envio, o Console mostrou `Não foi possível salvar as alterações`. O formulário permaneceu aberto com `BRL 49,90`. A leitura posterior do catálogo retornou HTTP 200 com zero planos. Nenhuma ativação foi realizada. [Produto na Play](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/subscriptions/s/prisma_pro_mensal) · [CP 330](#cp-330-r7-preco-exato-no-formulario-da-play-28112026).
+- O Console exibiu listas de testadores sem seleção e a configuração de licença `RESPOND_NORMALLY`. Pela documentação, a conta publicadora é testadora automática. O emulador do [CP 329](#cp-329-r7-apk-arm-e-abertura-no-emulador-28112026) está com outra conta. A área de recebimento de vendas da Play tem um perfil acessível e mostra que falta adicionar uma forma de recebimento. A Play não identificou isso como a causa da recusa nem do 401. Nenhuma conta ou perfil foi alterado. [Licenciamento de testes](https://support.google.com/googleplay/android-developer/answer/6062777) · [Verificação de recebimento](https://support.google.com/googleplay/android-developer/answer/13628312).
+- As suítes direcionadas passaram, com 10 testes mobile e 5 da API, incluindo cenários simulados de compra e de restauração. O 401 continua reproduzível com os papéis aprovados. A compra e a restauração reais no Android seguem pendentes. Próximo passo é encaminhar a recusa e o 401 ao suporte da Play, mediante autorização do usuário, e usar uma conta de licença no dispositivo quando o plano estiver disponível.
+
+<a id="cp-332-r7-diagnostico-play-antes-de-chamado-28112026"></a>
+
+## CP 332 — Diagnóstico da Play antes de abrir chamado (28/11/2026)
+
+- Em 28/11/2026, às 16h57, America/Sao_Paulo, R7. Por instrução do usuário, o diagnóstico precede qualquer chamado. O formulário do [CP 331](#cp-331-r7-play-recusou-gravar-plano-inativo-28112026) ainda mostrou `mensal`, `BRL 49,90` para o Brasil e a mensagem genérica `Não foi possível salvar as alterações`. A leitura do catálogo confirmou zero planos. A inspeção do navegador foi interrompida antes de obter a resposta detalhada do salvamento. Nenhuma nova tentativa de gravação, ativação ou abertura de chamado.
+- A mesma conta de serviço, com novo token OAuth no escopo `androidpublisher`, recebeu HTTP 200 no catálogo, HTTP 401 `permissionDenied` nas consultas de assinatura e compras anuladas, e HTTP 403 `PERMISSION_DENIED` na prévia de preço. A consulta de compras anuladas não usa token de compra e isolou a recusa de autorização da consulta com token fictício. O status público da Play não indicava incidente nos serviços consultados. Continua em aberto por que a Play recusa as permissões restritas do app, que incluem acesso à API Purchases segundo a documentação. [Permissões da Play](https://support.google.com/googleplay/android-developer/answer/9844686) · [Status da Play](https://status.play.google.com/).
+- A documentação confirma que a conversão em lote aplica padrões locais de preço e que o editor individual aceita informar o preço da região. Isso explica a diferença de prévia do [CP 311](#cp-311-r7-preco-brasil-pendente-no-console-28112026), sem explicar a recusa do salvamento no servidor. A pendência de forma de recebimento no perfil da Play é comprovada para repasses, sem vínculo demonstrado com a recusa do plano ou com o 401. Próximo diagnóstico é capturar a resposta detalhada ao salvar o plano inativo e, para Purchases, comparar uma leitura do mesmo app com a identidade publicadora. [Configuração de assinaturas](https://support.google.com/googleplay/android-developer/answer/140504) · [Perfil e verificação de recebimento](https://support.google.com/googleplay/android-developer/answer/13628312).
+
+<a id="cp-333-r4-reconhecimento-visual-sem-codigo-de-barras-28112026"></a>
+
+## CP 333 — Reconhecimento visual sem código de barras na R4 (28/11/2026)
+
+- Em 28/11/2026, America/Sao_Paulo, R4. A pedido do usuário, o [roadmap](roadmap-app-completo.md#r4-completar-gestao-e-catalogo) ganhou um item aberto para reconhecimento automático pela câmera, com confirmação ou correção da sugestão pelo operador e saída manual. O item tem critérios próprios de homologação em Android físico.
+- Alteração documental no roadmap e neste histórico, sem commit. A conferência local verificou o item em aberto na R4, os critérios e as referências entre os documentos. A implementação, os testes em Android físico e o aceite do recurso estão pendentes.
+- Próximo passo ao iniciar a implementação: definir o conjunto inicial de produtos, a amostra e as metas de acerto e tempo de resposta para o ensaio físico.
+
+<a id="cp-334-r7-sessao-publicadora-sem-escopo-da-play-28112026"></a>
+
+## CP 334 — Sessão publicadora sem escopo da Play Developer API (28/11/2026)
+
+- Em 28/11/2026, às 17h01, America/Sao_Paulo, R7. Duas consultas somente leitura, ambas limitadas a `br.com.pdv.mobile`, testaram a sessão OAuth existente da conta publicadora do `gcloud`. Catálogo e compras anuladas retornaram HTTP 403 `ACCESS_TOKEN_SCOPE_INSUFFICIENT`. O teste identifica a falta de escopo no token da sessão. A comparação com o 401 `permissionDenied` da conta de serviço do [CP 332](#cp-332-r7-diagnostico-play-antes-de-chamado-28112026) ainda depende de uma sessão publicadora com `androidpublisher`. O Google APIs Explorer foi preparado para consultar apenas o pacote do PDV e solicitar só o total de resultados. O escopo oferecido pelo Google autoriza acesso à conta de desenvolvedor inteira. Nenhum novo consentimento OAuth foi concedido. [Escopo OAuth da Play Developer API](https://developers.google.com/identity/protocols/oauth2/scopes) · [Método de compras anuladas](https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.voidedpurchases/list).
+- No Play Console, o formulário foi preparado novamente com ID `mensal`, renovação automática mensal e preço de R$ 49,90 apenas para o Brasil. A captura da resposta do salvamento exige abrir manualmente o painel Rede do Chrome. Nenhum novo salvamento, ativação, ampliação de acesso ou chamado neste avanço. [Painel Rede do Chrome](https://developer.chrome.com/docs/devtools/network/overview).
+
+<a id="cp-335-r7-recusa-do-plano-confirmada-pelo-usuario-28112026"></a>
+
+## CP 335 — Recusa do plano reproduzida pelo usuário (28/11/2026)
+
+- Em 28/11/2026, às 17h11, America/Sao_Paulo, R7. A captura enviada pelo usuário após a preparação do [CP 334](#cp-334-r7-sessao-publicadora-sem-escopo-da-play-28112026) mostra novamente `Não foi possível salvar as alterações` no Play Console. A imagem comprova a recusa na interface. O status HTTP e o corpo da resposta do salvamento continuam pendentes.
+- Próximo passo é identificar a requisição criada ao clicar em Salvar na aba Rede e ler apenas o status e a mensagem de erro. A comparação com a conta publicadora continua pendente. Nenhuma ampliação de acesso ou abertura de chamado.
+
+<a id="cp-336-r7-plano-mensal-salvo-em-rascunho-28112026"></a>
+
+## CP 336 — Plano mensal de R$ 49,90 salvo em rascunho (28/11/2026)
+
+- Em 28/11/2026, às 17h18, America/Sao_Paulo, R7. Após a captura do usuário, o painel Rede registrou apenas pings de telemetria no ensaio com a mensagem genérica do [CP 335](#cp-335-r7-recusa-do-plano-confirmada-pelo-usuario-28112026). O campo do ID exibia `mensal` em ASCII, mas o formulário marcava `aria-invalid=true` e exibia a regra de formato. O status e o corpo HTTP da tentativa recusada não foram observados.
+- Foi testada outra grafia somente no campo e restaurado `mensal` antes de salvar. A validação mudou para `aria-invalid=false`. O Console iniciou requisições e, após salvar, abriu o detalhe do plano `mensal` com estado `Rascunho`, renovação mensal e `Brasil BRL 49,90`. A mudança confirma o cadastro pela interface. O status e o corpo da requisição específica de gravação não foram isolados no painel Rede. [Plano mensal no Play Console](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/subscriptions/s/prisma_pro_mensal/base-plans/b/mensal).
+- O plano permanece inativo. Nenhuma oferta foi publicada, nenhuma permissão foi ampliada e nenhum chamado foi aberto. Próximo passo é confirmar os dados persistidos no catálogo e retestar os endpoints de compras com a conta de serviço restrita. A comparação com a conta publicadora ainda encontra a limitação OAuth do [CP 334](#cp-334-r7-sessao-publicadora-sem-escopo-da-play-28112026).
+
+<a id="cp-337-r7-plano-confirmado-no-catalogo-e-401-retestado-28112026"></a>
+
+## CP 337 — Catálogo confirma o rascunho e Purchases mantém 401 (28/11/2026)
+
+- Em 28/11/2026, às 17h19, America/Sao_Paulo, R7. Após salvar pelo Console no [CP 336](#cp-336-r7-plano-mensal-salvo-em-rascunho-28112026), a leitura de `prisma_pro_mensal` retornou HTTP 200 com um único plano `mensal`. A Play gravou `DRAFT`, renovação `P1M` e somente `BR` com `BRL 49,90`, sem disponibilidade para outras regiões. Estado inativo para compradores confirmado externamente.
+- Com a mesma conta de serviço restrita ao Prisma PDV, compras anuladas e consulta com token fictício continuaram em HTTP 401 `permissionDenied`. O rascunho não eliminou a recusa. Próximo passo é comparar a consulta de compras anuladas com uma sessão publicadora que tenha `androidpublisher`, respeitando o escopo aprovado no [CP 334](#cp-334-r7-sessao-publicadora-sem-escopo-da-play-28112026). Nenhum teste real, ativação, alteração de acesso ou chamado.
+
+<a id="cp-338-r4-amostra-e-metas-do-reconhecimento-pela-camera-28112026"></a>
+
+## CP 338 — Amostra e metas do reconhecimento pela câmera na R4 (28/11/2026)
+
+- Em 28/11/2026, America/Sao_Paulo, R4. A [homologação do reconhecimento pela câmera](roadmap-app-completo.md#r4-homologacao-do-reconhecimento-pela-camera) detalha o item do [CP 333](#cp-333-r4-reconhecimento-visual-sem-codigo-de-barras-28112026). Ficaram definidos 36 produtos sem código em quatro grupos, dos quais 24 cadastrados e 12 desconhecidos, com dois exemplares por produto em quatro condições de captura. O plano prevê 288 tentativas no Samsung físico em 4G.
+- Metas definidas para o ensaio: ao menos 90% de primeira sugestão correta e até 2% de sugestão errada nas 192 tentativas com cadastrados, ao menos 95% de saída manual sem sugestão nas 96 tentativas com desconhecidos, p95 de até 2,5 s e limite de 5 s por tentativa. A confirmação, a correção e os caminhos manuais também fazem parte do aceite.
+- Alteração documental no roadmap e neste histórico, sem commit. A conferência local verificou as contagens, os limites inteiros, a posição do p95 e os vínculos entre os documentos. Implementação, resultados em Android físico e aceite do recurso pendentes. Próximo passo é implementar o fluxo e instrumentar a medição de ponta a ponta para executar a rodada no APK candidato.
+
+<a id="cp-339-r7-oauth-publicadora-aguarda-verificacao-28112026"></a>
+
+## CP 339 — OAuth da conta publicadora aguarda verificação (28/11/2026)
+
+- Em 28/11/2026, às 17h40, America/Sao_Paulo, R7. O usuário autorizou um OAuth temporário para consultar somente o Prisma PDV. No Google OAuth 2.0 Playground, foi escolhido acesso online e apenas `androidpublisher`. A conta publicadora foi selecionada, e o Google solicitou confirmação no Galaxy S25 Ultra antes de liberar o consentimento. A guia foi deixada para a verificação do titular. Nenhum token foi emitido ou consultado neste avanço. [OAuth do Google](https://developers.google.com/identity/protocols/oauth2/web-server).
+- Depois da verificação, executar somente a leitura `purchases.voidedpurchases.list` do pacote `br.com.pdv.mobile`, filtrar a resposta para evitar dados de pedidos, comparar com o HTTP 401 do [CP 337](#cp-337-r7-plano-confirmado-no-catalogo-e-401-retestado-28112026) e revogar o OAuth temporário. O rascunho e as permissões da conta de serviço permanecem como no checkpoint anterior. Nenhum chamado aberto.
+
+<a id="cp-340-r7-publicadora-http-200-oauth-revogado-28112026"></a>
+
+## CP 340 — Conta publicadora recebeu HTTP 200 e OAuth foi revogado (28/11/2026)
+
+- Em 28/11/2026, às 17h48, America/Sao_Paulo, R7. Após o usuário confirmar a verificação do [CP 339](#cp-339-r7-oauth-publicadora-aguarda-verificacao-28112026), o Google emitiu um token online com `androidpublisher`, sem token de atualização. A consulta `GET purchases.voidedpurchases.list` para `br.com.pdv.mobile`, com `maxResults=1` e resposta limitada a `pageInfo(totalResults)`, retornou HTTP 200 com `{}`. Nenhum dado de pedido apareceu na resposta filtrada. [Método de compras anuladas](https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.voidedpurchases/list).
+- A mesma operação tinha retornado HTTP 401 `permissionDenied` para a conta de serviço restrita no [CP 337](#cp-337-r7-plano-confirmado-no-catalogo-e-401-retestado-28112026). A comparação confirma que a Play aceita a operação para o pacote quando executada pela publicadora. A regra exata que recusa a conta de serviço permanece desconhecida. Próximo passo é investigar a concessão efetiva no escopo do Prisma PDV.
+- O endpoint de revogação do Google respondeu HTTP 200 e a guia da sessão temporária foi fechada. O plano `mensal` permaneceu em rascunho, a conta de serviço continua restrita ao Prisma PDV e nenhum chamado foi aberto. [Revogação OAuth](https://developers.google.com/identity/protocols/oauth2/web-server#tokenrevoke).
+
+<a id="cp-341-r4-amostra-e-metas-no-item-do-roadmap-28112026"></a>
+
+## CP 341 — Amostra e metas no item da R4 (28/11/2026)
+
+- Em 28/11/2026, America/Sao_Paulo, R4. O [item de reconhecimento pela câmera no roadmap](roadmap-app-completo.md#r4-completar-gestao-e-catalogo) passou a exibir a amostra de 36 produtos, as 288 tentativas e as metas de aprovação junto ao checkbox. O protocolo detalhado está na mesma seção. [CP 338](#cp-338-r4-amostra-e-metas-do-reconhecimento-pela-camera-28112026).
+- Alteração documental no roadmap e neste histórico, sem commit. Conferência local dos números com o protocolo e dos links entre os documentos. Implementação, ensaio no Android físico e aceite pendentes. Próximo passo é implementar o fluxo e a medição para executar o ensaio no APK candidato.
+
+<a id="cp-342-r7-permissao-financeira-reaplicada-no-prisma-28112026"></a>
+
+## CP 342 — Permissão financeira reaplicada só no Prisma PDV (28/11/2026)
+
+- Em 28/11/2026, às 18h14, America/Sao_Paulo, R7. Com identidade e projeto Cloud conferidos, uma consulta com credencial de homologação recebeu 200 no catálogo, com o plano `mensal` em `DRAFT`. Compras anuladas, assinatura fictícia e pedido fictício retornaram HTTP 401 `permissionDenied`. A mesma consulta de compras anuladas pela conta publicadora havia retornado 200 no [CP 340](#cp-340-r7-publicadora-http-200-oauth-revogado-28112026).
+- O Console mostrou a conta de serviço ativa e um único vínculo, `br.com.pdv.mobile`. O vínculo já tinha leitura das informações do app, leitura de qualidade herdada, `Ver dados financeiros` e `Gerenciar pedidos e assinaturas`. A documentação da Play atribui à permissão financeira específica do app o acesso a Purchases. [Descrição oficial dos papéis](https://support.google.com/googleplay/android-developer/answer/10019561).
+- A permissão `Ver dados financeiros` foi retirada e reaplicada somente nesse vínculo. A reabertura confirmou a contagem salva em três permissões após retirar e quatro após restaurar. A conta foi mantida ativa e `Gerenciar pedidos e assinaturas` permaneceu concedida durante o procedimento. Próximo passo é repetir as leituras com novo token OAuth. Nenhuma ampliação do acesso, alteração no plano ou abertura de chamado.
+
+<a id="cp-343-r7-purchases-autorizada-com-acesso-exclusivo-28112026"></a>
+
+## CP 343 — Purchases autorizada com acesso exclusivo ao Prisma PDV (28/11/2026)
+
+- Em 28/11/2026, às 18h16, America/Sao_Paulo, R7. Após reaplicar `Ver dados financeiros` no [CP 342](#cp-342-r7-permissao-financeira-reaplicada-no-prisma-28112026), o primeiro reteste ainda devolveu 401. O Console confirmou os dois papéis ativos apenas no Prisma PDV e a seção global mostrou a opção `Permitir acesso`, sem acesso concedido. Na rodada seguinte, com novo token da mesma conta de serviço, `purchases.voidedpurchases.list` passou de 401 a HTTP 200. A consulta de assinatura com token fictício passou a HTTP 400 `invalid` e o pedido fictício a HTTP 404 `notFound`. As respostas mostram que as requisições avançaram até a validação dos dados. [Permissões específicas do app](https://support.google.com/googleplay/android-developer/answer/10019561) · [API de compras anuladas](https://developers.google.com/android-publisher/voided-purchases).
+- A reaplicação do papel eliminou o 401 nos três ensaios sem ampliar o escopo da conta. O comportamento é compatível com uma diferença entre o papel exibido e a autorização aplicada. A Play não expôs a causa interna da divergência. A leitura do catálogo confirmou `mensal` em `DRAFT`. Nenhuma ativação, compra, troca de chave, alteração de faturamento ou abertura de chamado. Próximo passo, quando autorizado, é homologar o ciclo real de compra e restauração no Android com conta de teste de licença.
+
+<a id="cp-344-r7-plano-mensal-ativo-brasil-ensaio-android-28112026"></a>
+
+## CP 344 — Plano mensal ativado para o Brasil e ensaio iniciado (28/11/2026)
+
+- Em 28/11/2026, às 18h23, America/Sao_Paulo, R7. Para viabilizar o ensaio de compra e restauração, o usuário autorizou ativar o plano e mantê-lo ativo após o teste. A Play confirmou `Ativo`, renovação automática mensal e `Brasil BRL 49,90` para o plano `mensal` do SKU `prisma_pro_mensal`. A Play exige publicação do produto para compra por testador de licença. O ensaio usará somente forma de pagamento de teste. [Plano mensal no Console](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/subscriptions/s/prisma_pro_mensal/base-plans/b/mensal) · [Licença de teste](https://support.google.com/googleplay/android-developer/answer/6062777).
+- O ADB confirmou o Galaxy S25 Ultra, a Play Store e a conta publicadora, que tem a licença de teste automática. O aparelho tem a cópia distribuída pela Play e o APK de homologação anterior com pacote distinto. O APK interno da R7 tem a mesma identidade de pacote da cópia Play e outra assinatura. A imagem Android 36 com Play Store foi instalada para preparar um emulador separado. A compra, restauração, confirmação do servidor e teste físico com o APK da R7 seguem pendentes. Nenhuma permissão da Play ampliada e nenhuma mudança na API de produção.
+
+<a id="cp-345-r7-play-billing-homologacao-habilitado-28112026"></a>
+
+## CP 345 — Play Billing habilitado só na API de homologação (28/11/2026)
+
+- Em 28/11/2026, às 18h26, America/Sao_Paulo, R7. A revisão `9db9eb4` foi reaplicada em `pdv-api-homologacao` após mudar somente `BILLING_PROVIDER` para `google_play`. A resposta externa de `/assinatura/configuracao` confirmou `google_play` em homologação, com pacote `br.com.pdv.mobile`, e `disabled` em produção. A releitura da configuração do EasyPanel confirmou as demais variáveis idênticas. Sem alterações na conta de serviço, na faixa fechada ou na API de produção.
+- Foi criado o AVD `pdv-play-billing-api36` com a imagem oficial Android 36 e Play Store. A primeira execução concluiu o boot e encerrou após uma falha de apresentação da janela no Windows. A segunda foi iniciada com outra opção gráfica. Instalação do APK, login de licença e compra/restore seguem pendentes. Próximo passo é preparar a Play Store e a conta de ensaio no AVD. [CP 329](#cp-329-r7-apk-arm-e-abertura-no-emulador-28112026) · [CP 344](#cp-344-r7-plano-mensal-ativo-brasil-ensaio-android-28112026).
+
+<a id="cp-346-r7-apk-no-emulador-aguarda-login-de-licenca-28112026"></a>
+
+## CP 346 — APK instalado no emulador dedicado e login de licença pendente (28/11/2026)
+
+- Em 28/11/2026, às 18h29, America/Sao_Paulo, R7. O AVD `pdv-play-billing-api36` iniciou com Android 36 x86_64 e Play Store. O ADB confirmou o boot completo, e a instalação retornou `Success` para o APK interno `0.1.23 (24)` do [CP 317](#cp-317-r7-apk-isolado-play-billing-28112026), com SHA-256 conferido e API de homologação. A Play Store foi aberta no emulador. A instalação da Play no Galaxy permaneceu preservada.
+- Foi solicitado que o usuário entre na Play Store do AVD com a conta publicadora, testadora de licença automática. Depois do login, o ensaio usará uma conta fictícia do PDV e somente a forma de pagamento de teste. Ainda faltam pagamento de teste, confirmação da Google Play e da API, restauração e validação física. O plano segue ativo, `google_play` está limitado à API de homologação e o acesso da conta de serviço continua restrito ao Prisma PDV. [Testadores de licença](https://developer.android.com/google/play/billing/test#license-testers).
+
+<a id="cp-347-r7-licenca-confirmada-cadastro-aguarda-codigo-28112026"></a>
+
+## CP 347 — Conta de licença confirmada no Android e cadastro iniciado (28/11/2026)
+
+- Em 28/11/2026, às 18h52, America/Sao_Paulo, R7. Após o login informado pelo usuário, o ADB confirmou a conta publicadora como a única conta Google em `pdv-play-billing-api36`. O APK `br.com.pdv.mobile` de homologação abriu em inicialização fria. `/assinatura/configuracao` retornou `google_play` em homologação e `disabled` em produção. [CP 346](#cp-346-r7-apk-no-emulador-aguarda-login-de-licenca-28112026).
+- O cadastro fictício foi iniciado pelo app e a chegada do e-mail de confirmação foi verificada. O usuário vai inserir o código que o conector oculta. Próximo passo é concluir a loja, conferir aviso e cartão de teste no checkout da Play e validar a restauração na mesma conta. Nenhuma compra iniciada ou permissão ampliada.
+
+<a id="cp-348-r7-checkout-play-recusou-apk-local-28112026"></a>
+
+## CP 348 — Checkout da Play recusou o APK local de homologação (28/11/2026)
+
+- Em 28/11/2026, às 18h56, America/Sao_Paulo, R7. O código do [CP 347](#cp-347-r7-licenca-confirmada-cadastro-aguarda-codigo-28112026) foi confirmado no emulador. A loja fictícia foi criada pelo APK de homologação e a tela de planos mostrou o preço mensal retornado pela Play. Acionado o checkout do Pro, a Play exibiu `This version of the application is not configured for billing through Google Play` antes de apresentar cartão ou confirmar pedido.
+- O ensaio com o APK interno `0.1.23 (24)` e a conta publicadora confirma acesso ao catálogo, abertura da interface da Play e a recusa no checkout. Nenhum pagamento foi confirmado e a restauração de uma compra continua pendente. O plano segue ativo e produção segue com cobrança desligada. Próximo passo é isolar a exigência de licenciamento ou de assinatura da versão no checkout antes de retentar com o cartão de teste. [Testes de compra na Play](https://developer.android.com/google/play/billing/test#license-testers).
+
+<a id="cp-349-r7-reteste-checkout-apos-cache-28112026"></a>
+
+## CP 349 — Checkout recusado novamente após limpar o cache da Play (28/11/2026)
+
+- Em 28/11/2026, às 19h02, America/Sao_Paulo, R7. A página de adesão da Google Play confirmou que a conta publicadora já participa do teste fechado do Prisma PDV. A conta tem licença de teste automática. A seleção explícita em Configurações de teste de licença foi descartada ao aparecer o aviso de que afetaria todos os apps da publicadora. Nenhuma alteração da licença global foi salva.
+- No emulador dedicado, apenas o cache da Play Store foi limpo. O APK de homologação `0.1.23 (24)` retomou a sessão fictícia no Plano Gratuito. Em Ajustes > Assinatura, o checkout voltou a exibir `This version of the application is not configured for billing through Google Play` antes de oferecer um cartão. Uma tentativa de restauração apresentou uma mensagem de erro genérica e o plano permaneceu Gratuito. O teste de restauração com uma compra válida continua pendente. Nenhum pedido foi concluído. [CP 348](#cp-348-r7-checkout-play-recusou-apk-local-28112026).
+- Próximo passo é verificar a distribuição privada do APK de homologação pelo Compartilhamento interno de apps da Play, limitada à publicadora no Prisma PDV. A Play reassina o APK nessa modalidade. O plano mensal continua ativo e as permissões da conta de serviço seguem restritas ao app. [Compartilhamento interno de apps](https://support.google.com/googleplay/android-developer/answer/9844679).
+
+<a id="cp-350-r7-compartilhamento-interno-aguarda-aceite-28112026"></a>
+
+## CP 350 — Compartilhamento interno da Play aguarda aceite e envio (28/11/2026)
+
+- Em 28/11/2026, às 19h03, America/Sao_Paulo, R7. A página Compartilhamento interno de apps do Prisma PDV exige o aceite dos Termos de Serviço antes de abrir a configuração. O diálogo foi aberto para conferência, sem aceite. A opção prevê restringir downloads por lista de e-mails. O APK x86_64 `pdv-homologacao-0.1.23-play-billing-emulador.apk` foi conferido novamente pelo SHA-256 `2749dc5de43f23f5106d447462a243b406bd4ad282b315a6de58be7fadccad58`. Nenhum arquivo foi enviado.
+- O próximo ensaio depende da autorização para o aceite e o envio privado à Play. O download deve ser limitado à publicadora antes do envio. A troca de assinatura do APK pode exigir reinstalação apenas no emulador dedicado e novo login da loja fictícia. Compra pelo cartão de teste e restauração de assinatura válida seguem pendentes. [CP 349](#cp-349-r7-reteste-checkout-apos-cache-28112026) · [Compartilhamento interno do Prisma PDV](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/releases/internal-app-sharing).
+
+<a id="cp-351-r7-chave-compartilhamento-em-geracao-28112026"></a>
+
+## CP 351 — Geração da chave do Compartilhamento interno iniciada (28/11/2026)
+
+- Em 28/11/2026, às 19h16, America/Sao_Paulo, R7. O usuário autorizou aceitar os termos, enviar o APK x86_64 de homologação `0.1.23 (24)` com download só para a publicadora e reinstalar apenas no emulador. Os termos foram aceitos no Console. No Prisma PDV, foi iniciada a geração da chave de Compartilhamento interno. O Console exibiu `Gerando chaves…` e informou que o registro para a verificação de desenvolvedor Android pode levar até 48 horas. [CP 350](#cp-350-r7-compartilhamento-interno-aguarda-aceite-28112026).
+- O Console ainda não exibiu os controles de download restrito. Nenhum APK enviado, nenhuma compra concluída. Próximo passo é verificar a conclusão do registro, restringir o download à publicadora e instalar a cópia distribuída pela Play para o ensaio com cartão de teste. [Compartilhamento interno do Prisma PDV](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/releases/internal-app-sharing).
+
+<a id="cp-352-r7-compartilhamento-restrito-publicadora-28112026"></a>
+
+## CP 352 — Compartilhamento interno restrito à publicadora (28/11/2026)
+
+- Em 28/11/2026, às 19h19, America/Sao_Paulo, R7. A Play concluiu a geração da chave do [CP 351](#cp-351-r7-chave-compartilhamento-em-geracao-28112026) e exibiu o certificado de teste interno do Prisma PDV. Foram salvos `Restringir acesso às listas de e-mails` e somente a lista `Autor`, com a conta publicadora como único membro. As duas listas coletivas continuaram desmarcadas. As alterações foram verificadas no Console após o salvamento.
+- Na Play Store do AVD `pdv-play-billing-api36`, a opção de Compartilhamento interno foi ativada e verificada. A seção Sobre reportou `Device is not certified`, sem comprovar vínculo com a recusa anterior de cobrança. O APK local continua instalado. Próximo passo é enviar o APK `0.1.23 (24)` de homologação ao Compartilhamento interno, conferir a disponibilidade privada e reinstalar no AVD. Nenhum pedido criado.
+
+<a id="cp-353-r7-portal-upload-aguarda-confirmacao-pessoal-28112026"></a>
+
+## CP 353 — Portal de upload aguarda declaração de idade (28/11/2026)
+
+- Em 28/11/2026, às 19h20, America/Sao_Paulo, R7. O portal separado de upload do Compartilhamento interno foi aberto com a publicadora após a configuração privada do [CP 352](#cp-352-r7-compartilhamento-restrito-publicadora-28112026). Ao iniciar o envio, o portal apresentou uma declaração adicional de que a pessoa tem pelo menos 18 anos. O seletor de arquivo não abriu e nenhum APK foi enviado.
+- O passo manual é a confirmação da declaração no portal de upload pela própria publicadora. Depois, enviar o APK x86_64 de homologação `0.1.23 (24)` com download restrito à publicadora, reinstalar só no emulador e executar compra e restauração com cartão de teste. Nenhum pedido criado.
+
+<a id="cp-354-r7-upload-interno-retornou-44ff8887-28112026"></a>
+
+## CP 354 — Confirmação de upload interno retornou 44FF8887 (28/11/2026)
+
+- Em 28/11/2026, às 19h26, America/Sao_Paulo, R7. A publicadora confirmou a declaração do [CP 353](#cp-353-r7-portal-upload-aguarda-confirmacao-pessoal-28112026). O portal recebeu o `pdv-homologacao-0.1.23-play-billing-emulador.apk` (45.450.313 bytes), confirmou o nome `0.1.23` e, após o envio final, retornou `Ocorreu um erro inesperado. Tente novamente. (44FF8887)`. A lista de uploads ficou vazia e a Play não mostrou um link interno.
+- A restrição de download à publicadora permanece. O APK local continua no emulador. Próximo passo é verificar o registro da chave do Prisma PDV e retentar o envio privado, antes da reinstalação, compra e restauração. Nenhum pedido criado.
+
+<a id="cp-355-r7-apk-homologacao-enviado-privadamente-28112026"></a>
+
+## CP 355 — APK de homologação enviado pelo Compartilhamento interno (28/11/2026)
+
+- Em 28/11/2026, às 19h27, America/Sao_Paulo, R7. A página de verificação Android confirmou `br.com.pdv.mobile` como registrado e a chave com a impressão digital do Compartilhamento interno como `Verificada`. Na nova tentativa após o [CP 354](#cp-354-r7-upload-interno-retornou-44ff8887-28112026), o portal registrou o envio do Prisma PDV `0.1.23`, com zero downloads. O arquivo permanece restrito à lista `Autor`, que contém só a publicadora. O erro inicial não foi explicado pelo portal.
+- Próximo passo é abrir o link interno no AVD dedicado e verificar a disponibilidade antes de remover a cópia local. Compra e restauração de teste seguem pendentes. Nenhum pedido criado.
+
+<a id="cp-356-r7-google-play-instalou-apk-emulador-28112026"></a>
+
+## CP 356 — Google Play reinstalou o APK de homologação no emulador (28/11/2026)
+
+- Em 28/11/2026, às 19h33, America/Sao_Paulo, R7. A conta publicadora abriu no AVD `pdv-play-billing-api36` o link do [CP 355](#cp-355-r7-apk-homologacao-enviado-privadamente-28112026). A Play identificou a versão como compartilhada internamente e exigiu remover a cópia instalada fora da loja. A remoção e instalação foram concluídas no AVD autorizado. O Android confirmou `br.com.pdv.mobile`, `versionName=0.1.23`, `versionCode=24` e `installerPackageName=com.android.vending`.
+- O APK abriu com a sessão local renovada e foi solicitado um novo código de acesso para a mesma loja fictícia de homologação. A tela de login ficou à disposição do usuário para entrada pessoal do código. Próximo passo é confirmar a presença do cartão de teste no checkout, comprar e restaurar em homologação. Nenhum pedido criado.
+
+<a id="cp-357-r7-acesso-recuperado-no-apk-da-play-28112026"></a>
+
+## CP 357 — Acesso de homologação recuperado no APK da Play (28/11/2026)
+
+- Em 28/11/2026, às 19h40, America/Sao_Paulo, R7. Após o usuário confirmar o login do [CP 356](#cp-356-r7-google-play-instalou-apk-emulador-28112026), a loja fictícia atingiu o limite de aparelhos do plano Gratuito. O fluxo de recuperação listou um único vínculo, `Celular do balcão`, da instalação de teste já removida no AVD. O vínculo antigo foi substituído e o app voltou à mesma loja, online e com zero vendas.
+- Próximo passo é abrir a assinatura no APK `0.1.23 (24)` instalado pela Play e prosseguir somente se aparecer a forma de pagamento de teste. Nenhum pedido criado.
+
+<a id="cp-358-r7-play-recusou-checkout-apos-instalacao-interna-28112026"></a>
+
+## CP 358 — Checkout recusado também na instalação interna da Play (28/11/2026)
+
+- Em 28/11/2026, às 19h41, America/Sao_Paulo, R7. No emulador com o APK `0.1.23 (24)` entregue pela Play e a loja fictícia recuperada no [CP 357](#cp-357-r7-acesso-recuperado-no-apk-da-play-28112026), Ajustes > Assinatura mostrou o plano Gratuito e o botão Pro a R$ 49,90. A Google Play abriu o checkout e repetiu `This version of the application is not configured for billing through Google Play`, antes de mostrar qualquer pagamento. A compra foi interrompida e não houve pedido ou cobrança.
+- A instalação pela Play não resolveu a recusa. O emulador já havia aparecido como não certificado no [CP 352](#cp-352-r7-compartilhamento-restrito-publicadora-28112026). Próximo passo é verificar pela própria Play a situação da certificação e a elegibilidade de teste, mantendo o escopo do Prisma PDV. Compra e restauração continuam pendentes.
+
+<a id="cp-359-r7-emulador-sem-certificacao-play-28112026"></a>
+
+## CP 359 — Play confirmou que não conseguiu certificar o emulador (28/11/2026)
+
+- Em 28/11/2026, às 19h43, America/Sao_Paulo, R7. O verificador nativo da Play Store no AVD informou `Couldn't fix device certification issue` e recomendou verificar a atualização do sistema. A Play Store `54.4.11-34` informou que já está atualizada. O patch Android do AVD é `2025-07-05`. A certificação é uma hipótese de ambiente, ainda sem prova de ser a causa da recusa no [CP 358](#cp-358-r7-play-recusou-checkout-apos-instalacao-interna-28112026).
+- A inspeção local por `aapt` confirmou `com.android.vending.BILLING` tanto no APK x86_64 de homologação quanto no APK universal derivado do AAB `0.1.23 (24)`. Próximo passo é verificar a imagem do emulador e a elegibilidade de licença no Play Billing Lab, se autorizado. Compra e restauração seguem pendentes. [Diagnóstico de certificação da Play](https://support.google.com/googleplay/answer/7165974).
+
+<a id="cp-360-r7-segundo-emulador-android-37-28112026"></a>
+
+## CP 360 — Segundo emulador preparado para comparar a certificação (28/11/2026)
+
+- Em 28/11/2026, às 19h46, America/Sao_Paulo, R7. O catálogo oficial confirmou que a imagem Android 36 do [CP 359](#cp-359-r7-emulador-sem-certificacao-play-28112026) está na revisão atual daquele pacote. Foi instalada em paralelo a imagem oficial Google Play x86_64 Android 37.0 (revisão 8 em `package.xml`). O novo AVD `pdv-play-billing-api37` usa perfil Pixel 8 e foi iniciado na porta 5558. O emulador 5556, com sessão da loja fictícia, foi preservado.
+- A porta de console respondeu com a identidade esperada. O primeiro boot ainda está em andamento. Próximo passo é consultar a certificação no segundo AVD antes de pedir login. Nenhuma identidade ou permissão externa foi alterada e nenhum pedido foi criado. [Notas de certificação de AVDs Android 37](https://developer.android.com/studio/run/emulator-troubleshooting).
+
+<a id="cp-361-r7-android-37-tambem-sem-certificacao-28112026"></a>
+
+## CP 361 — Segundo emulador também retornou falha de certificação (28/11/2026)
+
+- Em 28/11/2026, às 19h56, America/Sao_Paulo, R7. O AVD Android 37.0 do [CP 360](#cp-360-r7-segundo-emulador-android-37-28112026) completou o boot com patch `2026-08-05`. Antes de adicionar conta, a Play Store `50.7.34-31` reportou `Device is not certified`. O diagnóstico oficial também retornou `Couldn't fix device certification issue`. A Play ofereceu atualização da própria loja, requisitada no segundo AVD. Os relógios Android dos dois AVDs estavam alinhados em UTC.
+- O segundo AVD ainda está sem login. O primeiro mantém a sessão de homologação. Próximo passo é verificar o resultado da atualização, ou usar o Play Billing Lab no primeiro AVD se autorizado para verificar a licença. A associação entre certificação e erro de checkout segue indeterminada. Compra e restauração pendentes, sem cobrança.
+
+<a id="cp-362-r7-play-billing-lab-instalado-28112026"></a>
+
+## CP 362 — Play Billing Lab instalado no primeiro emulador (28/11/2026)
+
+- Em 28/11/2026, às 20h28, America/Sao_Paulo, R7. Com autorização do usuário, o Play Billing Lab da Google LLC foi instalado pela Play Store no AVD `pdv-play-billing-api36`. O Android confirmou `com.android.vending` como instalador. O app abriu com a publicadora selecionada, e o primeiro login apresenta aceite dos termos ligado ao botão `Continue as Rômulo`. A tela está aberta para o aceite pessoal. A licença ainda não foi consultada.
+- Na nova consulta, a Play Store do segundo AVD permanecia na versão observada no [CP 361](#cp-361-r7-android-37-tambem-sem-certificacao-28112026). A sessão fictícia no primeiro AVD foi preservada. Próximo passo é consultar a licença no Billing Lab depois do login e retentar o checkout somente com a forma de pagamento de teste. Nenhuma compra ou alteração de permissões realizada.
+
+<a id="cp-363-r7-publicadora-admitida-no-play-billing-lab-28112026"></a>
+
+## CP 363 — Publicadora abriu o painel do Play Billing Lab (28/11/2026)
+
+- Em 28/11/2026, às 20h29, America/Sao_Paulo, R7. Após o login pessoal do [CP 362](#cp-362-r7-play-billing-lab-instalado-28112026), o Play Billing Lab admitiu a conta publicadora no painel que exige conta de teste licenciada. O simulador de respostas estava desligado, com zero códigos ativos. Nenhuma configuração de teste global ou permissão foi alterada.
+- O painel confirma a elegibilidade da conta no Lab. Ainda falta verificar se o checkout do Prisma PDV oferece o cartão de teste. Próximo passo é retentar com o Lab aberto e a mesma conta na Play Store. [Documentação do Play Billing Lab](https://developer.android.com/google/play/billing/test#play-billing-lab).
+
+<a id="cp-364-r7-checkout-recusado-com-lab-ativo-28112026"></a>
+
+## CP 364 — Checkout ainda recusado com a publicadora no Billing Lab (28/11/2026)
+
+- Em 28/11/2026, às 20h31, America/Sao_Paulo, R7. Após verificar a conta no [CP 363](#cp-363-r7-publicadora-admitida-no-play-billing-lab-28112026), o APK interno `0.1.23 (24)` foi reaberto no primeiro AVD. A Google Play repetiu `This version of the application is not configured for billing through Google Play`. Os logs da Play confirmaram a seleção da primeira conta, também indicada como conta preferencial do instalador. Não apareceu cartão de teste, não houve pedido e a restauração segue pendente.
+- Próximo passo é conferir os controles da versão e da monetização no Console do Prisma PDV para buscar uma causa específica antes de trocar o dispositivo de ensaio. Nenhuma permissão ampliada ou mudança na cobrança de produção.
+
+<a id="cp-365-r7-validacao-console-e-preparo-android-fisico-28112026"></a>
+
+## CP 365 — Console conferido e APK ARM pronto para o próximo ensaio (28/11/2026)
+
+- Em 28/11/2026, às 20h35, America/Sao_Paulo, R7. O Console do Prisma PDV confirmou o AAB `0.1.23 (24)` disponível na faixa Alpha, sem pacote desativado. A visão de publicação não exibiu mudanças pendentes. O app não usa faturamento alternativo. O Console mostrou a proteção automática com verificação do instalador ativa. Segundo o Google, a proteção automática não é adicionada ao APK enviado diretamente para Compartilhamento interno, o que por si só não identifica a causa do checkout. Nenhum ajuste foi alterado. [CP 364](#cp-364-r7-checkout-recusado-com-lab-ativo-28112026) · [Proteção automática da Play](https://support.google.com/googleplay/android-developer/answer/10183279).
+- O APK ARM `pdv-homologacao-0.1.23-play-billing.apk`, `br.com.pdv.mobile` `0.1.23 (24)`, tem perfil de homologação e SHA-256 `33502a16d042ab81869d5eb7862d1ec4f5b9aec4565763e3bbdb5dc0a452f5a4` conferido com o manifesto. Nenhum Samsung físico apareceu conectado nesta consulta. Próximo passo é testar em um Android físico certificado com a versão ARM entregue pelo mesmo canal privado, após autorização de envio desse arquivo e indicação de aparelho de teste sem a cópia Play do Prisma PDV. Compra e restauração seguem pendentes, sem cobrança.
+
+<a id="cp-366-r7-apk-arm-privado-aguarda-aparelho-28112026"></a>
+
+## CP 366 — APK ARM disponível privadamente, aguarda aparelho de teste (28/11/2026)
+
+- Em 28/11/2026, às 20h38, America/Sao_Paulo, R7. Com o aceite do usuário, o APK ARM `0.1.23 (24)` de homologação do [CP 365](#cp-365-r7-validacao-console-e-preparo-android-fisico-28112026) foi enviado ao Compartilhamento interno do Prisma PDV. O portal registrou `0.1.23 homologação ARM`, com zero downloads. A distribuição usa a lista `Autor`, restrita à publicadora. Nenhuma faixa foi alterada.
+- O ADB encontrou dois aparelhos físicos conectados, SM-S926B e SM-S938B. Ambos já têm `br.com.pdv.mobile` `0.1.23 (24)` instalado pela Play. As duas cópias foram preservadas. Próximo passo é indicar um aparelho certificado sem a cópia instalada ou autorizar expressamente a substituição em um dos dois aparelhos. Compra e restauração seguem pendentes, sem cobrança.
+
+<a id="cp-367-r7-apk-arm-instalado-s25-certificado-28112026"></a>
+
+## CP 367 — APK ARM instalado pela Play no Galaxy S25 Ultra certificado (28/11/2026)
+
+- Em 28/11/2026, às 20h45, America/Sao_Paulo, R7. O usuário autorizou a substituição da cópia Play apenas no SM-S938B. A Play exibiu `Dispositivo certificado` no S25 Ultra. O Compartilhamento interno foi habilitado na Play Store local para instalar o arquivo do [CP 366](#cp-366-r7-apk-arm-privado-aguarda-aparelho-28112026). A loja exigiu a desinstalação da cópia anterior e concluiu a instalação privada ARM.
+- O ADB confirmou `br.com.pdv.mobile`, `versionCode=24`, `versionName=0.1.23 homologação ARM` e `installerPackageName=com.android.vending`. Próximo passo é autenticar a loja fictícia de homologação e testar o checkout no Android certificado. Compra e restauração não iniciadas no aparelho.
+
+<a id="cp-368-r7-s25-aguarda-codigo-da-loja-ficticia-28112026"></a>
+
+## CP 368 — S25 Ultra abriu a homologação e aguarda login da loja fictícia (28/11/2026)
+
+- Em 28/11/2026, às 20h46, America/Sao_Paulo, R7. O APK ARM entregue pela Play no [CP 367](#cp-367-r7-apk-arm-instalado-s25-certificado-28112026) abriu no S25 Ultra. Foi solicitado novo código no fluxo normal de login da mesma loja fictícia de homologação. O app confirmou a solicitação e o conector de e-mail confirmou a chegada da mensagem. A tela foi deixada para o usuário informar o código diretamente no aparelho.
+- Próximo passo é entrar na loja, recuperar o vínculo da instalação de teste se o limite do plano Gratuito aparecer e abrir o checkout no dispositivo certificado. O pagamento só será confirmado com aviso e cartão de teste. Compra e restauração seguem pendentes.
+
+<a id="cp-369-r7-loja-ficticia-recuperada-s25-28112026"></a>
+
+## CP 369 — Loja fictícia recuperada no Galaxy S25 Ultra (28/11/2026)
+
+- Em 28/11/2026, às 20h49, America/Sao_Paulo, R7. Após o usuário informar o código do [CP 368](#cp-368-r7-s25-aguarda-codigo-da-loja-ficticia-28112026), o fluxo de recuperação confirmou um único vínculo da loja fictícia, pertencente ao emulador. O acesso foi transferido para o S25 Ultra e a mesma loja abriu online com zero vendas. O emulador perdeu o vínculo da loja fictícia.
+- Próximo passo é verificar o checkout no S25 certificado e confirmar compra apenas com o cartão identificado pela Play como instrumento de teste. Compra e restauração seguem pendentes.
+
+<a id="cp-370-r7-checkout-recusado-s25-certificado-28112026"></a>
+
+## CP 370 — Play recusou o checkout também no S25 Ultra certificado (28/11/2026)
+
+- Em 28/11/2026, às 20h50, America/Sao_Paulo, R7. O S25 Ultra certificado executou o APK ARM `versionCode=24` entregue pelo Compartilhamento interno e abriu Ajustes > Assinatura da loja fictícia do [CP 369](#cp-369-r7-loja-ficticia-recuperada-s25-28112026). O app exibiu Plano Gratuito e a oferta Pro a R$ 49,90. A Play abriu o checkout e mostrou `Esta versão do app não está configurada para faturamento pelo Google Play` antes de oferecer forma de pagamento. Após fechar a mensagem, a loja continuou no Gratuito. Nenhum pedido, cobrança ou restauração de compra válida.
+- A mesma recusa foi reproduzida em Android físico certificado e em emulador com o APK interno. A falta de certificação do emulador não explica sozinha o erro. Próximo ensaio proposto é distribuir um AAB de homologação em faixa fechada adicional do Prisma PDV, restrita à publicadora, para usar a assinatura normal da Play. A criação e a publicação dessa faixa exigem autorização específica. O plano mensal segue ativo e o acesso da conta de serviço continua restrito ao Prisma PDV. [Faixas de teste da Play](https://support.google.com/googleplay/android-developer/answer/9845334).
+
+<a id="cp-371-r7-depuracao-wifi-s25-interrompida-28112026"></a>
+
+## CP 371 — Depuração Wi-Fi confirmada no S25, captura interrompida (28/11/2026)
+
+- Em 28/11/2026, às 20h52, America/Sao_Paulo, R7. A pedido do usuário, o ADB confirmou o SM-S938B via Wi-Fi, com o APK de homologação instalado pela Play e o processo do Prisma PDV em execução. As categorias `BillingClient`, `ProxyBillingActivity` e `Finsky` foram preparadas para uma captura detalhada. O controle da interface foi interrompido pelo usuário antes de abrir outro checkout. Os três níveis de log foram restaurados e verificados.
+- Permanece o resultado físico do [CP 370](#cp-370-r7-checkout-recusado-s25-certificado-28112026), sem pedido, cobrança ou restauração válida. Próximo passo, ao retomar, é capturar via Wi-Fi o retorno técnico da Play no S25 durante uma tentativa, sempre interrompendo o fluxo se o cartão de teste não aparecer.
+
+<a id="cp-372-r7-adb-wifi-play-developer-error-5-s25-28112026"></a>
+
+## CP 372 — ADB Wi-Fi capturou `DEVELOPER_ERROR` no checkout do S25 (28/11/2026)
+
+- Em 28/11/2026, às 20h57, America/Sao_Paulo, R7. Usado exclusivamente ADB por Wi-Fi no Galaxy S25 Ultra `SM-S938B`. No APK interno ARM `versionCode=24` do [CP 367](#cp-367-r7-apk-arm-instalado-s25-certificado-28112026), o log confirmou conexão de faturamento com resultado `0`, consulta bem-sucedida de `prisma_pro_mensal`/`mensal` a BRL 49,90 por mês e abertura de `ProxyBillingActivity`. Antes de mostrar qualquer cartão, a Play apresentou a recusa do [CP 370](#cp-370-r7-checkout-recusado-s25-certificado-28112026). Ao dispensá-la, o processo do Prisma PDV registrou `Activity finished with resultCode 3 and billing's responseCode: 5` e voltou ao Plano Gratuito.
+- O código oficial `5` é `DEVELOPER_ERROR`. Ele confirma a recusa do checkout após a consulta de catálogo, sem identificar sozinho a configuração ou o parâmetro responsável. Os níveis temporários de log foram restaurados e conferidos. Nenhum pedido ou cobrança, permissões sem ampliação. Compra e restauração continuam pendentes. Próximo experimento é validar um AAB de homologação assinado e distribuído pela Play em faixa fechada adicional, com acesso só pela publicadora, mediante autorização específica. [Códigos do Play Billing](https://developer.android.com/google/play/billing/errors#developer_error).
+
+<a id="cp-373-r7-certificado-apk-s25-e-canais-confirmados-28112026"></a>
+
+## CP 373 — Certificado do APK no S25 e canais de assinatura conferidos (28/11/2026)
+
+- Em 28/11/2026, às 20h58, America/Sao_Paulo, R7. A leitura por ADB Wi-Fi e `apksigner` confirmou a assinatura válida da cópia instalada no S25. O SHA-256 do certificado corresponde à chave de teste interna registrada na Play, já verificada no [CP 355](#cp-355-r7-apk-homologacao-enviado-privadamente-28112026). O arquivo temporário do APK foi removido. O evento de checkout da Play confirmou a seleção da publicadora. A consulta HTTPS a `/assinatura/configuracao` retornou `google_play` em homologação e `disabled` em produção.
+- O resultado preserva o diagnóstico do [CP 372](#cp-372-r7-adb-wifi-play-developer-error-5-s25-28112026). A instalação na Play está confirmada e a chave é a do Compartilhamento interno. A próxima comparação é um AAB de homologação de versão superior em faixa fechada adicional do Prisma PDV, restrita à publicadora. Ainda falta autorização para essa distribuição. Nenhuma compra ou restauração concluída.
+
+<a id="cp-374-r7-faixa-adicional-autorizada-build-25-28112026"></a>
+
+## CP 374 — Faixa fechada adicional autorizada e build 25 preparado (28/11/2026)
+
+- Em 28/11/2026, America/Sao_Paulo, R7. O usuário autorizou o ensaio do [CP 373](#cp-373-r7-certificado-apk-s25-e-canais-confirmados-28112026) em faixa fechada adicional, limitada à publicadora. Em `scripts/build-android.ps1`, o AAB de Play Billing exige perfil de homologação e código explícito superior ao `24` do app. Foi selecionado `25` para o ensaio, sem mudar a versão base do repositório. O modo de gerar sem assinatura fica limitado a esse AAB, para assinatura posterior com a chave de upload.
+- A análise sintática e três combinações inválidas de parâmetros passaram. Não há credencial de assinatura disponível no processo, e o build seguirá sem assinatura. Próximo passo é compilar e validar o AAB, assinar com a chave de upload e submeter apenas à faixa adicional. Nenhuma faixa ou permissão alterada.
+
+<a id="cp-375-r7-aab-25-validado-aguarda-assinatura-28112026"></a>
+
+## CP 375 — AAB de homologação 25 validado e pronto para assinatura (28/11/2026)
+
+- Em 28/11/2026, às 21h16, America/Sao_Paulo, R7. O Gradle concluiu `bundleRelease` com sucesso e o `bundletool validate` passou no AAB do [CP 374](#cp-374-r7-faixa-adicional-autorizada-build-25-28112026). Confirmados `br.com.pdv.mobile`, `0.1.23 (25)`, ARM64/ARM32, `targetSdk 36`, permissão `com.android.vending.BILLING` e Play Billing `8.3.0`. A inspeção do bundle e do mapa confirmou a API de homologação. O bundle Hermes tem o mesmo SHA-256 do APK ARM anterior. Os 14 testes direcionados de ambiente e Play Billing passaram.
+- Artefato `builds/pdv-homologacao-0.1.23-play-billing-vc25-aab-sem-assinatura.aab`, SHA-256 `64a0431d6295b4b41c43b994fdfa5ac1da273f3a28a08e41683e8ca8e15d222c`. `jarsigner -verify` confirmou que está sem assinatura. A chave de upload está no keystore local e a sessão não tem sua credencial. Foi solicitada assinatura ao titular no terminal local. Próximo passo é verificar a assinatura, selecionar apenas a publicadora na faixa fechada adicional e submeter o arquivo assinado. Sem alteração de faixa, implantação ou transação nesta etapa.
+
+<a id="cp-354a-rotina-swaptest-aguarda-samsung-livre-28112026"></a>
+
+## CP 354A — Rotina Swaptest aguarda Samsung livre (28/11/2026)
+
+- Em 28/11/2026, às 19h27 (America/Sao_Paulo), R7, execução da rotina diária após [CP 265O](#cp-265o-fila-reconciliada-28112026). O ADB confirmou o Samsung SM-S938B conectado por Wi-Fi e acordado. Uma conversa do WhatsApp estava em primeiro plano; para evitar interromper possível uso ativo, o aparelho não foi manipulado.
+- Nenhum aplicativo de parceiro foi testado, nenhuma prova enviada ou aprovada e nenhuma nova adesão comprovada nesta execução. O Play Console não foi consultado nesta rodada; a última contagem efetivamente confirmada neste fluxo era 11 em 27/11 às 23h08 [CP 265A](#cp-265a-console-11-e-prova-de-parceiro-aprovada-27112026), não um valor atual.
+- Próximo passo: com o Samsung desbloqueado e livre, retomar os testes diários e as provas no Swaptest e verificar a contagem atual de participantes e os 14 dias no Console. A automação diária permanece ativa.
+
+<a id="cp-356a-swaptest-prova-sandooq-aprovada-28112026"></a>
+
+## CP 356A — Prova de abertura aprovada e resposta sobre a Turquia (28/11/2026)
+
+- Em 28/11/2026, às 19h44 (America/Sao_Paulo), R7. Após o usuário liberar o Samsung no [CP 354A](#cp-354a-rotina-swaptest-aguarda-samsung-livre-28112026), o Swaptest abriu e mostrou 19/12 parceiros, 18 provas a enviar, seis capturas a aprovar e três mensagens não lidas. Nenhum novo pedido de swap estava visível. Os números são da plataforma, não contagem do Play Console.
+- O parceiro fullman respondeu `Türkiye` a uma conversa anterior sobre indisponibilidade no país; a resposta não confirma instalação. A captura do parceiro user6182290, associado ao Sandooq, mostrava a tela inicial do Prisma PDV. Foi aprovada e o estado `Aprovado` conferido; a imagem comprova a abertura mostrada, não 14 dias contínuos.
+- Próximo passo: testar os apps dos parceiros, revisar demais capturas e respostas e verificar a contagem no Play Console. A última contagem anteriormente confirmada era 11 em 27/11 às 23h08; não há novo valor neste registro.
+
+<a id="cp-356b-swaptest-sandooq-chatapp-ryokomi-28112026"></a>
+
+## CP 356B — Testes Sandooq e Ryokomi e revisão do ChatApp (28/11/2026)
+
+- Em 28/11/2026, às 19h51 (America/Sao_Paulo), R7, continuação do [CP 356A](#cp-356a-swaptest-prova-sandooq-aprovada-28112026). Sandooq foi instalado pela Play, aberto e configurado em inglês; a tela seguinte solicita login Google e informa que a continuação implica aceite de termos. A navegação parou antes do login e do aceite; captura real enviada no Swaptest, com estado `Aguardando aprovação`.
+- A captura do parceiro myname para ChatApp, dia 2, mostra a tela inicial do Prisma PDV e foi aprovada; a prova anterior do ChatApp também consta aprovada pelo parceiro. Isso comprova apenas a tela exibida, não o uso continuado.
+- Ryokomi foi aberto e a apresentação avançou para a segunda tela; a captura real do dia 2 foi enviada e consta `Aguardando aprovação`. A prova do parceiro user7814984 para o dia 2 parece repetir a imagem do dia 1; ficou pendente de revisão, sem rejeição. Não houve login ou teste completo de funcionalidades.
+- A contagem atual do Play Console não foi verificada nesta rodada. Prosseguir com as demais provas e capturas pendentes e conferir os participantes e o período de 14 dias no Console; 19 parceiros no Swaptest não demonstram adesão no Google Play.
+
+<a id="cp-356c-play-console-minimo-atingido-28112026"></a>
+
+## CP 356C — Play Console marca mínimo de participantes atingido (28/11/2026)
+
+- Em 28/11/2026, às 19h53 (America/Sao_Paulo), R7, após [CP 356B](#cp-356b-swaptest-sandooq-chatapp-ryokomi-28112026), o painel oficial do Prisma PDV marcou como concluídos a publicação de versão de teste fechado e o requisito de pelo menos 12 testadores que aceitaram participar. A tela consultada não informou a contagem exata; a referência de 11 do [CP 265A](#cp-265a-console-11-e-prova-de-parceiro-aprovada-27112026) é anterior.
+- O requisito de pelo menos 12 participantes continuamente por 14 dias permanece pendente e o botão de solicitar produção está desativado. Faixa Alpha ativa com versão 0.1.23 (24); a configuração mostra o grupo Swaptest. Não foi feita alteração no Console.
+- Próximo passo: manter e apoiar os testadores, revisar e enviar provas reais restantes e acompanhar o requisito de 14 dias na Play, sem assumir que os parceiros do Swaptest equivalem à contagem do Console.
+
+<a id="cp-356d-swaptest-azulejo-dia-dois-28112026"></a>
+
+## CP 356D — Azulejo reaberto e prova do segundo dia enviada (28/11/2026)
+
+- Em 28/11/2026, às 19h57 (America/Sao_Paulo), R7, após [CP 356C](#cp-356c-play-console-minimo-atingido-28112026), a fila Swaptest mostrava 16 provas a enviar, quatro provas de parceiros a revisar e duas mensagens não lidas antes deste envio.
+- Colorir Azulejos & Talavera foi aberto no Samsung; o desenho anteriormente iniciado foi selecionado. Após um anúncio em tela cheia, o botão voltar permitiu chegar ao editor e selecionar outra cor. Toques no desenho não produziram mudança visível de preenchimento na captura inspecionada; não se declara pintura nova concluída. A captura real da tela do editor foi enviada para o dia 2 e confirmada como `Aguardando aprovação`.
+- A prova recebida do parceiro permanece a revisar. Próximo passo: continuar as provas e revisões restantes e acompanhar a manutenção de pelo menos 12 participantes por 14 dias no Play Console.
+
+<a id="cp-356e-swaptest-beleaf-e-revisoes-28112026"></a>
+
+## CP 356E — Beleaf testado e duas provas revisadas (28/11/2026)
+
+- Em 28/11/2026, às 20h34 (America/Sao_Paulo), R7, continuação do [CP 356D](#cp-356d-swaptest-azulejo-dia-dois-28112026). A captura do parceiro do Azulejo exibia a validação de e-mail inválido no Prisma PDV; foi aprovada, com estado confirmado. A captura do parceiro do Beleaf mostrava o formulário inicial de cadastro; também foi aprovada. As imagens comprovam as telas exibidas, não uso contínuo.
+- Beleaf foi atualizado pela Google Play, aberto e teve uma sugestão adicionada à lista de frases, com resultado visível. A captura real foi enviada no Swaptest para o dia 2 e o estado `Aguardando aprovação` confirmado.
+- Antes do envio do Beleaf, a fila mostrava 15 provas a enviar e, após a primeira aprovação, três capturas pendentes. Próximo passo: continuar as provas e revisões restantes; a manutenção de 12 participantes por 14 dias no Play ainda está pendente conforme [CP 356C](#cp-356c-play-console-minimo-atingido-28112026).
+
+<a id="cp-356f-swaptest-paperink-dia-dois-28112026"></a>
+
+## CP 356F — PaperInk testado e prova de disponibilidade revisada (28/11/2026)
+
+- Em 28/11/2026, às 20h38 (America/Sao_Paulo), R7, após [CP 356E](#cp-356e-swaptest-beleaf-e-revisoes-28112026), PaperInk foi aberto no Samsung e novos traços foram desenhados no quadro. Captura real do resultado enviada para o dia 2; estado `Aguardando aprovação` confirmado.
+- A captura recebida do parceiro Tomas mostra mensagem da Play de indisponibilidade no país, não instalação do Prisma PDV. Ficou pendente, sem rejeição. A conversa já continha orientação para entrar no grupo, aceitar o convite na mesma conta da Play e informar o país se persistisse; a resolução não foi confirmada.
+- Antes deste envio, a fila indicava 14 provas a enviar e duas capturas para revisão. Próximo passo: continuar os demais testes, revisar as duas capturas pendentes e acompanhar o problema de disponibilidade.
+
+<a id="cp-356g-burger-tycoon-menu-28112026"></a>
+
+## CP 356G — Burger Tycoon: menu testado e prova enviada (28/11/2026)
+
+- Em 28/11/2026, às 20h40 (America/Sao_Paulo), R7, após [CP 356F](#cp-356f-swaptest-paperink-dia-dois-28112026), Huss Burger Tycoon foi aberto e o menu `My Restaurant` consultado, exibindo o nível atual e os objetivos seguintes. A captura real do menu foi enviada como prova do dia 2; o Swaptest confirmou `Aguardando aprovação` e ainda aguardava a prova do parceiro.
+- A navegação demonstrada não comprova compra ou avanço de nível. Antes deste envio a fila exibia 13 provas a enviar e duas capturas de parceiros a revisar. Próximo passo: prosseguir pelos demais apps e manter em revisão as evidências que não demonstram instalação ou parecem repetidas.
+
+<a id="cp-356h-dragondoku-interrompido-samsung-28112026"></a>
+
+## CP 356H — DragonDoku interrompido por mudança de tela (28/11/2026)
+
+- Em 28/11/2026, às 20h43 (America/Sao_Paulo), R7, após [CP 356G](#cp-356g-burger-tycoon-menu-28112026), DragonDoku foi aberto e o tutorial respondeu à colocação do dragão, avançando para a instrução de marcar células. Durante as interações seguintes, a tela mudou inesperadamente para um aviso da Google Play de compartilhamento interno de apps desativado, alheio à rotina de parceiros.
+- A interação foi interrompida para preservar possível uso concorrente. Nenhuma captura do DragonDoku foi enviada nesta rodada; a situação após a mudança de tela não foi verificada. Antes desse teste, a fila mostrava 12 provas a enviar e duas provas de parceiros pendentes.
+- Próximo passo: quando o Samsung estiver livre, retomar DragonDoku, gerar e enviar prova real, prosseguir com os outros apps e revisar as duas capturas pendentes. A Play continua com requisito de 14 dias pendente conforme [CP 356C](#cp-356c-play-console-minimo-atingido-28112026).
+
+<a id="cp-376-r7-aab-25-assinatura-reconferida-28112026"></a>
+
+## CP 376 — AAB 25 reconferido e aguarda assinatura (28/11/2026)
+
+- Em 28/11/2026 às 21h29, America/Sao_Paulo, R7. A inspeção de `builds/` encontrou apenas o AAB de homologação `0.1.23 (25)` sem assinatura do [CP 375](#cp-375-r7-aab-25-validado-aguarda-assinatura-28112026). O SHA-256 continua `64a0431d6295b4b41c43b994fdfa5ac1da273f3a28a08e41683e8ca8e15d222c`; `jarsigner -verify` confirmou `jar is unsigned`. A credencial de assinatura não está presente no processo.
+- Próximo passo: aguardar o titular assinar localmente e salvar o AAB assinado, conferir assinatura e certificado de upload, enviar à faixa fechada adicional restrita à publicadora e retestar o checkout no S25 Ultra. A compra de teste e a restauração seguem pendentes.
+
+<a id="cp-356i-swaptest-dragondoku-tutorial-concluido-28112026"></a>
+
+## CP 356I — Tutorial do DragonDoku concluído, envio pendente (28/11/2026)
+
+- Em 28/11/2026 às 21h31, America/Sao_Paulo, R7, continuação do [CP 356H](#cp-356h-dragondoku-interrompido-samsung-28112026). O Galaxy S25 Ultra foi observado na tela inicial antes de retomar o teste via ADB Wi-Fi. O DragonDoku aceitou a marcação por toque e arraste e a colocação dos dragões por toque duplo. O tabuleiro do tutorial foi resolvido e o botão `Start Game` apareceu.
+- A captura do resultado foi salva em `builds/pdv-swaptest-dragondoku-dia2.png` e copiada à galeria do aparelho. A tela do Swaptest confirmou o dia 2 para DragonDoku. O seletor de fotos abriu, mas outro app ficou em primeiro plano antes da seleção. O envio e a revisão das duas capturas pendentes ainda não foram feitos.
+- Próximo passo: com o S25 livre, selecionar a captura do tutorial concluído, confirmar no Swaptest o status do envio do dia 2 e revisar as provas pendentes. O período contínuo de 14 dias da Play segue pendente conforme [CP 356C](#cp-356c-play-console-minimo-atingido-28112026).
+
+<a id="cp-377-r7-faixa-play-billing-homologacao-criada-28112026"></a>
+
+## CP 377 — Faixa Play Billing Homologação criada (28/11/2026)
+
+- Em 28/11/2026 às 21h33, America/Sao_Paulo, R7. O Play Console confirmou a criação da [faixa fechada adicional Play Billing Homologação](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/tracks/4701293986236065627) no Prisma PDV, conforme autorização do [CP 374](#cp-374-r7-faixa-adicional-autorizada-build-25-28112026). A faixa está inativa, sem versão, testadores selecionados ou países configurados. A versão `0.1.23 (24)` segue disponível para os testadores selecionados da Alpha.
+- O painel da Play confirmou novamente o mínimo de 12 adesões e mostrou pendentes os 14 dias contínuos, com a solicitação de produção desativada, conforme [CP 356C](#cp-356c-play-console-minimo-atingido-28112026).
+- Próximo passo: receber o AAB `0.1.23 (25)` assinado localmente pelo titular, verificar a assinatura e a identidade do bundle, configurar a faixa adicional apenas para a publicadora e submeter o AAB. Checkout e restauração seguem pendentes no S25 Ultra.
+
+<a id="cp-378-r7-faixa-billing-brasil-publicadora-28112026"></a>
+
+## CP 378 — Faixa Play Billing preparada para a publicadora no Brasil (28/11/2026)
+
+- Em 28/11/2026 às 21h38, America/Sao_Paulo, R7. Na [faixa fechada adicional Play Billing Homologação](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/tracks/4701293986236065627) criada no [CP 377](#cp-377-r7-faixa-play-billing-homologacao-criada-28112026), foi salvo o Brasil como único país e a lista `Autor` como única seleção. A lista tem um membro e o endereço exibido pelo Console corresponde à conta publicadora. Após recarregar, a Play confirmou `Segmentados (1)`, Brasil, a lista `Autor` selecionada e as tarefas de países e testadores concluídas. A faixa continua inativa.
+- A Visão geral da publicação mostrou três alterações pendentes, todas da faixa adicional: Brasil, desativação da sincronização de países com produção para a faixa adicional e lista `Autor`. Nenhuma alteração foi enviada para revisão e nenhum pacote foi publicado.
+- Próximo passo: receber e verificar o AAB `0.1.23 (25)` assinado pelo titular, adicionar a versão à faixa, conferir novamente o conjunto de alterações e enviar para revisão. Depois da disponibilidade na Play, validar checkout e restauração de assinatura de teste no S25 Ultra.
+
+<a id="cp-379-r7-play-app-signing-e-certificado-de-upload-verificados-28112026"></a>
+
+## CP 379 — Play App Signing e certificado de upload verificados (28/11/2026)
+
+- Em 28/11/2026 às 21h41, America/Sao_Paulo, R7. Em [Assinatura de apps no Play Console](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/keymanagement), em Protegido com o Google Play, a Play mostrou a chave de distribuição gerenciada pelo Google e um certificado de upload distinto. O SHA-256 do certificado de upload corresponde ao manifesto e à leitura por `keytool` do AAB de produção `pdv-producao-0.1.23-aab.aab` (`br.com.pdv.mobile`, código `24`, `targetSdk 36`). O SHA-256 do arquivo também confere com seu manifesto e `jarsigner -verify` aprovou a assinatura.
+- O Console mostrou a chave clássica de distribuição em uso com certificado SHA-256 `97:99:88:AC:6F:C9:08:9F:E5:4D:23:10:CF:E5:D0:B2:35:1C:50:00:4E:7B:0D:E9:22:F4:CE:57:1E:2C:56:4B`. Nenhuma configuração de chaves ou de publicação foi alterada. A conferência encerra o item de geração do AAB de produção e configuração da assinatura da Play no roadmap.
+- Próximo passo: receber o AAB de homologação `0.1.23 (25)` assinado pelo titular, comparar seu certificado ao certificado de upload verificado e submetê-lo à faixa restrita do [CP 378](#cp-378-r7-faixa-billing-brasil-publicadora-28112026). Compra de teste e restauração ainda não foram demonstradas.
+
+<a id="cp-356j-swaptest-s25-aguarda-desbloqueio-28112026"></a>
+
+## CP 356J — Prova do DragonDoku no S25 aguarda desbloqueio (28/11/2026)
+
+- Em 28/11/2026 às 23h16, America/Sao_Paulo, R7. Na retomada do [CP 356I](#cp-356i-swaptest-dragondoku-tutorial-concluido-28112026), o S25 Ultra estava conectado por ADB Wi-Fi e a captura do DragonDoku foi localizada em `Pictures/pdv-swaptest-dragondoku-dia2.png`, com o mesmo tamanho da cópia local. A tarefa do Swaptest voltou ao primeiro plano, mas o Android mostrou a tela de bloqueio e o seletor de fotos ficou interrompido. A estrutura da interface confirmou os controles de bloqueio. A captura segue sem envio e a fila de provas ainda não foi revisada.
+- Próximo passo: com o aparelho desbloqueado e o Swaptest aberto, selecionar a captura do dia 2 e confirmar o status do envio. Na frente Billing, `jarsigner -verify` ainda confirma o AAB `0.1.23 (25)` sem assinatura e a próxima etapa continua sendo a assinatura local, como no [CP 379](#cp-379-r7-play-app-signing-e-certificado-de-upload-verificados-28112026).
+
+<a id="cp-356k-swaptest-seletor-aberto-tela-suspensa-28112026"></a>
+
+## CP 356K — Seletor do DragonDoku abriu e a tela voltou a suspender (28/11/2026)
+
+- Em 28/11/2026 às 23h18, America/Sao_Paulo, R7. Com o desbloqueio informado pelo usuário, o S25 Ultra mostrou a página do DragonDoku no dia 2, com os três espaços de prova vazios. O primeiro espaço abriu o seletor do Android, vinculado à atividade do Swaptest, e o menu mostrou `Procurar…`. A tela entrou em suspensão antes de abrir Arquivos. A captura do [CP 356I](#cp-356i-swaptest-dragondoku-tutorial-concluido-28112026) continua disponível. Nenhum anexo ou revisão de prova foi transmitido.
+- Próximo passo: com o Samsung desbloqueado e a tela ligada durante a sessão, localizar a captura na galeria ou em Arquivos, confirmar o envio e revisar as provas pendentes do Prisma PDV.
+
+<a id="cp-356l-swaptest-dragondoku-dia-2-enviado-28112026"></a>
+
+## CP 356L — Prova do dia 2 do DragonDoku enviada (28/11/2026)
+
+- Em 28/11/2026 às 23h21, America/Sao_Paulo, R7. Após o usuário desbloquear o Galaxy S25 Ultra e autorizar o envio, a captura `pdv-swaptest-dragondoku-dia2.png` do tutorial concluído no [CP 356I](#cp-356i-swaptest-dragondoku-tutorial-concluido-28112026) foi localizada pelo nome em Arquivos. A miniatura anexada no Swaptest mostrou o tabuleiro resolvido.
+- A prova foi enviada na página do DragonDoku, dia 2. Após o progresso de upload, o Swaptest mostrou `Aguardando aprovação`. A prova do parceiro ainda aguardava envio nessa página. O próximo passo é revisar a fila de provas recebidas do Prisma PDV, sem confundir o estado do Swaptest com a contagem de teste fechado da Play.
+
+<a id="cp-356m-swaptest-ryokomi-aprovado-paperink-pendente-28112026"></a>
+
+## CP 356M — Ryokomi aprovado e PaperInk mantido pendente (28/11/2026)
+
+- Em 28/11/2026 às 23h26, America/Sao_Paulo, R7, após o envio do [CP 356L](#cp-356l-swaptest-dragondoku-dia-2-enviado-28112026), a fila do Swaptest no Galaxy S25 Ultra mostrava duas provas recebidas. A comparação em tela cheia da prova do Ryokomi mostrou a mesma página inicial do Prisma PDV em duas capturas diferentes: 27/11 às 16h42 no dia 1 e 28/11 às 21h38 no dia 2, conforme os relógios das próprias capturas. Isso comprova nova abertura e resolve a suspeita de repetição do [CP 356B](#cp-356b-swaptest-sandooq-chatapp-ryokomi-28112026).
+- O usuário autorizou aprovar a prova do dia 2 do Ryokomi. O detalhe mostrou `Aprovado` e, após atualizar a fila, ela deixou de aparecer entre as provas para aprovação. A prova do PaperInk foi aberta e ainda exibe a mensagem da Play `This item isn't available in your country`, conforme [CP 356F](#cp-356f-swaptest-paperink-dia-dois-28112026). Ficou pendente por falta de evidência de instalação ou abertura. Não houve rejeição nem mensagem ao parceiro.
+- A fila atualizada mostrou uma prova para aprovação, PaperInk, e 12 provas próprias a enviar. Próximo passo: acompanhar a aprovação da prova enviada do DragonDoku, a disponibilidade do Prisma PDV para o parceiro do PaperInk e o período contínuo no Play Console. A revisão de capturas no Swaptest não altera o requisito de 14 dias da Play.
+
+<a id="cp-380-r7-assinador-aab-25-aguarda-titular"></a>
+
+## CP 380 — Assinador do AAB 25 aberto para o titular
+
+- Em 28/11/2026 às 23h34, America/Sao_Paulo, R7. Na retomada do [CP 379](#cp-379-r7-play-app-signing-e-certificado-de-upload-verificados-28112026), foi localizado o keystore local do Prisma PDV. A listagem do keystore PKCS12 confirmou uma entrada de chave privada com alias `pdv-upload`. O SHA-256 do AAB de origem `0.1.23 (25)` confere com o [CP 375](#cp-375-r7-aab-25-validado-aguarda-assinatura-28112026).
+- Foi aberto um processo local interativo do `jarsigner` para o titular digitar a senha no prompt. O processo estava ativo após a inicialização. A saída esperada é `builds/pdv-homologacao-0.1.23-play-billing-vc25-assinado.aab`. Próximo passo: validar a assinatura, o certificado de upload e o conteúdo do pacote após o processo concluir, então submeter somente à faixa fechada adicional do [CP 378](#cp-378-r7-faixa-billing-brasil-publicadora-28112026). O teste físico de compra e restauração segue pendente.
+
+<a id="cp-381-r7-aab-25-assinado-e-verificado"></a>
+
+## CP 381 — AAB 25 assinado e verificado
+
+- Em 28/11/2026 às 23h37, America/Sao_Paulo, R7. O assinador do [CP 380](#cp-380-r7-assinador-aab-25-aguarda-titular) gerou `builds/pdv-homologacao-0.1.23-play-billing-vc25-assinado.aab` (49.688.624 bytes, SHA-256 `fe24660fa98d58ecfd19f9ed5a99d9a9e2932bd7780e6997828daeed1149bfa9`). `jarsigner -verify` confirmou a assinatura e `keytool` confirmou o mesmo certificado de upload registrado na Play no [CP 379](#cp-379-r7-play-app-signing-e-certificado-de-upload-verificados-28112026).
+- O `bundletool validate` passou e o manifesto confirmou `br.com.pdv.mobile`, `0.1.23 (25)`, `targetSdk 36` e `com.android.vending.BILLING`. A comparação encontrou os mesmos hashes em todas as 1.179 entradas de conteúdo do AAB de origem do [CP 375](#cp-375-r7-aab-25-validado-aguarda-assinatura-28112026), excluindo o manifesto JAR e os arquivos da assinatura.
+- Próximo passo: enviar este AAB somente à faixa fechada `Play Billing Homologação` do [CP 378](#cp-378-r7-faixa-billing-brasil-publicadora-28112026), conferir a lista de alterações antes da submissão e aguardar a Play disponibilizar a versão. Compra e restauração continuam pendentes.
+
+<a id="cp-382-r7-rascunho-25-aberto-upload-sem-confirmacao"></a>
+
+## CP 382 — Rascunho 25 aberto, upload sem confirmação
+
+- Em 28/11/2026 às 23h43, America/Sao_Paulo, R7. Foi aberto o [rascunho da faixa Play Billing Homologação](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/tracks/4701293986236065627/releases/1/prepare) e selecionado somente o AAB assinado e verificado no [CP 381](#cp-381-r7-aab-25-assinado-e-verificado). O seletor aceitou a seleção local. O controle do Chrome foi interrompido antes que fosse possível confirmar o recebimento do pacote pelo Console. A versão não foi submetida à revisão.
+- Consulta por ADB ao Galaxy S25 Ultra confirmou `br.com.pdv.mobile` `0.1.23 homologação ARM (24)`, instalado pela Play. Ainda não há instalação do código 25, compra ou restauração comprovadas.
+- Próximo passo: reabrir o rascunho da faixa adicional, confirmar se a Play já lista o código 25 e só reenviar o arquivo se ele estiver ausente. Conferir o conjunto de mudanças da faixa restrita antes de enviar para revisão.
+
+<a id="cp-382a-r5-lanterna-camera"></a>
+
+## CP 382A — Lanterna do leitor só é oferecida com a câmera ativa
+
+- Em 28/11/2026, America/Sao_Paulo, R5, F01-h. Corrigida em `apps/mobile/src/componentes/Scanner.tsx` a pendência do [CP 146](#cp-20261116-146-0113-corrige-selo-da-camera-e-reabertura-dos-dados-verificada-no-samsung). A câmera, o botão e o indicador da lanterna agora usam a mesma condição de permissão, primeiro plano, pausa e digitação.
+- Validação local em `apps/mobile/test/scannerCiclo.test.ts` com 4 de 4 testes aprovados, incluindo alternância da lanterna, perda de primeiro plano, permissão negada e erro ao montar a câmera. Alteração sem commit. Próximo passo físico é repetir a leitura e a alternância da lanterna em um APK que contenha a correção. O aceite no aparelho segue pendente.
+
+<a id="cp-382b-r5-permissoes-android"></a>
+
+## CP 382B — Permissões verificadas no manifesto final do APK e do AAB
+
+- Em 28/11/2026, America/Sao_Paulo, R5, F01-g do [CP 150](#cp-20261116-150-m1-testes-automatizados-do-piloto-no-ci-e-0114-sem-aparelho). O build Android passa ao verificador de release as permissões extraídas pelo aapt do APK ou pelo bundletool do AAB. O verificador exige a câmera e reprova as permissões bloqueadas no app.json, incluindo gravação de áudio, armazenamento amplo e biometria.
+- Validação local. A leitura direta do APK de homologação Play Billing 0.1.23 (24) e do AAB assinado 0.1.23 (25) do [CP 381](#cp-381-r7-aab-25-assinado-e-verificado) encontrou oito permissões em cada pacote. Ambos passaram. Os 10 testes de scripts/test/operacao.test.mjs passaram, incluindo controles negativos para câmera ausente e seis permissões proibidas. A sintaxe do build PowerShell passou. Na continuação do [CP 382A](#cp-382a-r5-lanterna-camera), a suíte do leitor passou novamente após ajustar o acesso aos componentes no teste.
+- Alterações locais sem commit. Próximo passo é exercitar a verificação durante a geração do próximo candidato e repetir a checagem física da lanterna nesse APK. Os binários inspecionados foram gerados antes da correção do leitor.
+
+<a id="cp-384-r7-falha-controle-com-rascunho-em-primeiro-plano"></a>
+
+## CP 384 — Rascunho em primeiro plano e submissão não confirmada
+
+- Em 28/11/2026 às 23h56, America/Sao_Paulo, R7. O usuário confirmou que abriu em primeiro plano o [rascunho da faixa Play Billing Homologação](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/tracks/4701293986236065627/releases/1/prepare). Os controles da aba e da janela retornaram falha de conexão, inclusive na tentativa de transferir a aba. O estado do pacote `0.1.23 (25)` na interface e a submissão continuam sem confirmação independente.
+- Próximo passo: confirmar o código 25 em Pacotes de apps e submeter para revisão somente as mudanças da faixa de homologação, conforme [CP 378](#cp-378-r7-faixa-billing-brasil-publicadora-28112026). A revisão, a disponibilidade no S25 Ultra e os testes de compra e restauração dependem dessa confirmação. O AAB assinado e validado está no [CP 381](#cp-381-r7-aab-25-assinado-e-verificado).
+
+<a id="cp-382c-r5-troco-fechamento"></a>
+
+## CP 382C — Troco do fechamento com máscara e teclado monetário
+
+- Em 28/11/2026, America/Sao_Paulo, R5. A pendência do [CP 130](#cp-20261110-130-fechamento-relatado-e-reinicios-explicados) foi corrigida em `apps/mobile/src/telas/caixa/FecharCaixa.tsx`. O operador edita o troco no teclado monetário já usado no app. A tela exibe duas casas decimais e mantém o valor em centavos até confirmar o fechamento. Os atalhos para manter o troco inicial e zerar a gaveta usam a mesma representação.
+- Validação local. Em `apps/mobile/test/caixaTelas.test.ts`, uma contagem de R$ 9,50 e um troco de R$ 2,50 chegaram ao fechamento como 950 e 250 centavos. Os atalhos exibiram 7,15 e 0,00. Passaram os 26 testes selecionados do mobile em cinco arquivos e o typecheck oficial do workspace com TypeScript 6.0.3. Uma chamada com o TypeScript 5.9.3 da raiz apresentou incompatibilidades de URL em três arquivos fora da alteração. Os 10 testes operacionais também passaram.
+- Sem commit, build novo ou aceite em aparelho. Próximo passo é conferir no Android a edição do troco e os dois atalhos junto ao reteste da lanterna do [CP 382A](#cp-382a-r5-lanterna-camera), no próximo APK que incorporar as correções.
+
+<a id="cp-385-r7-billing-regressao-api-s25-preparado"></a>
+
+## CP 385 — Billing validado localmente e instalação no S25 pendente
+
+- Em 29/11/2026 às 00h01, America/Sao_Paulo, R7. A API externa de homologação respondeu `ok` em `/saude` e retornou `google_play`, `br.com.pdv.mobile` e `prisma_pro_mensal` em `/assinatura/configuracao`. A regressão direcionada somou 33 testes locais aprovados: 23 em `apps/api/test/assinaturaGooglePlay.test.ts` e `configuracao.test.ts`, 10 em `apps/mobile/test/playBillingNativoPlugin.test.ts` e `playBillingOfertaTela.test.ts`. A suíte de assinatura usa verificador simulado.
+- Via ADB Wi-Fi, o Galaxy S25 Ultra foi identificado e a Play Store estava instalada. O perfil principal já não tinha o pacote `br.com.pdv.mobile`, diferente da versão 24 verificada no [CP 382](#cp-382-r7-rascunho-25-aberto-upload-sem-confirmacao). Nenhuma instalação ou remoção foi executada. Quando o código 25 ficar disponível, poderá ser feita uma instalação pela Play no perfil principal.
+- O AAB assinado mantém o SHA-256 do [CP 381](#cp-381-r7-aab-25-assinado-e-verificado). A tentativa de recuperar o controle do Chrome falhou novamente antes de mostrar o rascunho. A conta de serviço documentada no [CP 342](#cp-342-r7-permissao-financeira-reaplicada-no-prisma-28112026) tem leitura e permissões de pedidos e assinaturas, sem publicação em faixa de teste. A [documentação de concorrência da API Publishing](https://developers.google.com/android-publisher/concurrency-considerations) também indica que confirmar uma edição pela API pode incluir mudanças pendentes do Console. Nenhum envio foi confirmado e nenhuma permissão externa foi alterada.
+- Próximo passo: conferir o código 25 no rascunho e enviar somente a faixa Play Billing Homologação para revisão, como no [CP 384](#cp-384-r7-falha-controle-com-rascunho-em-primeiro-plano). Depois, instalar pela Play com a conta testadora, comprar com o instrumento explicitamente identificado como de teste e conferir a restauração e a confirmação pela API.

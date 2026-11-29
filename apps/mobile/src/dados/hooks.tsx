@@ -60,10 +60,11 @@ export function useConta() {
 export function usePreferencias() {
   const { preferencias } = useDados();
   const valor: Preferencias = useObservavel(preferencias);
+  const definirConexao = useMemo(() => preferencias.definirConexao.bind(preferencias), [preferencias]);
   return {
     preferencias: valor,
     alterar: (parcial: Partial<Preferencias>) => preferencias.alterar(parcial),
-    definirConexao: preferencias.definirConexao.bind(preferencias),
+    definirConexao,
   };
 }
 

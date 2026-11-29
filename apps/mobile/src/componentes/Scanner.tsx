@@ -85,6 +85,7 @@ export function Scanner({ onLer, pausado = false, onFechar, titulo = 'Leitor ati
 
   const cameraNoAparelho = Platform.OS !== 'web';
   const cameraLiberada = cameraNoAparelho && permissao?.granted === true && erroDaCamera === null;
+  const cameraAtiva = cameraLiberada && !pausado && !digitando && primeiroPlano;
   // Sem permissão (ou com erro de câmera) o leitor não lê nada: o selo não pode dizer "Leitor ativo".
   // Enquanto a permissão ainda é consultada (`null`) mantém o título normal, para não piscar.
   const semCamera = !cameraLiberada && !(cameraNoAparelho && permissao === null);
@@ -166,11 +167,11 @@ export function Scanner({ onLer, pausado = false, onFechar, titulo = 'Leitor ati
 
   return (
     <View style={estilos.visor} onLayout={aoMedir}>
-      {cameraLiberada && !pausado && !digitando && primeiroPlano ? (
+      {cameraAtiva ? (
         <CameraView
           style={StyleSheet.absoluteFill}
           facing="back"
-          enableTorch={lanterna && !pausado && !digitando && primeiroPlano}
+          enableTorch={lanterna}
           barcodeScannerSettings={CONFIGURACAO_DO_LEITOR}
           onBarcodeScanned={pausado ? undefined : ({ data, type }) => entregar(data, 'camera', type)}
           onCameraReady={() => registrar('camera', 'câmera pronta (onCameraReady)', { ativa: !pausado, lanterna })}
@@ -244,7 +245,7 @@ export function Scanner({ onLer, pausado = false, onFechar, titulo = 'Leitor ati
               {pausado ? 'Leitor em pausa' : semCamera ? 'Câmera desligada' : cameraNoAparelho && permissao === null ? 'Iniciando câmera…' : titulo}
             </Texto>
           </View>
-          {lanterna && cameraLiberada ? (
+          {lanterna && cameraAtiva ? (
             <View style={estilos.chipLanterna}>
               <Icone nome="lanterna" tamanho={14} cor={cores.manga} espessura={2.5} />
               <Texto cor={cores.manga} style={legendaForte}>
@@ -254,7 +255,7 @@ export function Scanner({ onLer, pausado = false, onFechar, titulo = 'Leitor ati
           ) : null}
         </View>
         <View style={estilos.cantoTopo}>
-          {cameraNoAparelho ? (
+          {cameraAtiva ? (
             <BotaoIcone
               icone={lanterna ? 'lanterna' : 'lanternaDesligada'}
               rotulo={lanterna ? 'Desligar lanterna' : 'Ligar lanterna'}

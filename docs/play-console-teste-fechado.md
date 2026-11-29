@@ -89,12 +89,26 @@ Preencha antes de publicar o teste fechado:
 - **E-mail de contato:** `contato@prumo.services`
 
 ### D. Enviar AAB e montar a faixa de Teste Fechado (*Testar e lançar > Testes > Teste fechado*)
-1. Em **Teste fechado**, crie/edite a faixa (**Países/regiões:** selecionar **Brasil**).
+1. Em **Teste fechado**, use a faixa **Alpha**. A primeira publicação segmentou o Brasil. A atualização de distribuição de 27/11/2026 ampliou a faixa para as 178 opções exibidas no Console, incluindo `Resto do mundo`. [Envio publicado no Play Console](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/publishing/submission-activity/3/details)
 2. Clique em **Criar nova versão**, envie `builds/pdv-producao-0.1.23-aab.aab`:
    - **Nome da versão:** `0.1.23 (24)`
    - **Notas da versão:** `Versão inicial de teste fechado do Prisma PDV: cadastro, vendas offline, leitor por câmera, caixa por operador e estoque.`
-3. Na aba **Testadores**, crie uma lista de e-mails (ex.: `Teste fechado MVP`), digite manualmente os **e-mails Google (mínimo 12 pessoas)** direto no Console (fora do repositório), salve e marque a lista.
-4. Envie as alterações da faixa para revisão/publicação e, assim que o link aparecer na aba **Testadores**, copie o **link de participação (opt-in)** na Web ou Google Play.
+3. Na aba **Testadores**, a faixa publicada usa **Grupos do Google**. Cada pessoa deve ingressar no grupo com a mesma conta que usa na Play Store e, em seguida, aceitar o teste. [Link oficial de participação](https://play.google.com/apps/testing/br.com.pdv.mobile)
+4. Para verificar qual pacote os testadores recebem, confira o código da versão nos detalhes do lançamento. [Versão `0.1.23 (24)` no Play Console](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/tracks/4699275632427036422/releases/2/details)
+
+**Notas da versão publicadas no Play Console**
+
+> A atualização de 27/11/2026 ampliou a distribuição do teste fechado Alpha para 178 países e regiões, usando o mesmo pacote Android 0.1.23 (código 24).
+>
+> A versão 0.1.23 inclui cadastro, vendas offline, leitura de códigos pela câmera, caixa por operador e estoque. A biblioteca de cobrança do Google Play foi atualizada para a versão 8.3.0.
+
+O texto foi confirmado na versão ativa no Console e em **Novidades** na Play Store do Samsung. O novo download e a abertura foram validados anteriormente no mesmo aparelho com uma conta registrada no Brasil. [CP 196](checkpoints-roadmap.md#cp-196-reinstalacao-e-abertura-confirmadas-na-play-alpha-27112026) · [CP 201](checkpoints-roadmap.md#cp-201-notas-confirmadas-na-play-store-do-samsung-27112026)
+
+### E. Ensaiar Play Billing em homologação
+
+O ensaio local usa o pacote `br.com.pdv.mobile` exigido pelo catálogo da Play e a API de homologação. Gere o APK interno com `pwsh -File scripts/build-android.ps1 -Perfil homologacao -PlayBilling`. Use `-Emulador` quando o destino for um emulador x86_64 com Google Play. Instale em um aparelho de teste ou emulador dedicado, pois a assinatura do APK interno difere da assinatura da cópia distribuída pela Play. [Testadores de licença](https://developer.android.com/google/play/billing/test#license-testers).
+
+O ensaio com provedor exige `prisma_pro_mensal` disponível, conta Google cadastrada como testadora de licença e Android Publisher API configurada no servidor de homologação. Confira a indicação de compra de teste e o meio de pagamento de teste no diálogo da Play. Registre separadamente a compra confirmada pela API, a restauração na mesma conta e o recebimento das notificações. [Preparação da Android Publisher API](https://developer.android.com/google/play/billing/getting-ready).
 
 ---
 

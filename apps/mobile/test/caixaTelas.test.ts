@@ -5,12 +5,15 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 const m = vi.hoisted(() => ({ listar: vi.fn(), operar: vi.fn(), repetir: vi.fn(), obter: vi.fn(), registrar: vi.fn(), fechar: vi.fn(), toast: vi.fn(), retirar: false, rota: 'retirada' }));
 vi.mock('expo-router', () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }), useLocalSearchParams: () => ({ tipo: m.rota }) }));
 vi.mock('expo-clipboard', () => ({ setStringAsync: vi.fn() }));
-vi.mock('react-native', async () => { const R = await import('react'); return { View: (p: any) => R.createElement('view', p, p.children), StyleSheet: { create: (s: any) => s } }; });
+vi.mock('react-native', async () => { const R = await import('react'); return { Pressable: 'pressable', View: (p: any) => R.createElement('view', p, p.children), StyleSheet: { create: (s: any) => s } }; });
+vi.mock('@/tema/useFoco', () => ({ useFoco: () => ({}) }));
+vi.mock('@/componentes/BottomSheet', () => ({ BottomSheet: ({ visivel, children }: any) => visivel ? children : null }));
+vi.mock('@/componentes/EntradaDeValor', () => ({ EntradaDeValor: 'entrada' }));
 vi.mock('@/tema', () => ({ cores: { ink2: 'ink', surface: 's', folha: 'f', folhaSoft: 'f', anil: 'a', anilSoft: 'a', pitanga: 'p', pitangaSoft: 'p' }, raio: { md: 8 } }));
 vi.mock('@/util/useVoltar', () => ({ useVoltar: () => vi.fn() }));
 const sessao = { token: 'teste' };
 const dados = { backend: { modo: 'http', listarCaixas: m.listar }, conta: { obter: () => ({ sessao }) }, pode: (p: string) => p === 'conferir_caixas' || (p === 'retirar_dinheiro' && m.retirar), armazenamentoDaLoja: { obter: m.obter }, operacaoCaixaOnline: m.operar, repetirOperacaoCaixaPendente: m.repetir };
-vi.mock('@/dados/hooks', () => ({ useDados: () => dados, useConta: () => ({ sessao, identidade: { operadorId: 'gerente', aparelhoId: 'aparelho' } }), useCaixa: () => ({ caixa: { id: 'caixa', movimentos: [] }, registrarMovimento: m.registrar, fechar: m.fechar }), useResumoDoDia: () => ({ esperadoNaGavetaCentavos: 1000 }), useLicenca: () => ({ podeUsar: () => true }) }));
+vi.mock('@/dados/hooks', () => ({ useDados: () => dados, useConta: () => ({ sessao, identidade: { operadorId: 'gerente', aparelhoId: 'aparelho' } }), useCaixa: () => ({ caixa: { id: 'caixa', movimentos: [], abertura: { trocoInicialCentavos: 715 } }, registrarMovimento: m.registrar, fechar: m.fechar }), useResumoDoDia: () => ({ esperadoNaGavetaCentavos: 1000 }), useLicenca: () => ({ podeUsar: () => true }) }));
 vi.mock('@/componentes/Botao', async () => { const R = await import('react'); return { Botao: (p: any) => R.createElement('botao', p) }; });
 vi.mock('@/componentes/Campo', async () => { const R = await import('react'); return { Campo: (p: any) => R.createElement('campo', p) }; });
 vi.mock('@/componentes/Texto', async () => { const R = await import('react'); return { Texto: (p: any) => R.createElement('texto', p, p.children) }; });
@@ -58,10 +61,26 @@ it('gerente seleciona Ana, vê os movimentos e registra intervenção no turno e
 
 it('fechamento informa confirmação pendente e registra a destinação separada da contagem', async () => {
   await act(async () => { r = create(React.createElement(FecharCaixa)); });
-  await act(async () => { elementos('valor')[0]!.props.onChange(950); campo('Troco que permanece na gaveta (R$)').props.onChangeText('2,50'); });
+  await act(async () => elementos('valor')[0]!.props.onChange(950));
+  await act(async () => elementos('pressable')[0]!.props.onPress());
+  await act(async () => elementos('entrada')[0]!.props.onChange(250));
+  expect(m.fechar).not.toHaveBeenCalled();
+  await act(async () => botao('Confirmar').props.onPress());
+  expect(elementos('entrada')).toHaveLength(0);
+  expect(elementos('pressable')[0]!.props.accessibilityLabel).toContain('2 reais e 50 centavos');
   await act(async () => elementos('valor')[0]!.props.acao.onPress());
   expect(elementos('confirmacao')[0]!.props.texto).toContain('servidor precisa confirmar');
   await act(async () => elementos('confirmacao')[0]!.props.onConfirmar());
   expect(m.fechar).toHaveBeenCalledWith(950, 250);
   expect(m.toast).toHaveBeenCalledWith(expect.stringContaining('Sincronize para confirmar'), { tipo: 'sucesso' });
+});
+
+it('atalhos do troco exibem o valor inicial e zero com duas casas decimais', async () => {
+  await act(async () => { r = create(React.createElement(FecharCaixa)); });
+  const textos = () => elementos('texto').map(n => [n.props.children].flat().join(''));
+  await act(async () => botao('Manter troco inicial').props.onPress());
+  expect(textos()).toContain('7,15');
+  await act(async () => botao('Zerar gaveta').props.onPress());
+  expect(textos()).toContain('0,00');
+  expect(m.fechar).not.toHaveBeenCalled();
 });

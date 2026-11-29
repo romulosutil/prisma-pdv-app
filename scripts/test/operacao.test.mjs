@@ -4,10 +4,20 @@ import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve, sep } from 'node:path';
 import { compararRestauracao } from '../comparar-restauracao.mjs';
-import { verificarRelease } from '../verificar-release-mobile.mjs';
+import { verificarPermissoesAndroid, verificarRelease } from '../verificar-release-mobile.mjs';
 import { verificarOperacao, PAGINAS_PUBLICAS, CONTATO_PUBLICO } from '../verificar-operacao.mjs';
 
 const tabelas = ['usuarios', 'operadores', 'caixas', 'vendas', 'movimentos_caixa', 'movimentos_estoque', 'clientes', 'eventos_fiado', 'solicitacoes_suporte'];
+test('manifesto final exige câmera e recusa gravação, armazenamento amplo e biometria', async () => {
+  const camera = 'android.permission.CAMERA';
+  const permitidas = [camera, 'android.permission.MODIFY_AUDIO_SETTINGS', 'com.android.vending.BILLING'];
+  assert.equal((await verificarPermissoesAndroid(permitidas)).resultado, 'PASS');
+  await assert.rejects(verificarPermissoesAndroid([]), /CAMERA ausente/);
+  for (const nome of ['RECORD_AUDIO', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE', 'MANAGE_EXTERNAL_STORAGE', 'USE_BIOMETRIC', 'USE_FINGERPRINT']) {
+    const permissao = `android.permission.${nome}`;
+    await assert.rejects(verificarPermissoesAndroid([...permitidas, permissao]), { message: `Permissão bloqueada presente no manifesto final: ${permissao}` });
+  }
+});
 const snapshot = () => ['R5_SNAPSHOT_BEGIN', ...tabelas.map(t => `tabela|public.${t}|0|${'a'.repeat(32)}`), 'schema_colunas|a', 'schema_constraints|b', 'schema_indices|c', 'financeiro|{}', 'integridade|{"constraints":0,"caixas":0,"pagamentos":0,"itens":0}', 'R5_SNAPSHOT_END', `dataset|9|0|${'a'.repeat(32)}|xml_validos=true`].join('\n');
 test('comparador recusa snapshot parcial, tabela faltante, divergência e integridade inválida mesmo em cópias idênticas', () => {
   const s = snapshot(); assert.equal(compararRestauracao(s, s).resultado, 'PASS');

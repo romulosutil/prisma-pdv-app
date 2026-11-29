@@ -363,7 +363,9 @@ async function criarNoProvedor(amb: AmbientePix, c: Cobranca): Promise<Cobranca>
     const [salva] = await amb.db.update(cobrancasPagamento)
       .set({ estado: 'erro_provedor', ultimoErro: falha.codigo ? `${falha.tipo}:${falha.codigo}` : falha.tipo, leaseAte: null, atualizadoEm: fim })
       .where(and(eq(cobrancasPagamento.id, travada.id), inArray(cobrancasPagamento.estado, [...SEM_PEDIDO]))).returning();
-    await registrarEvento(amb.db, travada, 'falha_criacao', { tentativa: travada.tentativas, ...falha }, fim);
+    const dados: Record<string, unknown> = { tentativa: travada.tentativas, ...falha };
+    if (erro instanceof ErroProvedorMp && erro.requestIdProvedor) dados.requestIdProvedor = erro.requestIdProvedor;
+    await registrarEvento(amb.db, travada, 'falha_criacao', dados, fim);
     return salva ?? lerCobranca(amb.db, travada.id);
   }
 }

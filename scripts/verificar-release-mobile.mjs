@@ -4,6 +4,15 @@ import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+export async function verificarPermissoesAndroid(permissoes) {
+  const config = JSON.parse(await readFile(new URL('../apps/mobile/app.json', import.meta.url), 'utf8'));
+  assert.ok(permissoes.includes('android.permission.CAMERA'), 'Permissão CAMERA ausente no manifesto final');
+  for (const bloqueada of config.expo.android.blockedPermissions) {
+    assert.ok(!permissoes.includes(bloqueada), `Permissão bloqueada presente no manifesto final: ${bloqueada}`);
+  }
+  return { resultado: 'PASS', permissoes };
+}
+
 export async function verificarRelease(bundle, host, mapa) {
   assert.match(host, /^(aladdin-pdv-api(?:-homologacao)?\.jicnzg\.easypanel\.host)$/);
   const bytes = await readFile(bundle), texto = bytes.toString('utf8');
@@ -25,8 +34,12 @@ export async function verificarRelease(bundle, host, mapa) {
   return { resultado: 'PASS', bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), host, fontes, escopo: 'inspeção estática; não comprova Android físico, assinatura ou API compatível' };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const [bundle, host, mapa, saida] = process.argv.slice(2);
-  const resultado = await verificarRelease(bundle, host, mapa);
-  if (saida) await writeFile(saida, JSON.stringify(resultado, null, 2) + '\n');
-  console.log(JSON.stringify(resultado, null, 2));
+  if (process.argv[2] === '--permissoes-android') {
+    console.log(JSON.stringify(await verificarPermissoesAndroid(process.argv.slice(3))));
+  } else {
+    const [bundle, host, mapa, saida] = process.argv.slice(2);
+    const resultado = await verificarRelease(bundle, host, mapa);
+    if (saida) await writeFile(saida, JSON.stringify(resultado, null, 2) + '\n');
+    console.log(JSON.stringify(resultado, null, 2));
+  }
 }

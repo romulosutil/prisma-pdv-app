@@ -13,13 +13,27 @@ param(
   [ValidateSet('demo', 'homologacao', 'producao')][string]$Perfil = 'homologacao',
   [switch]$Emulador,
   [switch]$Aab,
+  [switch]$PlayBilling,
+  [int]$CodigoVersao,
+  [switch]$AabSemAssinatura,
   [string]$Keystore = $env:PDV_UPLOAD_KEYSTORE,
   [string]$Alias = $env:PDV_UPLOAD_ALIAS
 )
 $ErrorActionPreference = 'Stop'
 if ($Perfil -eq 'producao' -and !$Aab) { throw 'Distribuição de produção exige assinatura própria. Use -Aab (chave de upload) ou o perfil EAS producao; sem -Aab este script gera somente APK interno assinado para testes.' }
 if ($Aab -and $Emulador) { throw '-Aab não pode ser combinado com -Emulador.' }
+if ($PlayBilling -and $Perfil -ne 'homologacao') { throw '-PlayBilling exige o perfil homologacao.' }
+$aabPlayHomologacaoPdv = $Aab -and $PlayBilling
+if ($AabSemAssinatura -and !$aabPlayHomologacaoPdv) { throw '-AabSemAssinatura exige -Aab -PlayBilling -Perfil homologacao.' }
+if ($PSBoundParameters.ContainsKey('CodigoVersao') -and !$aabPlayHomologacaoPdv) { throw '-CodigoVersao está reservado ao AAB de homologação da Play.' }
+$assinarAabPdv = $Aab -and !$AabSemAssinatura
 $repoPdv = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$configPdv = Get-Content -LiteralPath "$repoPdv/apps/mobile/app.json" -Raw | ConvertFrom-Json
+$codigoBasePdv = [int]$configPdv.expo.android.versionCode
+if ($aabPlayHomologacaoPdv -and ($CodigoVersao -le $codigoBasePdv -or $CodigoVersao -gt 2100000000)) {
+  throw "Informe -CodigoVersao maior que $codigoBasePdv e dentro do limite da Play para o AAB de homologação."
+}
+$codigoEsperadoPdv = if ($aabPlayHomologacaoPdv) { $CodigoVersao } else { $codigoBasePdv }
 $copiaPdv = [IO.Path]::GetFullPath('C:/p')
 if ($copiaPdv -ne 'C:\p' -or $repoPdv -eq $copiaPdv) { throw 'Caminho de compilação inválido.' }
 if (!(Test-Path -LiteralPath "$copiaPdv/node_modules/expo/package.json")) { throw 'Prepare a cópia curta C:/p e suas dependências conforme README.md.' }
@@ -28,6 +42,7 @@ $perfilPdv = $perfisPdv.build.$Perfil
 $apiCompativelPdv = $false
 $env:EXPO_PUBLIC_AMBIENTE = $perfilPdv.env.EXPO_PUBLIC_AMBIENTE
 $env:EXPO_PUBLIC_FERRAMENTAS_TESTE = $perfilPdv.env.EXPO_PUBLIC_FERRAMENTAS_TESTE
+$env:PDV_PLAY_BILLING_HOMOLOGACAO = if ($PlayBilling) { '1' } else { '0' }
 Remove-Item Env:EXPO_PUBLIC_API_URL -ErrorAction SilentlyContinue
 if ($perfilPdv.env.EXPO_PUBLIC_API_URL) {
   $env:EXPO_PUBLIC_API_URL = $perfilPdv.env.EXPO_PUBLIC_API_URL
@@ -43,7 +58,7 @@ if ($perfilPdv.env.EXPO_PUBLIC_API_URL) {
 }
 $env:NODE_ENV = 'production'
 $senhasAabPdv = @('ORG_GRADLE_PROJECT_pdvUploadStorePassword', 'ORG_GRADLE_PROJECT_pdvUploadKeyPassword', 'ORG_GRADLE_PROJECT_pdvUploadStoreFile', 'ORG_GRADLE_PROJECT_pdvUploadKeyAlias')
-if ($Aab) {
+if ($assinarAabPdv) {
   if (!$Keystore -or !$Alias) { throw '-Aab exige -Keystore e -Alias (chave de upload fora do repositório).' }
   if (!(Test-Path -LiteralPath $Keystore -PathType Leaf)) { throw 'Keystore de upload não encontrado.' }
   $keystorePdv = (Resolve-Path -LiteralPath $Keystore).ProviderPath
@@ -59,7 +74,16 @@ if ($Aab) {
   if (!$senhaStorePdv) { throw 'Senha do keystore vazia.' }
   if (!$senhaChavePdv) { $senhaChavePdv = $senhaStorePdv }
 }
-$env:JAVA_HOME = 'C:/Program Files/Microsoft/jdk-17.0.20.101-hotspot'
+$jdkPadraoPdv = 'C:/Program Files/Microsoft/jdk-17.0.20.101-hotspot'
+if (!$env:JAVA_HOME -or !(Test-Path -LiteralPath "$env:JAVA_HOME/bin/javac.exe")) {
+  if (Test-Path -LiteralPath "$jdkPadraoPdv/bin/javac.exe") {
+    $env:JAVA_HOME = $jdkPadraoPdv
+  } else {
+    $javacPdv = Get-Command javac.exe -ErrorAction SilentlyContinue
+    if ($javacPdv) { $env:JAVA_HOME = Split-Path -Parent (Split-Path -Parent $javacPdv.Source) }
+  }
+}
+if (!$env:JAVA_HOME -or !(Test-Path -LiteralPath "$env:JAVA_HOME/bin/javac.exe")) { throw 'Configure JAVA_HOME para um JDK compatível com o Gradle.' }
 $env:ANDROID_HOME = "$env:LOCALAPPDATA/Android/Sdk"
 $env:CI = '1'
 $env:EXPO_NO_TELEMETRY = '1'
@@ -90,9 +114,10 @@ foreach ($pastaPdv in @('apps/mobile/app', 'apps/mobile/src', 'apps/mobile/asset
     $fontesPdv += [PSCustomObject]@{ arquivo = "$pastaPdv/$relativoPdv"; sha256 = $hashOrigemPdv.ToLowerInvariant() }
   }
 }
-$configPdv = Get-Content -LiteralPath "$repoPdv/apps/mobile/app.json" -Raw | ConvertFrom-Json
 $versaoPdv = $configPdv.expo.version
 $baseNomePdv = "pdv-$Perfil-$versaoPdv"
+if ($PlayBilling) { $baseNomePdv += '-play-billing' }
+if ($aabPlayHomologacaoPdv) { $baseNomePdv += "-vc$CodigoVersao" }
 $arquiteturasPdv = 'arm64-v8a,armeabi-v7a'
 if ($Emulador) {
   $baseNomePdv += '-emulador'
@@ -100,6 +125,7 @@ if ($Emulador) {
 }
 if ($Aab) {
   $baseNomePdv += '-aab'
+  if ($AabSemAssinatura) { $baseNomePdv += '-sem-assinatura' }
   $bundletoolPdv = $null
   if (Get-Command bundletool -ErrorAction SilentlyContinue) { $bundletoolPdv = @('bundletool') }
   else {
@@ -132,7 +158,17 @@ try {
   # Remove injeção anterior (o prebuild não usa --clean) e reaplica só quando -Aab.
   $appGradlePdv = [regex]::Replace($appGradlePdv, '(?s)\s*// pdv-upload-begin.*?// pdv-upload-end', '')
   $appGradlePdv = [regex]::Replace($appGradlePdv, '(?s)(release \{.*?)signingConfig signingConfigs\.upload', '$1signingConfig signingConfigs.debug')
-  if ($Aab) {
+  if ($aabPlayHomologacaoPdv) {
+    $linhaCodigoPdv = '(?m)^([ \t]*versionCode[ \t]+)\d+[ \t]*(\r?)$'
+    if ([regex]::Matches($appGradlePdv, $linhaCodigoPdv).Count -ne 1) { throw 'versionCode do Gradle não está inequívoco.' }
+    $appGradlePdv = [regex]::Replace($appGradlePdv, $linhaCodigoPdv, ('${1}' + $codigoEsperadoPdv + '${2}'))
+  }
+  if ($AabSemAssinatura) {
+    $linhaAssinaturaReleasePdv = '(?s)(release \{[^}]*?)\r?\n[ \t]*signingConfig signingConfigs\.debug'
+    if ($appGradlePdv -notmatch $linhaAssinaturaReleasePdv) { throw 'buildTypes.release sem signingConfig esperado.' }
+    $appGradlePdv = [regex]::Replace($appGradlePdv, $linhaAssinaturaReleasePdv, '$1')
+  }
+  if ($assinarAabPdv) {
     $blocoUploadPdv = @'
 
         // pdv-upload-begin
@@ -153,7 +189,7 @@ try {
   Push-Location android
   try {
     $tarefaGradlePdv = if ($Aab) { 'bundleRelease' } else { 'assembleRelease' }
-    if ($Aab) {
+    if ($assinarAabPdv) {
       $env:ORG_GRADLE_PROJECT_pdvUploadStoreFile = $keystorePdv
       $env:ORG_GRADLE_PROJECT_pdvUploadKeyAlias = $Alias
       $env:ORG_GRADLE_PROJECT_pdvUploadStorePassword = $senhaStorePdv
@@ -169,34 +205,42 @@ try {
     else { Copy-Item -LiteralPath app/build/outputs/apk/release/app-release.apk -Destination "$destinoPdv/$baseNomePdv.apk" -Force }
   } finally { Pop-Location }
 } finally { Pop-Location }
-$pacoteEsperadoPdv = if ($Perfil -eq 'homologacao') { 'br.com.pdv.mobile.homologacao' } else { $configPdv.expo.android.package }
+$pacoteEsperadoPdv = if ($Perfil -eq 'homologacao' -and !$PlayBilling) { 'br.com.pdv.mobile.homologacao' } else { $configPdv.expo.android.package }
 if ($Aab) {
   $artefatoPdv = "$destinoPdv/$baseNomePdv.aab"
   $entradaBundleNomePdv = 'base/assets/index.android.bundle'
-  $jdkBinPdv = "$env:JAVA_HOME/bin"
-  # Assinatura: jarsigner confere a integridade e o certificado precisa ser o da chave informada.
-  $env:PDV_VERIF_STORE = $senhaStorePdv
-  try {
-    $verificacaoJarPdv = & "$jdkBinPdv/jarsigner.exe" -verify $artefatoPdv 2>&1
-    if ($LASTEXITCODE -ne 0 -or ($verificacaoJarPdv -join "`n") -notmatch 'jar verified') { throw 'jarsigner não verificou o AAB.' }
-    $certAabPdv = (& "$jdkBinPdv/keytool.exe" -printcert -jarfile $artefatoPdv 2>&1) -join "`n"
-    $certChavePdv = (& "$jdkBinPdv/keytool.exe" -list -v -keystore $keystorePdv -alias $Alias -storepass:env PDV_VERIF_STORE 2>&1) -join "`n"
-    if ($LASTEXITCODE -ne 0) { throw 'Não foi possível ler a chave de upload para conferir o certificado.' }
-  } finally { Remove-Item Env:PDV_VERIF_STORE -ErrorAction SilentlyContinue }
-  $shaAabCertPdv = [regex]::Match($certAabPdv, 'SHA256:\s*([0-9A-F:]{95})').Groups[1].Value
-  $shaChavePdv = [regex]::Match($certChavePdv, 'SHA256:\s*([0-9A-F:]{95})').Groups[1].Value
-  if (!$shaAabCertPdv -or $shaAabCertPdv -ne $shaChavePdv) { throw 'Certificado do AAB não é o da chave de upload informada.' }
-  $certificadoSha256Pdv = $shaChavePdv
+  $assinaturaAabPdv = @('assinatura=pendente de chave de upload')
+  if ($assinarAabPdv) {
+    $jdkBinPdv = "$env:JAVA_HOME/bin"
+    # Assinatura: jarsigner confere a integridade e o certificado precisa ser o da chave informada.
+    $env:PDV_VERIF_STORE = $senhaStorePdv
+    try {
+      $verificacaoJarPdv = & "$jdkBinPdv/jarsigner.exe" -verify $artefatoPdv 2>&1
+      if ($LASTEXITCODE -ne 0 -or ($verificacaoJarPdv -join "`n") -notmatch 'jar verified') { throw 'jarsigner não verificou o AAB.' }
+      $certAabPdv = (& "$jdkBinPdv/keytool.exe" -printcert -jarfile $artefatoPdv 2>&1) -join "`n"
+      $certChavePdv = (& "$jdkBinPdv/keytool.exe" -list -v -keystore $keystorePdv -alias $Alias -storepass:env PDV_VERIF_STORE 2>&1) -join "`n"
+      if ($LASTEXITCODE -ne 0) { throw 'Não foi possível ler a chave de upload para conferir o certificado.' }
+    } finally { Remove-Item Env:PDV_VERIF_STORE -ErrorAction SilentlyContinue }
+    $shaAabCertPdv = [regex]::Match($certAabPdv, 'SHA256:\s*([0-9A-F:]{95})').Groups[1].Value
+    $shaChavePdv = [regex]::Match($certChavePdv, 'SHA256:\s*([0-9A-F:]{95})').Groups[1].Value
+    if (!$shaAabCertPdv -or $shaAabCertPdv -ne $shaChavePdv) { throw 'Certificado do AAB não é o da chave de upload informada.' }
+    $certificadoSha256Pdv = $shaChavePdv
+    $assinaturaAabPdv = @("certificadoSha256=$certificadoSha256Pdv", 'jarsigner=jar verified')
+  }
   $manifestoAabPdv = (Invoke-BundletoolPdv dump manifest "--bundle=$artefatoPdv" 2>&1) -join "`n"
   if ($LASTEXITCODE -ne 0) { throw 'bundletool dump manifest falhou.' }
+  $xmlManifestoPdv = [xml]$manifestoAabPdv
+  $permissoesAndroidPdv = @($xmlManifestoPdv.SelectNodes('/manifest/*[starts-with(local-name(), "uses-permission")]') | ForEach-Object {
+    $_.GetAttribute('name', 'http://schemas.android.com/apk/res/android')
+  })
   $pacoteAabPdv = [regex]::Match($manifestoAabPdv, '<manifest[^>]*\spackage="([^"]+)"').Groups[1].Value
   $versionCodeAabPdv = [regex]::Match($manifestoAabPdv, 'android:versionCode="(\d+)"').Groups[1].Value
   $minSdkPdv = [regex]::Match($manifestoAabPdv, 'android:minSdkVersion="(\d+)"').Groups[1].Value
   $targetSdkPdv = [regex]::Match($manifestoAabPdv, 'android:targetSdkVersion="(\d+)"').Groups[1].Value
   if (!$pacoteAabPdv -or !$versionCodeAabPdv -or !$minSdkPdv -or !$targetSdkPdv) { throw 'Não foi possível extrair pacote/versionCode/SDKs do AAB.' }
   if ($pacoteAabPdv -ne $pacoteEsperadoPdv) { throw "Pacote do AAB ($pacoteAabPdv) diverge do perfil ($pacoteEsperadoPdv)." }
-  if ([int]$versionCodeAabPdv -ne [int]$configPdv.expo.android.versionCode) { throw 'versionCode do AAB diverge do app.json.' }
-  @("pacote=$pacoteAabPdv", "versionCode=$versionCodeAabPdv", "minSdkVersion=$minSdkPdv", "targetSdkVersion=$targetSdkPdv", "certificadoSha256=$certificadoSha256Pdv", 'jarsigner=jar verified', '', $manifestoAabPdv) | Set-Content "$destinoPdv/$baseNomePdv-metadados.txt"
+  if ([int]$versionCodeAabPdv -ne $codigoEsperadoPdv) { throw 'versionCode do AAB diverge do valor esperado.' }
+  @("pacote=$pacoteAabPdv", "versionCode=$versionCodeAabPdv", "minSdkVersion=$minSdkPdv", "targetSdkVersion=$targetSdkPdv") + $assinaturaAabPdv + @('', $manifestoAabPdv) | Set-Content "$destinoPdv/$baseNomePdv-metadados.txt"
   $hashPdv = (Get-FileHash -LiteralPath $artefatoPdv -Algorithm SHA256).Hash.ToLowerInvariant()
   "$hashPdv  $baseNomePdv.aab" | Set-Content "$artefatoPdv.sha256"
 } else {
@@ -205,14 +249,25 @@ if ($Aab) {
   $entradaBundleNomePdv = 'assets/index.android.bundle'
   & "$env:ANDROID_HOME/build-tools/37.0.0/apksigner.bat" verify --verbose --print-certs $apkPdv | Set-Content "$destinoPdv/$baseNomePdv-assinatura.txt"
   if ($LASTEXITCODE -ne 0) { throw 'Assinatura inválida.' }
-  & "$env:ANDROID_HOME/build-tools/37.0.0/aapt.exe" dump badging $apkPdv | Set-Content "$destinoPdv/$baseNomePdv-metadados.txt"
+  $badgingApkPdv = & "$env:ANDROID_HOME/build-tools/37.0.0/aapt.exe" dump badging $apkPdv
   if ($LASTEXITCODE -ne 0) { throw 'Metadados APK inválidos.' }
+  $permissoesAndroidPdv = @($badgingApkPdv | ForEach-Object {
+    if ($_ -match "^uses-permission(?:-[\w-]+)?: name='([^']+)'") { $Matches[1] }
+  })
+  $badgingApkPdv | Set-Content "$destinoPdv/$baseNomePdv-metadados.txt"
+  $pacoteApkPdv = [regex]::Match(($badgingApkPdv -join "`n"), "(?m)^package: name='([^']+)'").Groups[1].Value
+  if ($pacoteApkPdv -ne $pacoteEsperadoPdv) { throw "Pacote do APK ($pacoteApkPdv) diverge do perfil ($pacoteEsperadoPdv)." }
   $hashPdv = (Get-FileHash -LiteralPath $apkPdv -Algorithm SHA256).Hash.ToLowerInvariant()
   "$hashPdv  $baseNomePdv.apk" | Set-Content "$apkPdv.sha256"
 }
+& node "$repoPdv/scripts/verificar-release-mobile.mjs" --permissoes-android @permissoesAndroidPdv
+if ($LASTEXITCODE -ne 0) { throw 'Manifesto Android reprovado na verificação de permissões.' }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zipPdv = [IO.Compression.ZipFile]::OpenRead($artefatoPdv)
 try {
+  if ($AabSemAssinatura -and @($zipPdv.Entries | Where-Object { $_.FullName -match '^META-INF/[^/]+\.(SF|RSA|DSA|EC)$' }).Count -gt 0) {
+    throw 'O AAB para assinatura posterior já contém uma assinatura.'
+  }
   $entradaPdv = $zipPdv.GetEntry($entradaBundleNomePdv)
   if (!$entradaPdv) { throw 'Bundle ausente.' }
   $memoriaPdv = New-Object IO.MemoryStream
@@ -236,6 +291,12 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Verificação do release conectado falhou.' }
   }
 } finally { $zipPdv.Dispose() }
+if ($AabSemAssinatura) {
+  [ordered]@{ versao = $versaoPdv; versionCode = [int]$versionCodeAabPdv; pacote = $pacoteAabPdv; perfil = $Perfil; arquiteturas = $arquiteturasPdv; targetSdk = [int]$targetSdkPdv; minSdk = [int]$minSdkPdv; aab = "$baseNomePdv.aab"; sha256 = $hashPdv; api = $env:EXPO_PUBLIC_API_URL; assinatura = 'pendente de chave de upload' } | ConvertTo-Json | Set-Content "$destinoPdv/$baseNomePdv-manifesto.json"
+  Write-Output "AAB verificado, aguarda assinatura com a chave de upload: $artefatoPdv"
+  Write-Output "SHA256 AAB: $hashPdv"
+  return
+}
 if ($Aab) {
   # APK universal derivado do AAB, assinado com a keystore de debug do prebuild: somente para aparelho de teste.
   $debugKeystorePdv = "$copiaPdv/apps/mobile/android/app/debug.keystore"
@@ -269,5 +330,5 @@ if ($Aab) {
 }
 Write-Output "APK verificado: $apkPdv"
 Write-Output "SHA256: $hashPdv"
-[ordered]@{ versao = $versaoPdv; versionCode = $configPdv.expo.android.versionCode; perfil = $Perfil; arquiteturas = $arquiteturasPdv; emulador = [bool]$Emulador; sha256 = $hashPdv; api = $env:EXPO_PUBLIC_API_URL; rotaSuportePresente = $apiCompativelPdv; assinatura = 'teste local; não é assinatura de distribuição'; androidFisico = 'pendente'; aceiteHumano = 'pendente' } | ConvertTo-Json | Set-Content "$destinoPdv/$baseNomePdv-manifesto.json"
+[ordered]@{ versao = $versaoPdv; versionCode = $configPdv.expo.android.versionCode; pacote = $pacoteApkPdv; perfil = $Perfil; playBilling = [bool]$PlayBilling; arquiteturas = $arquiteturasPdv; emulador = [bool]$Emulador; sha256 = $hashPdv; api = $env:EXPO_PUBLIC_API_URL; rotaSuportePresente = $apiCompativelPdv; assinatura = 'teste local; não é assinatura de distribuição'; androidFisico = 'pendente'; aceiteHumano = 'pendente' } | ConvertTo-Json | Set-Content "$destinoPdv/$baseNomePdv-manifesto.json"
 if ($Perfil -ne 'demo' -and !$apiCompativelPdv) { Write-Warning 'APK preparado, mas a API ainda não expõe o suporte R5. Não iniciar operação comercial antes do deploy e da homologação completa.' }

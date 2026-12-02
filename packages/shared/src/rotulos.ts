@@ -58,5 +58,8 @@ export const MOTIVOS_CONFIRMACAO_MANUAL = {
   infinitetap: 'O InfiniteTap devolve o resultado apenas ao aparelho por deeplink, sem consulta no servidor.',
   infinitepay_estorno: 'A InfinitePay realiza estornos diretamente no aplicativo ou painel web do lojista.',
   mercadopago_point: 'Point Smart/Pro em modo PDV requer vinculação de terminal dedicada; na maquininha avulsa, confirme no visor.',
+  asaas_estorno: 'O Asaas realiza estornos pelo painel ou aplicativo do lojista; confirme lá antes de devolver o valor.',
+  picpay_estorno: 'O PicPay realiza estornos pelo painel do lojista; confirme lá antes de devolver o valor.',
+  pagbank_estorno: 'O PagBank realiza estornos pelo painel ou aplicativo do lojista; confirme lá antes de devolver o valor.',
   outro: 'Maquininha sem integração automática: confirme o comprovante aprovado antes de finalizar a venda.',
 } as const;

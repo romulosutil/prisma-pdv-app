@@ -6,6 +6,7 @@ import type { CifradorPagamentos } from './pagamentos/cifrador';
 import type { ProvedorMercadoPago } from './pagamentos/mercadoPago';
 import type { ConfiguracaoOAuthMercadoPago, ConfiguracaoRevisorPlay } from './configuracao';
 import type { ProvedorInfinitePay } from './pagamentos/infinitePay';
+import type { ConectorPix } from './pagamentos/conectores/tipos';
 import type { VerificadorGooglePlay } from './pagamentos/googlePlayBilling';
 
 /** Pagamentos integrados (N2). Sem `cifrador` (chave ausente), as rotas respondem 503 `pagamentos_indisponiveis`. */
@@ -26,6 +27,8 @@ export interface ConfigPagamentos {
   consultaMinimaMs?: number;
   /** Aplicação da plataforma para o OAuth; `null`/ausente = rotas OAuth respondem 503 `oauth_indisponivel`. */
   oauth?: ConfiguracaoOAuthMercadoPago | null;
+  /** Conectores Pix genéricos (Asaas, PicPay, PagBank). Vazio/ausente = nenhum provedor novo disponível. */
+  conectoresPix?: readonly ConectorPix[];
 }
 
 export interface ConfigGooglePlay {

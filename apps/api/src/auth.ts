@@ -12,6 +12,8 @@ declare module 'fastify' {
   interface FastifyRequest {
     sessao: SessaoAutenticada;
     sessaoId: string;
+    /** Texto exato do corpo JSON recebido (vazio sem corpo). */
+    corpoBruto: string;
   }
 }
 

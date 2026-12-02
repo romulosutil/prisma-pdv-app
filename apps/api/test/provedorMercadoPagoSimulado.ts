@@ -8,18 +8,21 @@ import {
  * dono da order, cancelamento só de `created`/`action_required`. O roteiro de cada order é ajustável.
  * As respostas passam por `lerPedido`, o mesmo leitor do cliente real.
  */
-type Operacao = 'validar' | 'criar' | 'consultar' | 'cancelar' | 'trocar' | 'renovar';
+type Operacao = 'validar' | 'criar' | 'consultar' | 'cancelar' | 'estornar' | 'trocar' | 'renovar';
 
 interface OrderSimulada {
   corpo: Record<string, any>;
   token: string;
   chave: string;
   entrada: PedidoPixEntrada | PedidoPointEntrada;
+  estornadoCentavos: number;
 }
 
 export class ProvedorMercadoPagoSimulado implements ProvedorMercadoPago {
   readonly orders = new Map<string, OrderSimulada>();
   readonly chaves = new Map<string, string>();
+  /** Chave de estorno → valor pedido (`null` = total) e order; o mesmo pedido repete a resposta, outro valor é 409. */
+  readonly chavesEstorno = new Map<string, { id: string; valorCentavos: number | null }>();
   readonly chamadas: { operacao: Operacao; pedidoId?: string; chave?: string }[] = [];
   readonly tokensValidos = new Set<string>();
   readonly terminaisPoint = new Map<string, string[]>();
@@ -158,7 +161,7 @@ export class ProvedorMercadoPagoSimulado implements ProvedorMercadoPago {
         date_of_expiration: '2026-03-10T12:30:00.000Z',
         payment_method: point ? { type: point.tipo } : { id: 'pix', type: 'bank_transfer', qr_code: `00020126SIMULADO${this.contador}`, qr_code_base64: 'iVBORw0KGgoSIMULADO', ticket_url: `https://exemplo.invalid/pix/${this.contador}` } }] },
     };
-    const o = { corpo, token, chave, entrada };
+    const o = { corpo, token, chave, entrada, estornadoCentavos: 0 };
     this.orders.set(id, o);
     this.chaves.set(chave, id);
     if (f) throw f.erro;
@@ -186,6 +189,31 @@ export class ProvedorMercadoPagoSimulado implements ProvedorMercadoPago {
     if (o.corpo.status === 'canceled') throw new ErroProvedorMp('ja_cancelado', 409, 'order_already_canceled');
     if (o.corpo.status !== 'created' && o.corpo.status !== 'action_required') throw new ErroProvedorMp('nao_cancelavel', 409, 'cannot_cancel_order');
     this.definir(id, 'canceled', 'canceled_transaction');
+    return this.copia(o);
+  }
+
+  async estornarPedido(token: string, id: string, e: { valorCentavos?: number; chaveIdempotencia: string }) {
+    this.chamadas.push({ operacao: 'estornar', pedidoId: id, chave: e.chaveIdempotencia });
+    const f = this.falha('estornar');
+    if (f) throw f.erro;
+    this.exigirToken(token);
+    const o = this.order(token, id);
+    const pedido = e.valorCentavos ?? null;
+    const anterior = this.chavesEstorno.get(e.chaveIdempotencia);
+    if (anterior) {
+      if (anterior.id !== id || anterior.valorCentavos !== pedido) throw new ErroProvedorMp('idempotencia_conflito', 409, 'idempotency_key_already_used');
+      return this.copia(o);
+    }
+    const pago = Number(String(o.corpo.total_paid_amount ?? '').replace('.', ''));
+    const estornavel = o.corpo.status === 'processed' && (o.corpo.status_detail === 'accredited' || o.corpo.status_detail === 'partially_refunded');
+    if (!estornavel || !Number.isFinite(pago)) throw new ErroProvedorMp('rejeitado', 400, 'order_not_refundable');
+    const restante = pago - o.estornadoCentavos;
+    const valor = pedido ?? restante;
+    if (!Number.isSafeInteger(valor) || valor <= 0 || valor > restante) throw new ErroProvedorMp('rejeitado', 400, 'invalid_refund_amount');
+    this.chavesEstorno.set(e.chaveIdempotencia, { id, valorCentavos: pedido });
+    o.estornadoCentavos += valor;
+    if (o.estornadoCentavos === pago) this.definir(id, 'refunded', 'refunded');
+    else this.definir(id, 'processed', 'partially_refunded');
     return this.copia(o);
   }
 

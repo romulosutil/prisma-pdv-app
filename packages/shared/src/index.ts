@@ -2,6 +2,7 @@ export * from './assinatura';
 export * from './billing';
 export * from './cartao';
 export * from './capacidades';
+export * from './conectoresPix';
 export * from './contrato';
 export * from './cupons';
 export * from './datas';

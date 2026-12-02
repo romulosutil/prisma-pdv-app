@@ -105,7 +105,7 @@ export function useVendas() {
       listarPorDia: (dia: Date): Venda[] => repo.listarPorDia(dia),
       numeroDe: (venda: Venda): string => repo.numeroDe(venda),
       registrar: (nova: NovaVenda): Promise<Venda> => repo.registrar(nova),
-      cancelar: (id: string): Promise<Venda> => repo.cancelar(id),
+      cancelar: (id: string, estorno?: NonNullable<Venda['cancelamento']>['estorno']): Promise<Venda> => repo.cancelar(id, undefined, estorno),
     }),
     [repo, estado],
   );

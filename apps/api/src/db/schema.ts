@@ -242,7 +242,7 @@ export const pagamentosVenda = pgTable('pagamentos_venda', {
     .references(() => lojas.id),
   posicao: integer('posicao').notNull(),
   meio: text('meio', { enum: ['dinheiro', 'pix', 'cartao_credito', 'cartao_debito', 'tap'] }).notNull(),
-  provedor: text('provedor', { enum: ['infinitepay', 'mercadopago', 'stone', 'outro'] }),
+  provedor: text('provedor', { enum: ['infinitepay', 'mercadopago', 'stone', 'outro', 'asaas', 'picpay', 'pagbank'] }),
   valorCentavos: inteiro('valor_centavos').notNull(),
   trocoCentavos: inteiro('troco_centavos').notNull(),
   criadoEm: criadoEm(),
@@ -518,7 +518,7 @@ export const conexoesPagamento = pgTable('conexoes_pagamento', {
   id: uuid('id').primaryKey(),
   contaId: uuid('conta_id').notNull().references(() => contas.id),
   lojaId: uuid('loja_id').notNull().references(() => lojas.id),
-  provedor: text('provedor', { enum: ['mercadopago', 'infinitepay'] }).notNull(),
+  provedor: text('provedor', { enum: ['mercadopago', 'infinitepay', 'asaas', 'picpay', 'pagbank'] }).notNull(),
   /** Identificador aleatório usado na URL do webhook; não é segredo (a proteção é a assinatura HMAC ou consulta no servidor). */
   publicoId: text('publico_id').notNull().unique(),
   /** Handle (InfiniteTag) do lojista na InfinitePay, quando aplicável. */
@@ -588,7 +588,7 @@ export const cobrancasPagamento = pgTable('cobrancas_pagamento', {
   vendaId: uuid('venda_id').notNull(),
   operadorId: uuid('operador_id').notNull(),
   aparelhoId: uuid('aparelho_id').notNull(),
-  provedor: text('provedor', { enum: ['mercadopago', 'infinitepay'] }).notNull(),
+  provedor: text('provedor', { enum: ['mercadopago', 'infinitepay', 'asaas', 'picpay', 'pagbank'] }).notNull(),
   meio: text('meio', { enum: ['pix', 'cartao_credito', 'cartao_debito'] }).notNull(),
   valorCentavos: inteiro('valor_centavos').notNull(),
   estado: text('estado', { enum: ESTADOS_COBRANCA_PIX }).notNull(),

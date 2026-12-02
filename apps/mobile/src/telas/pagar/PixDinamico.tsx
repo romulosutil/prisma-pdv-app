@@ -10,7 +10,7 @@ import { TelaBase } from '@/componentes/TelaBase';
 import { Texto } from '@/componentes/Texto';
 import { useToast } from '@/componentes/Toast';
 import { useConta, useDados } from '@/dados/hooks';
-import type { ProvedorPagamento } from '@/dados/tipos';
+import type { ProvedorPix } from '@/dados/tipos';
 import { registrar } from '@/diagnostico/registro';
 import { mensagemDeErro } from '@/servicos/backend';
 import { provedoresPagamento, type CobrancaPix as CobrancaDemo, type SituacaoPix } from '@/servicos/provedoresPagamento';
@@ -24,8 +24,8 @@ import { useCobranca } from './useCobranca';
 const segundosAte = (instante: Date): number => Math.max(0, Math.ceil((instante.getTime() - Date.now()) / 1000));
 const relogio = (segundos: number): string => `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, '0')}`;
 
-/** Pix com cobrança automática no servidor (MP/InfinitePay) ou simulador em modo demo. */
-export function PixDinamico({ provedor }: { provedor: ProvedorPagamento }) {
+/** Pix com cobrança automática no servidor (MP, InfinitePay, Asaas, PicPay, PagBank) ou simulador em modo demo. */
+export function PixDinamico({ provedor }: { provedor: ProvedorPix }) {
   const router = useRouter();
   const toast = useToast();
   const dados = useDados();
@@ -77,7 +77,7 @@ function PixDinamicoServidor({
   router,
   toast,
 }: {
-  provedor: ProvedorPagamento;
+  provedor: ProvedorPix;
   info: (typeof PROVEDORES)[number];
   valorCentavos: number;
   nomeLoja: string;
@@ -210,7 +210,7 @@ function PixDinamicoServidor({
             </View>
             {cobranca?.checkoutUrl ? (
               <Botao
-                rotulo="Abrir Checkout InfinitePay"
+                rotulo={`Abrir checkout ${info.nome}`}
                 variante="primario"
                 tamanho="M"
                 larguraTotal
@@ -255,7 +255,7 @@ function PixDinamicoDemo({
   router,
   toast,
 }: {
-  provedor: ProvedorPagamento;
+  provedor: ProvedorPix;
   info: (typeof PROVEDORES)[number];
   valorCentavos: number;
   nomeLoja: string;

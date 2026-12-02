@@ -16,7 +16,9 @@ import { Texto } from '@/componentes/Texto';
 import { useToast } from '@/componentes/Toast';
 import { useConta, useDados, usePreferencias } from '@/dados/hooks';
 import { mensagemDeErro } from '@/servicos/backend';
+import { SecaoOutrosProvedoresPix } from '@/telas/ajustes/SecaoOutrosProvedoresPix';
 import { cores, textoMonograma } from '@/tema';
+import { PROVEDORES_CONECTOR } from '@/util/provedores';
 
 export default function Maquininhas() {
   const router = useRouter();
@@ -312,6 +314,8 @@ export default function Maquininhas() {
         </Cartao>
       </Secao>
 
+      <SecaoOutrosProvedoresPix ativo={dono && conectadoHttp} />
+
       <Secao titulo="Pix automático padrão">
         <Segmentado
           rotuloGrupo="Provedor padrão do Pix automático"
@@ -320,6 +324,7 @@ export default function Maquininhas() {
           opcoes={[
             { valor: 'infinitepay', rotulo: 'InfinitePay' },
             { valor: 'mercadopago', rotulo: 'Mercado Pago' },
+            ...PROVEDORES_CONECTOR.filter((p) => preferencias.conectados[p.id]).map((p) => ({ valor: p.id, rotulo: p.nome })),
           ]}
         />
       </Secao>

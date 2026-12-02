@@ -38,6 +38,8 @@ export interface PedidoMercadoPago {
   totalPagoCentavos: number | null;
   pix: { qrCode: string; qrCodeBase64: string | null; ticketUrl: string | null } | null;
   expiraEm: Date | null;
+  /** Id do primeiro pagamento da order (necessário no estorno parcial). */
+  pagamentoId?: string | null;
   point?: { terminalId: string | null; tipo: string | null };
 }
 
@@ -103,6 +105,11 @@ export interface ProvedorMercadoPago {
   consultarPedido(token: string, pedidoId: string): Promise<PedidoMercadoPago>;
   diagnosticarPedidoPorReferencia?(token: string, referencia: string, inicio: Date, fim: Date): Promise<string>;
   cancelarPedido(token: string, pedidoId: string, chaveIdempotencia: string, noTerminal?: boolean): Promise<PedidoMercadoPago>;
+  /**
+   * `POST /v1/orders/{id}/refund`: total sem `valorCentavos`; parcial com `valorCentavos` (corpo
+   * `{ transactions: [{ id, amount }] }`). A mesma `chaveIdempotencia` repete a resposta sem estornar de novo.
+   */
+  estornarPedido(token: string, pedidoId: string, e: { valorCentavos?: number; chaveIdempotencia: string }): Promise<PedidoMercadoPago>;
 }
 
 export function centavosParaValor(centavos: number): string {
@@ -154,6 +161,7 @@ export function lerPedido(corpo: unknown): PedidoMercadoPago {
     totalPagoCentavos: valorParaCentavos(point && pagamentos.length !== 1 ? null : o.total_paid_amount ?? (point ? pagamento?.paid_amount : null)),
     pix: qrCode ? { qrCode, qrCodeBase64: textoOuNull(metodo.qr_code_base64), ticketUrl: textoOuNull(metodo.ticket_url) } : null,
     expiraEm: expiraEm && !Number.isNaN(expiraEm.getTime()) ? expiraEm : null,
+    ...(textoOuNull(pagamento?.id) ? { pagamentoId: textoOuNull(pagamento?.id) } : {}),
     ...(point ? { point: { terminalId: textoOuNull(o.config?.point?.terminal_id), tipo: textoOuNull(metodo.type) } } : {}),
   };
 }
@@ -346,6 +354,17 @@ export function criarProvedorMercadoPago(opcoes: { buscar?: Buscar; baseUrl?: st
       const [pedido] = correspondentes;
       return [pedido!.status, pedido!.status_detail, pedido!.transactions?.payments?.[0]?.status_detail]
         .map((codigo) => typeof codigo === 'string' && /^[a-z][a-z0-9_]{0,63}$/.test(codigo) ? codigo : 'ausente').join(':');
+    },
+    async estornarPedido(token, pedidoId, e) {
+      if (e.valorCentavos === undefined) {
+        return lerPedido(await chamar('POST', `${caminhoPedido(pedidoId)}/refund`, token, { chave: e.chaveIdempotencia }));
+      }
+      const atual = lerPedido(await chamar('GET', caminhoPedido(pedidoId), token));
+      if (!atual.pagamentoId) throw new ErroProvedorMp('resposta_invalida');
+      return lerPedido(await chamar('POST', `${caminhoPedido(pedidoId)}/refund`, token, {
+        chave: e.chaveIdempotencia,
+        corpo: { transactions: [{ id: atual.pagamentoId, amount: centavosParaValor(e.valorCentavos) }] },
+      }));
     },
     async cancelarPedido(token, pedidoId, chave, cancelarNoTerminal) {
       return lerPedido(await chamar('POST', `${caminhoPedido(pedidoId)}/cancel`, token, { chave, cancelarNoTerminal }));

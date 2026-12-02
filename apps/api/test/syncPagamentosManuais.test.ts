@@ -217,3 +217,20 @@ it('aceita confirmação manual identificada (Stone/Outra/MP/IP) e InfiniteTap c
     maquininha: 'InfiniteTap',
   });
 });
+
+it('InfiniteTap: recusa o mesmo NSU em outra venda da loja, mantém o reenvio da mesma venda e não exige UUID', async () => {
+  const conta = await contaEmTeste(amb, 'pro');
+  const tap = (nsu: string) => venda(conta, {
+    pagamentos: [{ id: gerarId(), meio: 'tap', provedor: 'infinitepay', valorCentavos: 700, trocoCentavos: 0, confirmacao: 'aparelho', identificadorExterno: nsu, maquininha: 'InfiniteTap' }],
+  });
+  const primeira = mv(tap('NSU-COMPROVANTE-7'));
+  expect((await enviar(amb, conta, [primeira])).corpo.aceitas).toEqual([primeira.id]);
+  // Reenvio idempotente da mesma venda.
+  expect((await enviar(amb, conta, [primeira])).corpo.aceitas).toEqual([primeira.id]);
+  const repetida = mv(tap('NSU-COMPROVANTE-7'));
+  const res = await enviar(amb, conta, [repetida]);
+  expect(res.corpo.aceitas).toEqual([]);
+  expect(res.corpo.rejeitadas).toEqual([{ id: repetida.id, motivo: 'pagamento_nao_confirmado' }]);
+  const outroNsu = mv(tap('b2a1c3d4-0000-4000-8000-000000000001'));
+  expect((await enviar(amb, conta, [outroNsu])).corpo.aceitas).toEqual([outroNsu.id]);
+});

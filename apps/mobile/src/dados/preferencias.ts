@@ -1,6 +1,6 @@
 import type { Armazenamento } from './armazenamento';
 import { Persistido } from './observavel';
-import type { ProvedorPagamento } from './tipos';
+import type { ProvedorPix } from './tipos';
 
 export interface Preferencias {
   bipe: boolean;
@@ -10,8 +10,9 @@ export interface Preferencias {
   ignorarMesmoCodigoMs: 1000 | 1500 | 2000;
   /** Pausa a câmera parada após este tempo (poupa bateria). */
   pausarCameraSeg: 10 | 15 | 30;
-  pixPadrao: ProvedorPagamento;
-  conectados: Record<ProvedorPagamento, boolean>;
+  pixPadrao: ProvedorPix;
+  /** Chaves ausentes (preferências antigas) valem como não conectado. */
+  conectados: Record<ProvedorPix, boolean>;
 }
 
 export const PREFERENCIAS_PADRAO: Preferencias = {
@@ -21,7 +22,7 @@ export const PREFERENCIAS_PADRAO: Preferencias = {
   ignorarMesmoCodigoMs: 1500,
   pausarCameraSeg: 15,
   pixPadrao: 'infinitepay',
-  conectados: { infinitepay: false, mercadopago: false },
+  conectados: { infinitepay: false, mercadopago: false, asaas: false, picpay: false, pagbank: false },
 };
 
 /** Ajustes do leitor e dos meios de recebimento (Ajustes → Leitor / Recebimentos). */
@@ -34,7 +35,7 @@ export class PreferenciasRepo extends Persistido<Preferencias> {
     await this.modificar((atual) => ({ ...atual, ...parcial }));
   }
 
-  async definirConexao(provedor: ProvedorPagamento, conectado: boolean): Promise<void> {
+  async definirConexao(provedor: ProvedorPix, conectado: boolean): Promise<void> {
     await this.modificar((atual) => ({ ...atual, conectados: { ...atual.conectados, [provedor]: conectado } }));
   }
 }

@@ -1,0 +1,1 @@
+{"merchantChargeId":"00000000-0000-4000-8000-0000000000c1","status":"PAID","amount":1234,"transactions":[{"transactionId":"tx-1","paymentType":"PIX","amount":1234,"status":"PAID","pix":{"qrCode":"00020126580014br.gov.bcb.pix0136picpay-qr-teste","qrCodeBase64":"data:image/png;base64,iVBORw0KGgo="}}]}

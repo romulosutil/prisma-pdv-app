@@ -1,6 +1,7 @@
 import { gerarId, motivoConfirmacaoManual, type CobrancaPix } from '@pdv/shared';
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useRef, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
 import { Linking, StyleSheet, View } from 'react-native';
 import { Banner } from '@/componentes/Banner';
 import { Botao } from '@/componentes/Botao';
@@ -12,10 +13,12 @@ import { TelaBase } from '@/componentes/TelaBase';
 import { Texto } from '@/componentes/Texto';
 import { useToast } from '@/componentes/Toast';
 import { useConta, useDados, usePreferencias } from '@/dados/hooks';
+import { salvarTapPendente } from '@/dados/tapPendente';
 import type { ProvedorVenda } from '@/dados/tipos';
 import { mensagemDeErro } from '@/servicos/backend';
 import { cores } from '@/tema';
 import { falarDinheiro } from '@/util/dinheiroFalado';
+import { ErroInfiniteTap, montarUrlInfiniteTap, type MetodoTap } from '@/util/infiniteTap';
 import { CabecalhoPagamento } from './CabecalhoPagamento';
 import { CartaoQr } from './CartaoQr';
 import { NOME_PROVEDOR } from './rotulos';
@@ -40,6 +43,8 @@ const MAQUININHAS: readonly { id: ProvedorVenda; rotulo: string }[] = [
   { id: 'outro', rotulo: 'Outra' },
 ];
 
+const PARCELAS_TAP = [1, 2, 3, 4, 6, 10, 12] as const;
+
 /** Cartão na maquininha com identificação do provedor ou link Checkout InfinitePay. */
 export function TelaCartao() {
   const toast = useToast();
@@ -47,18 +52,23 @@ export function TelaCartao() {
   const { nomeLoja } = useConta();
   const { preferencias } = usePreferencias();
   const { valorCentavos, receber, ocupado } = useCobranca();
+  const { tap: tapParam } = useLocalSearchParams<{ tap?: string }>();
 
   const [maquininha, setMaquininha] = useState<ProvedorVenda>(() =>
-    preferencias.conectados.infinitepay
+    preferencias.conectados.infinitepay || tapParam === '1'
       ? 'infinitepay'
       : preferencias.conectados.mercadopago
         ? 'mercadopago'
         : 'stone',
   );
-  const [tipo, setTipo] = useState<TipoDeCartao>('cartao_credito');
+  const [tipo, setTipo] = useState<TipoDeCartao>(tapParam === '1' ? 'tap' : 'cartao_credito');
   const [nsu, setNsu] = useState('');
   const [nomeCustom, setNomeCustom] = useState('');
   const [erroNsu, setErroNsu] = useState<string | null>(null);
+  const [metodoTap, setMetodoTap] = useState<MetodoTap>('credit');
+  const [parcelasTap, setParcelasTap] = useState(1);
+  const [abrindoTap, setAbrindoTap] = useState(false);
+  const [manualTap, setManualTap] = useState(tapParam === '1');
 
   const [linkCheckout, setLinkCheckout] = useState<CobrancaPix | null>(null);
   const [gerandoLink, setGerandoLink] = useState(false);
@@ -130,6 +140,32 @@ export function TelaCartao() {
     }
   };
 
+  const cobrarNoInfiniteTap = async () => {
+    setAbrindoTap(true);
+    setErroNsu(null);
+    try {
+      const pedidoId = gerarId();
+      const parcelas = metodoTap === 'credit' ? parcelasTap : 1;
+      const url = montarUrlInfiniteTap({ valorCentavos, metodo: metodoTap, parcelas, pedidoId });
+      await salvarTapPendente(dados.armazenamentoDaLoja, {
+        pedidoId,
+        valorCentavos,
+        metodo: metodoTap,
+        parcelas,
+        criadoEm: new Date().toISOString(),
+      });
+      try {
+        await Linking.openURL(url);
+      } catch {
+        toast.mostrar('Instale e entre no app InfinitePay para usar o InfiniteTap.', { tipo: 'erro' });
+      }
+    } catch (e) {
+      toast.mostrar(e instanceof ErroInfiniteTap ? e.message : mensagemDeErro(e), { tipo: 'erro' });
+    } finally {
+      setAbrindoTap(false);
+    }
+  };
+
   const confirmarManualOuTap = async () => {
     const idExterno = nsu.trim();
     if (tipo === 'tap') {
@@ -164,11 +200,18 @@ export function TelaCartao() {
     <TelaBase
       rolavel
       rodape={
-        <Botao
-          rotulo={tipo === 'tap' ? 'Aprovado no InfiniteTap' : 'Aprovado na maquininha'}
-          carregando={ocupado}
-          onPress={() => void confirmarManualOuTap()}
-        />
+        tipo === 'tap' ? (
+          <View style={estilos.bloco}>
+            <Botao rotulo="Cobrar no InfiniteTap" carregando={abrindoTap} onPress={() => void cobrarNoInfiniteTap()} />
+            {manualTap ? (
+              <Botao rotulo="Aprovado no InfiniteTap" variante="secundario" carregando={ocupado} onPress={() => void confirmarManualOuTap()} />
+            ) : (
+              <Botao rotulo="Já cobrei, digitar NSU" variante="terciario" tamanho="S" larguraTotal onPress={() => setManualTap(true)} />
+            )}
+          </View>
+        ) : (
+          <Botao rotulo="Aprovado na maquininha" carregando={ocupado} onPress={() => void confirmarManualOuTap()} />
+        )
       }
     >
       <CabecalhoPagamento titulo="Cartão" />
@@ -250,6 +293,25 @@ export function TelaCartao() {
           />
         ) : null}
 
+        {tipo === 'tap' ? (
+          <View style={estilos.bloco}>
+            <Segmentado
+              rotuloGrupo="Forma no InfiniteTap"
+              opcoes={[{ valor: 'credit', rotulo: 'Crédito' }, { valor: 'debit', rotulo: 'Débito' }] as const}
+              valor={metodoTap}
+              onChange={setMetodoTap}
+            />
+            {metodoTap === 'credit' ? (
+              <View style={estilos.chips}>
+                {PARCELAS_TAP.map((n) => (
+                  <Chip key={n} rotulo={`${n}x`} ativo={parcelasTap === n} onPress={() => setParcelasTap(n)} />
+                ))}
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+
+        {tipo !== 'tap' || manualTap ? (
         <Campo
           rotulo={tipo === 'tap' ? 'NSU / código do comprovante InfiniteTap' : 'NSU / código do comprovante (opcional)'}
           placeholder="Ex.: 987654"
@@ -261,6 +323,7 @@ export function TelaCartao() {
           erro={erroNsu}
           maxLength={64}
         />
+        ) : null}
 
         <Banner tipo="info" texto={motivoManual} />
       </View>

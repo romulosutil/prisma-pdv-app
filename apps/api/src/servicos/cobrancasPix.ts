@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, inArray, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
-import { gerarId, type CobrancaPix, type ConectarMercadoPagoReq, type ConexaoMercadoPago, type EstadoCobrancaPix, type PagamentoVenda, type Relogio } from '@pdv/shared';
+import { ehProvedorConectorPix, gerarId, type CobrancaPix, type ConectarMercadoPagoReq, type ConexaoMercadoPago, type EstadoCobrancaPix, type PagamentoVenda, type Relogio } from '@pdv/shared';
 import type { SessaoAutenticada } from '../auth';
 import type { Db } from '../db/conexao';
 import { cobrancasPagamento, conexoesPagamento, eventosCobrancaPagamento } from '../db/schema';
@@ -13,6 +13,7 @@ import { ErroCifraPagamentos } from '../pagamentos/cifrador';
 import { ErroProvedorMp, EXPIRACAO_PIX, EXPIRACAO_PIX_MS, type FalhaProvedor, type PedidoMercadoPago } from '../pagamentos/mercadoPago';
 import { criarProvedorInfinitePay, type ProvedorInfinitePay } from '../pagamentos/infinitePay';
 import { consultarInfinitePayNoProvedor, serializarCobrancaInfinitePay } from './cobrancasInfinitePay';
+import { serializarCobrancaConector } from './cobrancasConector';
 
 /**
  * Pix do Mercado Pago (N2). Regras:
@@ -25,28 +26,28 @@ import { consultarInfinitePayNoProvedor, serializarCobrancaInfinitePay } from '.
 type Cobranca = typeof cobrancasPagamento.$inferSelect;
 
 export const CONSULTA_MINIMA_MS = 3000;
-const LEASE_CRIACAO_MS = 30_000;
+export const LEASE_CRIACAO_MS = 30_000;
 /**
  * Agenda da conciliação (`proximaConsultaEm`): pendente a cada 30 s até o vencimento + 5 min de carência; depois,
  * recuo crescente (o intervalo acompanha o tempo desde o vencimento, de 1 min a 1 h). Expirada/cancelada antes do
  * vencimento: a cada 10 min. Falhas seguidas dobram o intervalo (até 1 h) e respeitam o `Retry-After`. Parada
  * definitiva 24 h depois do vencimento: o estado continua visível ao dono.
  */
-const INTERVALO_PENDENTE_MS = 30_000;
+export const INTERVALO_PENDENTE_MS = 30_000;
 const CARENCIA_EXPIRACAO_MS = 5 * 60_000;
 const INTERVALO_ENCERRADA_MS = 10 * 60_000;
 const RECUO_MINIMO_MS = 60_000;
 const RECUO_MAXIMO_MS = 60 * 60_000;
 const JANELA_TARDIA_MS = 24 * 60 * 60_000;
 /** Por passada: no máximo 50 cobranças e 5 por loja, para uma loja com muitas pendências não atrasar as outras. */
-const LOTE_CONCILIACAO = 50;
-const POR_LOJA_CONCILIACAO = 5;
+export const LOTE_CONCILIACAO = 50;
+export const POR_LOJA_CONCILIACAO = 5;
 /** Trava da passada sobre a cobrança enquanto a consulta está em curso. */
-const TRAVA_CONSULTA_MS = 60_000;
+export const TRAVA_CONSULTA_MS = 60_000;
 
-const FINAIS: readonly EstadoCobrancaPix[] = ['paga', 'paga_tardia', 'divergente'];
-const ENCERRADAS: readonly EstadoCobrancaPix[] = ['expirada', 'cancelada'];
-const SEM_PEDIDO: readonly EstadoCobrancaPix[] = ['criando', 'erro_provedor'];
+export const FINAIS: readonly EstadoCobrancaPix[] = ['paga', 'paga_tardia', 'divergente', 'estornada'];
+export const ENCERRADAS: readonly EstadoCobrancaPix[] = ['expirada', 'cancelada'];
+export const SEM_PEDIDO: readonly EstadoCobrancaPix[] = ['criando', 'erro_provedor'];
 const STATUS_EM_ANDAMENTO = new Set(['created', 'processing', 'action_required', 'at_terminal']);
 
 export interface AmbientePix extends AmbienteConexao {
@@ -97,7 +98,7 @@ export function serializarCobranca(c: Cobranca): CobrancaPix {
   };
 }
 
-async function registrarEvento(db: Db, c: Pick<Cobranca, 'id' | 'lojaId'>, tipo: string, dados: Record<string, unknown>, agora: Date): Promise<void> {
+export async function registrarEvento(db: Db, c: Pick<Cobranca, 'id' | 'lojaId'>, tipo: string, dados: Record<string, unknown>, agora: Date): Promise<void> {
   await db.insert(eventosCobrancaPagamento).values({ id: gerarId(), cobrancaId: c.id, lojaId: c.lojaId, tipo, dados, criadoEm: agora });
 }
 
@@ -105,7 +106,7 @@ async function registrarEvento(db: Db, c: Pick<Cobranca, 'id' | 'lojaId'>, tipo:
  * Eventos repetitivos (falha de consulta, aviso recebido, observação): se o último evento da cobrança é do mesmo
  * tipo e da mesma `chave`, só atualiza a contagem; o histórico não cresce a cada passada.
  */
-async function registrarEventoAgrupado(db: Db, c: Pick<Cobranca, 'id' | 'lojaId'>, tipo: string, chave: string, dados: Record<string, unknown>, agora: Date): Promise<void> {
+export async function registrarEventoAgrupado(db: Db, c: Pick<Cobranca, 'id' | 'lojaId'>, tipo: string, chave: string, dados: Record<string, unknown>, agora: Date): Promise<void> {
   const [ultimo] = await db.select().from(eventosCobrancaPagamento).where(eq(eventosCobrancaPagamento.cobrancaId, c.id))
     .orderBy(desc(eventosCobrancaPagamento.criadoEm), desc(eventosCobrancaPagamento.id)).limit(1);
   if (ultimo && ultimo.tipo === tipo && ultimo.dados.chave === chave) {
@@ -132,7 +133,7 @@ export function proximaConsulta(c: Pick<Cobranca, 'estado' | 'expiraEm' | 'criad
   return new Date(t + intervalo);
 }
 
-const fimDaJanela = (c: Pick<Cobranca, 'expiraEm' | 'criadoEm'>): number =>
+export const fimDaJanela = (c: Pick<Cobranca, 'expiraEm' | 'criadoEm'>): number =>
   (c.expiraEm ?? new Date(c.criadoEm.getTime() + EXPIRACAO_PIX_MS)).getTime() + JANELA_TARDIA_MS;
 
 /** Ordem de "idade" do status no provedor: uma resposta mais antiga não apaga o que já foi visto. */
@@ -215,6 +216,10 @@ export function decidirTransicao(c: Pick<Cobranca, 'id' | 'estado' | 'alerta' | 
   const manter = (motivo: string | null = null, alerta = c.alerta): Decisao => ({ estado: c.estado, alerta, valorPagoCentavos: c.valorPagoCentavos, motivo });
   const posPagamento = p.status === 'refunded' || p.status === 'charged_back' || (p.status === 'processed' && p.statusDetail === 'partially_refunded');
   const alertaNovo = posPagamento ? `${p.status}/${p.statusDetail ?? ''}` : c.alerta;
+  // Estorno total visto no provedor depois de paga: estado final `estornada` (a venda já vinculada não muda).
+  if (p.status === 'refunded' && (c.estado === 'paga' || c.estado === 'paga_tardia')) {
+    return { estado: 'estornada', alerta: alertaNovo, valorPagoCentavos: c.valorPagoCentavos, motivo: 'estorno_total' };
+  }
   if (FINAIS.includes(c.estado)) return manter(posPagamento ? 'estorno_ou_contestacao' : null, alertaNovo);
   // Estorno/contestação sem nunca termos visto a confirmação: só alerta o dono; não confirma nada.
   if (posPagamento) return manter('estorno_sem_confirmacao', alertaNovo);
@@ -309,6 +314,54 @@ export async function consultarNoProvedor(amb: AmbientePix, c: Cobranca, origem:
     await registrarEventoAgrupado(amb.db, c, 'falha_consulta', `${falha.tipo}:${falha.status ?? ''}:${falha.codigo ?? ''}`, { origem, ...falha }, agora);
     return { cobranca: salva ?? atual, falha: falha.tipo };
   }
+}
+
+// ---------- Estorno ----------
+
+export type StatusEstornoPix = 'concluido' | 'parcial' | 'pendente';
+
+/**
+ * Estorno real (total ou parcial) de uma cobrança Pix paga do Mercado Pago, só pelo dono. Registra a solicitação
+ * antes de chamar o provedor; o resultado financeiro vem da order devolvida (aplicarPedido):
+ * total -> `estornada` (final), parcial -> continua `paga` com `alerta` `processed/partially_refunded`.
+ * A chave de idempotência inclui o valor: repetir o mesmo pedido não estorna duas vezes. Repetir um estorno total
+ * já concluído devolve a cobrança `estornada` sem chamar o provedor. Falha do provedor não altera o estado.
+ */
+export async function estornarCobrancaPix(amb: AmbientePix, lojaId: string, id: string, req: { valorCentavos?: number } = {}): Promise<{ status: StatusEstornoPix; cobranca: CobrancaPix }> {
+  const c = await cobrancaDaLoja(amb.db, lojaId, id);
+  if (c.provedor !== 'mercadopago' || c.meio !== 'pix') throw new ErroApi(409, 'estorno_indisponivel', 'Este meio não permite estorno pelo PDV. Estorne no painel do provedor.');
+  if (c.estado === 'estornada') return { status: 'concluido', cobranca: serializarCobranca(c) };
+  if ((c.estado !== 'paga' && c.estado !== 'paga_tardia') || !c.pedidoProvedorId) throw new ErroApi(409, 'cobranca_nao_paga', 'Só uma cobrança paga pode ser estornada.');
+  const pago = c.valorPagoCentavos ?? c.valorCentavos;
+  const valorCentavos = req.valorCentavos ?? pago;
+  if (!Number.isSafeInteger(valorCentavos) || valorCentavos <= 0 || valorCentavos > pago) throw new ErroApi(400, 'valor_invalido', 'Valor de estorno inválido.');
+  const total = valorCentavos === pago;
+  const pedidoId = c.pedidoProvedorId;
+  const chaveIdempotencia = `pdv-estorno-${c.id}-${valorCentavos}`;
+  await registrarEvento(amb.db, c, 'estorno_solicitado', { valorCentavos, total }, amb.relogio.agora());
+  let pedido: PedidoMercadoPago;
+  try {
+    pedido = await comTokenDaLoja(amb, c.lojaId, (token, _conta, provedor) =>
+      provedor.estornarPedido(token, pedidoId, { ...(total ? {} : { valorCentavos }), chaveIdempotencia }));
+  } catch (erro) {
+    if (erro instanceof ErroApi) throw erro;
+    const falha = descreverFalha(erro);
+    await registrarEvento(amb.db, c, 'falha_estorno', { valorCentavos, tipo: falha.tipo, status: falha.status, codigo: falha.codigo }, amb.relogio.agora());
+    // Resultado incerto (timeout/5xx): a conciliação confere a order em breve.
+    if (falha.tipo === 'indisponivel' || falha.tipo === 'limite') {
+      await amb.db.update(cobrancasPagamento).set({ proximaConsultaEm: new Date(amb.relogio.agora().getTime() + INTERVALO_PENDENTE_MS) })
+        .where(and(eq(cobrancasPagamento.id, c.id), eq(cobrancasPagamento.estado, c.estado)));
+      throw new ErroApi(502, 'provedor_indisponivel', 'O Mercado Pago não respondeu. Confira o estorno no painel antes de tentar de novo.');
+    }
+    if (falha.tipo === 'credencial_invalida' || falha.tipo === 'conexao_inativa' || falha.tipo === 'reautorizacao_necessaria') {
+      throw new ErroApi(409, 'mercadopago_reautorizar', 'A conexão com o Mercado Pago precisa ser refeita para estornar.');
+    }
+    throw new ErroApi(409, 'estorno_recusado', 'O Mercado Pago recusou o estorno. Confira no painel do provedor.');
+  }
+  await registrarEvento(amb.db, c, 'estorno', { valorCentavos, total, status: pedido.status, detalhe: pedido.statusDetail }, amb.relogio.agora());
+  const cobranca = await aplicarPedido(amb, await lerCobranca(amb.db, c.id), pedido, 'estorno');
+  const status: StatusEstornoPix = cobranca.estado === 'estornada' ? 'concluido' : pedido.statusDetail === 'partially_refunded' ? 'parcial' : 'pendente';
+  return { status, cobranca: serializarCobranca(cobranca) };
 }
 
 // ---------- Criação ----------
@@ -486,9 +539,11 @@ export async function listarCobrancasPix(db: Db, lojaId: string, estado?: Estado
     .where(and(eq(cobrancasPagamento.lojaId, lojaId), estado ? eq(cobrancasPagamento.estado, estado) : undefined))
     .orderBy(desc(cobrancasPagamento.criadoEm), asc(cobrancasPagamento.id)).limit(200);
   // A lista do dono não carrega QR nem checkoutUrl.
-  return linhas.map((c) => c.provedor === 'infinitepay'
-    ? { ...serializarCobrancaInfinitePay(c), pix: null, checkoutUrl: null }
-    : { ...serializarCobranca(c), pix: null });
+  return linhas.map((c) => ehProvedorConectorPix(c.provedor)
+    ? { ...serializarCobrancaConector(c), pix: null, checkoutUrl: null }
+    : c.provedor === 'infinitepay'
+      ? { ...serializarCobrancaInfinitePay(c), pix: null, checkoutUrl: null }
+      : { ...serializarCobranca(c), pix: null });
 }
 
 // ---------- Webhook ----------
@@ -582,10 +637,10 @@ export async function conciliarCobrancasPix(amb: AmbientePix, opcoes: { devePara
     ordem: sql<number>`row_number() over (partition by ${cp.lojaId} order by ${cp.proximaConsultaEm} asc, ${cp.id} asc)`.as('ordem'),
   }).from(cp)
     .where(and(
-      inArray(cp.estado, ['aguardando', ...ENCERRADAS]),
+      inArray(cp.estado, ['aguardando', ...ENCERRADAS, 'paga', 'paga_tardia']),
       isNotNull(cp.pedidoProvedorId),
       lte(cp.proximaConsultaEm, agora),
-      amb.infinitePay === null ? eq(cp.provedor, 'mercadopago') : undefined,
+      amb.infinitePay === null ? eq(cp.provedor, 'mercadopago') : inArray(cp.provedor, ['mercadopago', 'infinitepay']),
     ))
     .as('candidatas');
   const fila = await amb.db.select({ id: candidatas.id }).from(candidatas)

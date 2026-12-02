@@ -19,6 +19,7 @@ import { rotasSuporte } from './rotas/suporte';
 import { rotasCadastro } from './rotas/cadastro';
 import { rotasPaginasPublicas } from './rotas/paginasPublicas';
 import { rotasPagamentos, rotasWebhookPagamentos } from './rotas/pagamentos';
+import { rotasConectoresPix, rotasWebhookConectoresPix } from './rotas/conectoresPix';
 import { rotasOAuthMercadoPago, rotasOAuthMercadoPagoPublicas } from './rotas/oauthMercadoPago';
 
 // Mensagens de validação do zod em português, inclusive nos schemas do @pdv/shared.
@@ -65,8 +66,11 @@ export async function criarApp(config: ConfigApp): Promise<FastifyInstance> {
   });
 
   // Aceita POST com Content-Type JSON e corpo vazio (ex.: /assinatura/cancelar).
-  app.addContentTypeParser('application/json', { parseAs: 'string' }, (_request, corpo, feito) => {
+  // O texto bruto fica em `request.corpoBruto`: alguns provedores assinam o corpo exato (ex.: PagBank).
+  app.decorateRequest('corpoBruto', '');
+  app.addContentTypeParser('application/json', { parseAs: 'string' }, (request, corpo, feito) => {
     const texto = String(corpo);
+    request.corpoBruto = texto;
     if (texto === '') return feito(null, undefined);
     try {
       feito(null, JSON.parse(texto));
@@ -110,6 +114,7 @@ export async function criarApp(config: ConfigApp): Promise<FastifyInstance> {
   rotasRecuperacao(app, deps);
   // Público: autenticado pela assinatura HMAC do Mercado Pago, não pela sessão.
   rotasWebhookPagamentos(app, deps);
+  rotasWebhookConectoresPix(app, deps);
   // Público: retorno do OAuth (autenticado pelo `state` de uso único) e webhook da aplicação da plataforma.
   rotasOAuthMercadoPagoPublicas(app, deps);
   if (!producao && config.habilitarRotasDev !== false) rotasDev(app, deps);
@@ -126,6 +131,7 @@ export async function criarApp(config: ConfigApp): Promise<FastifyInstance> {
     rotasSync(privado, deps);
     rotasCatalogo(privado, deps);
     rotasPagamentos(privado, deps);
+    rotasConectoresPix(privado, deps);
     rotasOAuthMercadoPago(privado, deps);
   });
 

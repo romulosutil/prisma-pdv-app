@@ -4887,3 +4887,37 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
 - Via ADB Wi-Fi, o Galaxy S25 Ultra foi identificado e a Play Store estava instalada. O perfil principal já não tinha o pacote `br.com.pdv.mobile`, diferente da versão 24 verificada no [CP 382](#cp-382-r7-rascunho-25-aberto-upload-sem-confirmacao). Nenhuma instalação ou remoção foi executada. Quando o código 25 ficar disponível, poderá ser feita uma instalação pela Play no perfil principal.
 - O AAB assinado mantém o SHA-256 do [CP 381](#cp-381-r7-aab-25-assinado-e-verificado). A tentativa de recuperar o controle do Chrome falhou novamente antes de mostrar o rascunho. A conta de serviço documentada no [CP 342](#cp-342-r7-permissao-financeira-reaplicada-no-prisma-28112026) tem leitura e permissões de pedidos e assinaturas, sem publicação em faixa de teste. A [documentação de concorrência da API Publishing](https://developers.google.com/android-publisher/concurrency-considerations) também indica que confirmar uma edição pela API pode incluir mudanças pendentes do Console. Nenhum envio foi confirmado e nenhuma permissão externa foi alterada.
 - Próximo passo: conferir o código 25 no rascunho e enviar somente a faixa Play Billing Homologação para revisão, como no [CP 384](#cp-384-r7-falha-controle-com-rascunho-em-primeiro-plano). Depois, instalar pela Play com a conta testadora, comprar com o instrumento explicitamente identificado como de teste e conferir a restauração e a confirmação pela API.
+
+## CP 446 — R6 conectores Pix do lojista, InfiniteTap por deeplink e estorno real (02/12/2026)
+
+- 02/12/2026 (America/Sao_Paulo), R6. Escopo escolhido pelo usuário: somente a frente de pagamentos. **Construído e validado localmente; não validado com provedores reais nem no Android físico; sem aceite humano.** Nada foi commitado nem implantado.
+- **Pesquisa:** [pesquisa-pagamentos-conectores.md](pesquisa-pagamentos-conectores.md) com Asaas, PicPay, PagBank, Efí, Cielo, Getnet, SumUp e Stone. Itens marcados como NÃO VERIFICADO dependem de sandbox. Stone continua com confirmação manual identificada até a aprovação no programa de parceiros (Partner Hub). Efí e Cielo exigem certificado mTLS; Getnet não oferece webhook por autosserviço; SumUp tem Pix sob liberação. Os quatro ficam no backlog.
+- **Plano:** [plano-conectores-pix.md](plano-conectores-pix.md). Interface genérica `ConectorPix` com registro. Mercado Pago e InfinitePay seguem no caminho existente. Não há migração: `drizzle-kit generate` respondeu "No schema changes".
+- **API:**
+  - `pagamentos/conectores/{tipos,registro,catalogo,asaas,picpay,pagbank}.ts`, `servicos/{conexoesConector,cobrancasConector}.ts` e `rotas/conectoresPix.ts`.
+  - Rotas `GET/PUT/DELETE /pagamentos/conexoes[/:provedor]` (só dono), `POST /pagamentos/cobrancas/:id/estornar` (só dono) e `POST /webhooks/pdv-pix/:provedor/:conexaoPublicaId`.
+  - O webhook só dispara uma nova consulta ao provedor. Asaas e PagBank autenticam por segredo ou assinatura em tempo constante; o PicPay é aceito como não verificável e sempre reconsultado.
+  - Conciliação própria. A conciliação legada passou a filtrar `mercadopago`/`infinitepay`.
+  - Ativação por `PDV_CONECTORES_PIX` (vazio por padrão).
+- **Estorno real:**
+  - Mercado Pago: `POST /v1/orders/{id}/refund`, total ou parcial e idempotente. Novo estado `estornada`, que também é aplicado quando o provedor informa o estorno.
+  - Asaas, PicPay e PagBank: estorno pelo conector.
+  - InfinitePay: 409 `estorno_indisponivel_infinitepay` (estorno feito no app do provedor).
+  - `cancelamento.estorno` passou a ser `nao_realizado|solicitado|concluido|recusado|manual`.
+  - No app, o dono vê "Estornar no <provedor> e cancelar" no detalhe da venda.
+- **InfinitePay / InfiniteTap:** botão "Cobrar no InfiniteTap" abre `infinitepaydash://infinitetap-app`, o retorno chega em `pdv://tap-resultado` (rota nova) e o NSU digitado continua como alternativa. O servidor recusa NSU repetido em outra venda da loja. O InfinitePay não oferece API para verificar o Tap; a dúvida ficou para parcerias@cloudwalk.io.
+- **App:**
+  - Seção "Outros provedores Pix" em Ajustes > Maquininhas e pagamentos, com credenciais em campos seguros que nunca ficam no aparelho.
+  - Comprador de balcão do PicPay com o CPF/CNPJ do titular validado; o CPF fictício foi removido.
+  - URL completa do webhook para colar no painel do PicPay.
+  - Pix automático no checkout pelo provedor padrão, com o mesmo bloqueio de homologação do MP.
+- **Validações locais (02/12):** `npm run typecheck` aprovado nos três workspaces. `npm test`: API 924/924 (67 arquivos), mobile 719/719 (87) e shared 195/195 (21). Antes: API 763, mobile 685, shared 184. Todos os provedores foram simulados com `fetch` falso e fixtures; nenhuma chamada real foi feita.
+- **Limitações:**
+  - Os campos NÃO VERIFICADOS da pesquisa precisam de sandbox: prefixo da API Pix do PicPay, `customer` do PagBank, formato do evento do Asaas, estorno Pix do PagBank.
+  - O PagBank não cancela QR não pago; o QR expira.
+  - Estorno parcial existe só pela API, sem tela.
+  - Estorno de cartão (Point) continua manual.
+  - O handle do InfinitePay não é enviado ao Tap.
+  - Nada foi testado em tela ou aparelho.
+- **Ordem de publicação obrigatória:** publicar o app com os enums ampliados (provedores novos e estado `estornada`) antes de ligar `PDV_CONECTORES_PIX` ou usar estorno no servidor. Versões antigas recusam esses valores no parse.
+- **Próximo passo:** o usuário cria contas sandbox do Asaas, PagBank e PicPay e autoriza o ensaio. Depois: deploy em homologação, ciclo QR → confirmação → sync → estorno no Samsung por provedor, e InfiniteTap com o app InfinitePay real.

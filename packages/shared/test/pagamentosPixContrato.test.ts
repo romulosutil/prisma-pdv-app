@@ -16,7 +16,7 @@ describe('contrato do Pix do Mercado Pago', () => {
     expect(CriarCobrancaPixReqSchema.safeParse({ vendaId: id, pagamentoId: id, valorCentavos: 700 }).success).toBe(true);
     for (const valorCentavos of [0, -1, 1.5]) expect(CriarCobrancaPixReqSchema.safeParse({ vendaId: id, pagamentoId: id, valorCentavos }).success).toBe(false);
     expect(CriarCobrancaPixReqSchema.safeParse({ vendaId: 'x', pagamentoId: id, valorCentavos: 1 }).success).toBe(false);
-    expect(ESTADOS_COBRANCA_PIX).toEqual(['criando', 'erro_provedor', 'aguardando', 'expirada', 'cancelada', 'paga', 'paga_tardia', 'divergente']);
+    expect(ESTADOS_COBRANCA_PIX).toEqual(['criando', 'erro_provedor', 'aguardando', 'expirada', 'cancelada', 'paga', 'paga_tardia', 'divergente', 'estornada']);
     const agora = new Date().toISOString();
     const cobranca = { id, vendaId: id, estado: 'paga', valorCentavos: 700, valorPagoCentavos: 700, pix: null, expiraEm: agora, pagaEm: agora, vinculadaEm: null, alerta: null, criadaEm: agora, atualizadaEm: agora };
     expect(CobrancaPixSchema.parse(cobranca)).toEqual(cobranca);

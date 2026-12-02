@@ -17,6 +17,7 @@ import { CabecalhoPagamento } from './CabecalhoPagamento';
 import { CartaoQr } from './CartaoQr';
 import { useChavePix } from './chavePix';
 import { useMeiosDisponiveis } from './meiosDisponiveis';
+import { atalhosDePixAutomatico } from './selecaoProvedorPix';
 import { useCobranca } from './useCobranca';
 
 const TIPOS_DE_CHAVE: Record<string, string> = {
@@ -44,7 +45,7 @@ export function PixEstatico() {
 
   const atalhosIntegrados = comProvedor ? (
     <View style={estilos.integrados}>
-      {conectados.map((p) => (
+      {atalhosDePixAutomatico(conectados, process.env.EXPO_PUBLIC_AMBIENTE).map((p) => (
         <Botao
           key={p.id}
           rotulo={`Pix automático · ${p.nome}`}

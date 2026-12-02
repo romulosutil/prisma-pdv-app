@@ -1,0 +1,1 @@
+{"merchantChargeId":"00000000-0000-4000-8000-0000000000c1","status":"PENDING","amount":1234,"transactions":[{"transactionId":"tx-1","paymentType":"PIX","amount":1234,"status":"EXPIRED"}]}

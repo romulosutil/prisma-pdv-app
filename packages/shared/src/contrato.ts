@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { STATUS_ASSINATURA, type AssinaturaSerializada } from './assinatura';
 import { BANDEIRAS } from './cartao';
+import { ehProvedorConectorPix, PROVEDORES_CONECTOR_PIX } from './conectoresPix';
 import type { LicencaSerializada } from './licenca';
 import { PLANOS_ORDEM, RECURSOS } from './planos';
 import { PapelSchema, PermissoesSchema } from './equipe';
@@ -15,7 +16,7 @@ const CentavosNaoNegativosSchema = z.number().int().nonnegative();
 export const PlanoIdSchema = z.enum(PLANOS_ORDEM);
 export const UnidadeSchema = z.enum(['un', 'kg']);
 export const MeioPagamentoSchema = z.enum(['dinheiro', 'pix', 'cartao_credito', 'cartao_debito', 'tap']);
-export const ProvedorPagamentoSchema = z.enum(['infinitepay', 'mercadopago', 'stone', 'outro']);
+export const ProvedorPagamentoSchema = z.enum(['infinitepay', 'mercadopago', 'stone', 'outro', ...PROVEDORES_CONECTOR_PIX]);
 export const ConfirmacaoPagamentoSchema = z.enum(['manual', 'integrado', 'aparelho']);
 
 // ---------- Catálogo ----------
@@ -121,13 +122,16 @@ export const VendaSchema = z.object({
   operadorId: IdSchema,
   /** Ausente/null no legado ou em venda explicitamente sem caixa. Nunca inferir pela data. */
   caixaId: IdSchema.nullable().optional(),
-  /** Evento comercial único e imutável. Não representa estorno no banco/provedor. */
+  /**
+   * Evento comercial único e imutável. `estorno` é o andamento do estorno financeiro: clientes antigos só enviam
+   * `nao_realizado`; `solicitado`/`concluido`/`recusado` vêm do estorno pelo provedor e `manual` quando o dono estornou fora do PDV.
+   */
   cancelamento: z.object({
     id: IdSchema,
     em: DataIsoSchema,
     operadorId: IdSchema,
     motivo: z.string().trim().min(1).max(500),
-    estorno: z.literal('nao_realizado'),
+    estorno: z.enum(['nao_realizado', 'solicitado', 'concluido', 'recusado', 'manual']),
   }).nullable().optional(),
   fiado: z.object({ clienteId: IdSchema, vencimento: z.iso.date(), valorCentavos: z.number().int().positive().refine(Number.isSafeInteger) }).nullable().optional(),
   itens: z.array(ItemVendaSchema),
@@ -375,9 +379,10 @@ export type ConfiguracaoCobrancaRes = z.infer<typeof ConfiguracaoCobrancaResSche
 /**
  * `criando` → (`erro_provedor` ↔ nova tentativa) → `aguardando` → `paga` | `divergente` | `expirada` | `cancelada`.
  * `expirada`/`cancelada` → `paga_tardia` | `divergente` quando o provedor informa o pagamento depois.
- * `paga`, `paga_tardia` e `divergente` são finais. Só `paga` pode ser usada numa venda.
+ * `paga`, `paga_tardia`, `divergente` e `estornada` (estorno total confirmado pelo provedor) são finais. Só `paga` pode ser usada numa venda.
+ * Estorno parcial mantém `paga` com `alerta`.
  */
-export const ESTADOS_COBRANCA_PIX = ['criando', 'erro_provedor', 'aguardando', 'expirada', 'cancelada', 'paga', 'paga_tardia', 'divergente'] as const;
+export const ESTADOS_COBRANCA_PIX = ['criando', 'erro_provedor', 'aguardando', 'expirada', 'cancelada', 'paga', 'paga_tardia', 'divergente', 'estornada'] as const;
 export const EstadoCobrancaPixSchema = z.enum(ESTADOS_COBRANCA_PIX);
 export type EstadoCobrancaPix = z.infer<typeof EstadoCobrancaPixSchema>;
 
@@ -407,6 +412,9 @@ export type ConexaoMercadoPago = z.infer<typeof ConexaoMercadoPagoSchema>;
 export const InicioOAuthMercadoPagoSchema = z.object({ url: z.url({ protocol: /^https$/ }) }).strict();
 export type InicioOAuthMercadoPago = z.infer<typeof InicioOAuthMercadoPagoSchema>;
 
+/** Provedores que geram cobrança Pix pelo servidor: os dois integrados e os conectores genéricos. */
+const ProvedorCobrancaPixSchema = z.enum(['mercadopago', 'infinitepay', ...PROVEDORES_CONECTOR_PIX]);
+
 const TerminalPointIdSchema = z.string().min(1).max(128).regex(/^[A-Za-z0-9_-]+$/);
 export const TerminaisPointSchema = z.array(z.object({ id: TerminalPointIdSchema }).strict());
 export type TerminaisPoint = z.infer<typeof TerminaisPointSchema>;
@@ -416,13 +424,17 @@ export const CriarCobrancaPixReqSchema = z.object({
   vendaId: IdSchema,
   pagamentoId: IdSchema,
   valorCentavos: z.number().int().positive().max(100_000_000),
-  provedor: z.enum(['mercadopago', 'infinitepay']).optional(),
+  provedor: ProvedorCobrancaPixSchema.optional(),
   meio: z.enum(['pix', 'cartao_credito', 'cartao_debito']).optional(),
   descricao: z.string().trim().min(1).max(120).optional(),
   terminalPointId: TerminalPointIdSchema.optional(),
 }).strict().refine(({ provedor, meio, terminalPointId }) =>
+  ehProvedorConectorPix(provedor) ||
   Boolean(terminalPointId) === (provedor !== 'infinitepay' && (meio === 'cartao_credito' || meio === 'cartao_debito')),
-  { path: ['terminalPointId'], message: 'Selecione uma maquininha Point para cobrar cartão pelo Mercado Pago.' });
+  { path: ['terminalPointId'], message: 'Selecione uma maquininha Point para cobrar cartão pelo Mercado Pago.' })
+  .refine(({ provedor, meio, terminalPointId }) =>
+    !ehProvedorConectorPix(provedor) || (meio === undefined || meio === 'pix') && terminalPointId === undefined,
+  { path: ['provedor'], message: 'Este provedor cobra apenas por Pix, sem maquininha.' });
 export type CriarCobrancaPixReq = z.infer<typeof CriarCobrancaPixReqSchema>;
 
 export const CobrancaPixSchema = z.object({
@@ -440,12 +452,23 @@ export const CobrancaPixSchema = z.object({
   alerta: z.string().nullable(),
   criadaEm: DataIsoSchema,
   atualizadaEm: DataIsoSchema,
-  provedor: z.enum(['mercadopago', 'infinitepay']).optional(),
+  provedor: ProvedorCobrancaPixSchema.optional(),
   meio: z.enum(['pix', 'cartao_credito', 'cartao_debito']).optional(),
   checkoutUrl: z.string().nullable().optional(),
 }).strict();
 export type CobrancaPix = z.infer<typeof CobrancaPixSchema>;
 export const CobrancasPixSchema = z.array(CobrancaPixSchema);
+
+/** Estorno pelo dono: sem `valorCentavos` é total. */
+export const EstornoCobrancaReqSchema = z.object({ valorCentavos: z.number().int().positive().optional() }).strict();
+export type EstornoCobrancaReq = z.infer<typeof EstornoCobrancaReqSchema>;
+/** `parcial`/`pendente` (Mercado Pago) e `recusado` (conectores) vêm do provedor; `concluido` é estorno total confirmado. */
+export const ResultadoEstornoCobrancaSchema = z.object({
+  status: z.enum(['concluido', 'parcial', 'pendente', 'recusado']),
+  estornoId: z.string().optional(),
+  cobranca: CobrancaPixSchema,
+});
+export type ResultadoEstornoCobranca = z.infer<typeof ResultadoEstornoCobrancaSchema>;
 
 /** Conexão do Checkout Integrado da InfinitePay (handle / API key opcional do lojista). */
 export const ConectarInfinitePayReqSchema = z.object({

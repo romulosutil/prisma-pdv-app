@@ -24,5 +24,8 @@ export function motivoConfirmacaoManual(
   if (provedor === 'stone') return MOTIVOS_CONFIRMACAO_MANUAL.stone;
   if (provedor === 'mercadopago') return MOTIVOS_CONFIRMACAO_MANUAL.mercadopago_point;
   if (provedor === 'infinitepay') return MOTIVOS_CONFIRMACAO_MANUAL.infinitepay_estorno;
+  if (provedor === 'asaas') return MOTIVOS_CONFIRMACAO_MANUAL.asaas_estorno;
+  if (provedor === 'picpay') return MOTIVOS_CONFIRMACAO_MANUAL.picpay_estorno;
+  if (provedor === 'pagbank') return MOTIVOS_CONFIRMACAO_MANUAL.pagbank_estorno;
   return MOTIVOS_CONFIRMACAO_MANUAL.outro;
 }

@@ -1,9 +1,10 @@
-import { and, asc, eq, exists, gt, inArray, isNull, max, or, sql } from 'drizzle-orm';
+import { and, asc, eq, exists, gt, inArray, isNull, max, ne, or, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import {
   adicionarDias,
   avaliar,
   CARENCIA_INADIMPLENCIA_DIAS,
+  ehProvedorConectorPix,
   dentroDoLimite,
   licencaDe,
   podeUsar,
@@ -30,6 +31,7 @@ import { contas, sessoes, caixas, clientes, detalhesPagamentosVenda, eventosFiad
 import { ErroApi } from '../erros';
 import { carregarAssinatura } from './assinatura';
 import { validarPagamentoInfinitePay } from './cobrancasInfinitePay';
+import { validarPagamentoConector } from './cobrancasConector';
 import { validarPagamentoMercadoPago, vincularCobrancas } from './cobrancasPix';
 import { baixarVenda, validarBaixas } from './estoque';
 import { vendaConsistente } from './valoresVenda';
@@ -209,6 +211,26 @@ async function upsertVenda(c: Contexto, v: Venda): Promise<Resultado> {
     if (manualIdentificado) continue;
 
     if (p.meio === 'tap' && p.provedor === 'infinitepay' && p.confirmacao === 'aparelho' && p.identificadorExterno) {
+      // O mesmo NSU não comprova duas vendas da loja; o reenvio da MESMA venda continua idempotente.
+      const [repetido] = await c.tx.select({ pagamentoId: detalhesPagamentosVenda.pagamentoId })
+        .from(detalhesPagamentosVenda)
+        .innerJoin(pagamentosVenda, eq(pagamentosVenda.id, detalhesPagamentosVenda.pagamentoId))
+        .where(and(
+          eq(detalhesPagamentosVenda.lojaId, v.lojaId),
+          eq(detalhesPagamentosVenda.identificadorExterno, p.identificadorExterno),
+          eq(pagamentosVenda.meio, 'tap'),
+          eq(pagamentosVenda.provedor, 'infinitepay'),
+          ne(pagamentosVenda.vendaId, v.id),
+        )).limit(1);
+      if (repetido) return 'pagamento_nao_confirmado';
+      continue;
+    }
+
+    if (ehProvedorConectorPix(p.provedor) && p.meio === 'pix') {
+      if (cobrancasIntegras.includes(p.id)) return 'pagamento_nao_confirmado';
+      const motivo = await validarPagamentoConector(c.tx, v.lojaId, v.id, p);
+      if (motivo) return motivo;
+      cobrancasIntegras.push(p.id);
       continue;
     }
 

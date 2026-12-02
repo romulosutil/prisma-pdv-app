@@ -8,7 +8,9 @@ import { StatusPill } from '@/componentes/StatusPill';
 import { TelaBase } from '@/componentes/TelaBase';
 import { Texto } from '@/componentes/Texto';
 import { useToast } from '@/componentes/Toast';
-import { useCaixa, useProdutos, useVendas } from '@/dados/hooks';
+import { useCaixa, useDados, useProdutos, useVendas } from '@/dados/hooks';
+import { mensagemDeErro } from '@/servicos/backend';
+import { DICA_ESTORNO_MANUAL, executarEstornos, mensagemDoEstorno, planejarEstornos, temEstornoManual, temEstornoPelaApi } from '@/util/estornoVenda';
 import { cores, raio } from '@/tema';
 import { CabecalhoTela } from '@/componentes/CabecalhoTela';
 import { Confirmacao } from '@/componentes/Confirmacao';
@@ -28,6 +30,8 @@ export function DetalheVenda() {
   const { buscarPorId } = useProdutos();
   const [confirmando, setConfirmando] = useState(false);
   const [cancelando, setCancelando] = useState(false);
+  const [confirmandoEstorno, setConfirmandoEstorno] = useState(false);
+  const dados = useDados();
 
   const venda = vendas.find((v) => v.id === id);
   if (!venda) {
@@ -45,6 +49,30 @@ export function DetalheVenda() {
   const quando = new Date(venda.criadaEm);
   const paga = venda.status === 'concluida';
   const caixaDaVenda = historico.find((c) => c.id === venda.caixaId);
+
+  const dono = dados.conta.obter().identidade?.papel === 'dono';
+  const acoesEstorno = paga && dono ? planejarEstornos(venda.pagamentos) : [];
+  const estornaPelaApi = temEstornoPelaApi(acoesEstorno) && Boolean(dados.backend.estornarCobranca);
+  const nomeEstorno = acoesEstorno.find((a) => a.tipo === 'api')?.provedorNome ?? 'provedor';
+  const acoesEfetivas = estornaPelaApi ? acoesEstorno : acoesEstorno.map((a) => ({ ...a, tipo: 'manual' as const }));
+
+  const estornarECancelar = async () => {
+    setCancelando(true);
+    try {
+      const res = await executarEstornos(acoesEfetivas, (id) => dados.backend.estornarCobranca!(id));
+      if (res.abortar) {
+        toast.mostrar('Não foi possível estornar agora. A venda não foi cancelada. Tente de novo.', { tipo: 'erro' });
+        return;
+      }
+      await cancelar(venda.id, res.estorno);
+      setConfirmandoEstorno(false);
+      toast.mostrar(mensagemDoEstorno(res.estorno), { tipo: res.estorno === 'recusado' ? 'erro' : 'sucesso' });
+    } catch (e) {
+      toast.mostrar(mensagemDeErro(e), { tipo: 'erro' });
+    } finally {
+      setCancelando(false);
+    }
+  };
 
   const confirmarCancelamento = async () => {
     setCancelando(true);
@@ -132,6 +160,29 @@ export function DetalheVenda() {
       {paga ? (
         <Botao rotulo="Cancelar venda" variante="perigo" tamanho="M" larguraTotal accessibilityHint="Pede confirmação antes de cancelar" onPress={() => setConfirmando(true)} />
       ) : null}
+      {acoesEfetivas.length > 0 ? (
+        <Botao
+          rotulo={estornaPelaApi ? `Estornar no ${nomeEstorno} e cancelar` : 'Cancelar e estornar no app do provedor'}
+          variante="perigo"
+          tamanho="M"
+          larguraTotal
+          accessibilityHint="Pede confirmação antes de estornar e cancelar"
+          onPress={() => setConfirmandoEstorno(true)}
+        />
+      ) : null}
+
+      <Confirmacao
+        visivel={confirmandoEstorno}
+        onFechar={() => setConfirmandoEstorno(false)}
+        titulo={estornaPelaApi ? 'Estornar e cancelar?' : 'Cancelar e estornar fora do PDV?'}
+        texto={estornaPelaApi
+          ? `O valor pago pelo cliente (${falarDinheiro(venda.totalCentavos)}) será estornado pelo ${nomeEstorno} e a venda ${numero} será cancelada.${temEstornoManual(acoesEfetivas) ? ` Os outros pagamentos não estornam pelo app. ${DICA_ESTORNO_MANUAL}` : ''} Isso não pode ser desfeito.`
+          : `A venda ${numero} será cancelada e registrada com estorno manual. ${DICA_ESTORNO_MANUAL} O app não consegue estornar este pagamento. Isso não pode ser desfeito.`}
+        rotuloConfirmar={estornaPelaApi ? 'Estornar e cancelar' : 'Cancelar venda'}
+        perigo
+        carregando={cancelando}
+        onConfirmar={estornarECancelar}
+      />
 
       <Confirmacao
         visivel={confirmando}

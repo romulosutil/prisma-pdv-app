@@ -3,9 +3,9 @@ import { useCallback, useRef, useState } from 'react';
 import { useToast } from '@/componentes/Toast';
 import { totalDoCarrinho, useCarrinho, valorRestante, type Parcela } from '@/dados/carrinho';
 import { useDados } from '@/dados/hooks';
-import type { ProvedorPagamento } from '@/dados/tipos';
+import type { ProvedorPagamento, ProvedorPix } from '@/dados/tipos';
 import { registrar as registrarDiagnostico } from '@/diagnostico/registro';
-import { ehProvedor } from './rotulos';
+import { ehProvedor, ehProvedorPix } from './rotulos';
 
 export type ParteDaParcela = Omit<Parcela, 'valorCentavos'>;
 
@@ -31,15 +31,18 @@ export function useCobranca() {
 
   const provedor: ProvedorPagamento | null = ehProvedor(params.provedor) ? params.provedor : null;
 
+  /** Provedor do Pix dinâmico (inclui Asaas/PicPay/PagBank). A aproximação usa só `provedor`. */
+  const provedorPix: ProvedorPix | null = ehProvedorPix(params.provedor) ? params.provedor : null;
+
   /** Parâmetros que as telas seguintes precisam repetir. */
   const parametros = useCallback(
     (extra: Record<string, string> = {}) => ({
       valor: String(valorCentavos),
       ...(params.dividir === '1' ? { dividir: '1' } : {}),
-      ...(provedor ? { provedor } : {}),
+      ...(provedorPix ? { provedor: provedorPix } : {}),
       ...extra,
     }),
-    [valorCentavos, params.dividir, provedor],
+    [valorCentavos, params.dividir, provedorPix],
   );
 
   const finalizar = useCallback(async () => {
@@ -108,6 +111,7 @@ export function useCobranca() {
     valorCentavos,
     dividindo: params.dividir === '1',
     provedor,
+    provedorPix,
     cobranca: params.cobranca ?? null,
     ocupado,
     parametros,

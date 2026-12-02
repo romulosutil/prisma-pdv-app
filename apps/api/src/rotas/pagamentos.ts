@@ -10,6 +10,7 @@ import {
   ConexaoMercadoPagoSchema,
   CriarCobrancaPixReqSchema,
   EstadoCobrancaPixSchema,
+  ehProvedorConectorPix,
   TerminaisPointSchema,
 } from '@pdv/shared';
 import { exigirDono, exigirPermissao } from '../auth';
@@ -31,6 +32,7 @@ import {
   acompanharCobrancaPix, ambientePix, cancelarCobrancaPix, conectarMercadoPago, criarCobrancaPix, desconectarMercadoPago, estadoConexao,
   listarCobrancasPix, listarTerminaisPoint, receberAvisoMercadoPago,
 } from '../servicos/cobrancasPix';
+import * as conector from '../servicos/cobrancasConector';
 import { comTokenDaLoja } from '../servicos/conexoesMercadoPago';
 
 const IdParamsSchema = z.object({ id: z.uuid() });
@@ -88,6 +90,10 @@ export function rotasPagamentos(app: FastifyInstance, deps: Deps): void {
   app.post('/pagamentos/cobrancas', vender, async (r, reply) => {
     const ambPix = ambientePix(deps);
     const req = CriarCobrancaPixReqSchema.parse(r.body);
+    if (ehProvedorConectorPix(req.provedor)) {
+      const { cobranca, criada } = await conector.criar(conector.ambienteConector(deps), r.sessao, req.provedor, req);
+      return reply.status(criada ? 201 : 200).send(CobrancaPixSchema.parse(cobranca));
+    }
     if (req.provedor === 'infinitepay') {
       const amb = ambienteInfinitePay(deps);
       const { cobranca, criada } = await criarCobrancaInfinitePay(amb, r.sessao, req);
@@ -103,6 +109,9 @@ export function rotasPagamentos(app: FastifyInstance, deps: Deps): void {
     const [c] = await ambPix.db.select().from(cobrancasPagamento)
       .where(and(eq(cobrancasPagamento.id, id), eq(cobrancasPagamento.lojaId, r.sessao.lojaId)));
     if (!c) throw new ErroApi(404, 'cobranca_nao_encontrada', 'Cobrança não encontrada.');
+    if (ehProvedorConectorPix(c.provedor)) {
+      return CobrancaPixSchema.parse(await conector.acompanhar(conector.ambienteConector(deps), r.sessao.lojaId, id));
+    }
     if (c.provedor === 'infinitepay') {
       return CobrancaPixSchema.parse(await acompanharCobrancaInfinitePay(ambienteInfinitePay(deps), c));
     }
@@ -126,6 +135,9 @@ export function rotasPagamentos(app: FastifyInstance, deps: Deps): void {
     const [c] = await ambPix.db.select().from(cobrancasPagamento)
       .where(and(eq(cobrancasPagamento.id, id), eq(cobrancasPagamento.lojaId, r.sessao.lojaId)));
     if (!c) throw new ErroApi(404, 'cobranca_nao_encontrada', 'Cobrança não encontrada.');
+    if (ehProvedorConectorPix(c.provedor)) {
+      return CobrancaPixSchema.parse(await conector.cancelar(conector.ambienteConector(deps), r.sessao.lojaId, id));
+    }
     if (c.provedor === 'infinitepay') {
       return CobrancaPixSchema.parse(await cancelarCobrancaInfinitePay(ambienteInfinitePay(deps), c));
     }

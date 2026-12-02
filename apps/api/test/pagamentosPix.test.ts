@@ -318,7 +318,7 @@ describe('webhook e confirmação', () => {
     // Estorno depois da confirmação: alerta para o dono, sem desfazer o estado.
     sim.definir(order, 'refunded', 'refunded');
     await avisar(publico, order, SEGREDO_A);
-    expect(await linha(corpo.id)).toMatchObject({ estado: 'paga', alerta: 'refunded/refunded' });
+    expect(await linha(corpo.id)).toMatchObject({ estado: 'estornada', alerta: 'refunded/refunded' });
   });
 
   it.each([[701, 'a mais'], [699, 'a menos']])('valor pago divergente (%i, %s) vira divergente e não serve para venda', async (pago) => {
@@ -745,10 +745,10 @@ describe('revisão: reconexão, corridas e limites', () => {
     const respostaAntiga = lerPedido(structuredClone(sim.orders.get(order)!.corpo));
     sim.definir(order, 'refunded', 'refunded');
     await avisar(publico, order, SEGREDO_A);
-    expect(await linha(corpo.id)).toMatchObject({ estado: 'paga', alerta: 'refunded/refunded', statusProvedor: 'refunded' });
+    expect(await linha(corpo.id)).toMatchObject({ estado: 'estornada', alerta: 'refunded/refunded', statusProvedor: 'refunded' });
     // A consulta que leu "processed/accredited" antes do estorno termina por último, com a linha também lida antes.
     const final = await aplicarPedido(pix(), linhaAntiga, respostaAntiga, 'teste');
-    expect(final).toMatchObject({ estado: 'paga', alerta: 'refunded/refunded', statusProvedor: 'refunded', detalheProvedor: 'refunded' });
+    expect(final).toMatchObject({ estado: 'estornada', alerta: 'refunded/refunded', statusProvedor: 'refunded', detalheProvedor: 'refunded' });
     expect(await linha(corpo.id)).toMatchObject({ alerta: 'refunded/refunded', statusProvedor: 'refunded' });
     const m = vendaPix(dono, corpo.id, { id: corpo.vendaId });
     expect((await enviar(amb, dono, [m])).corpo.rejeitadas).toEqual([{ id: m.id, motivo: 'pagamento_nao_confirmado' }]);

@@ -1,5 +1,5 @@
 import { relogioSistema, type Centavos, type Relogio } from '@pdv/shared';
-import type { ProvedorPagamento } from '@/dados/tipos';
+import type { ProvedorPagamento, ProvedorPix } from '@/dados/tipos';
 import { gerarBrCodeDinamico } from '@/util/brcode';
 
 export const VALIDADE_PIX_MS = 10 * 60 * 1000;
@@ -7,7 +7,7 @@ export const DURACAO_APROXIMACAO_MS = 2500;
 
 export interface CobrancaPix {
   id: string;
-  provedor: ProvedorPagamento;
+  provedor: ProvedorPix;
   valorCentavos: Centavos;
   /** Pix "copia e cola" da cobrança (BR Code dinâmico). */
   copiaECola: string;
@@ -30,7 +30,7 @@ export type SituacaoTap = 'aguardando' | 'aprovado' | 'nao_encontrado';
  * usa o simulador abaixo; a integração real implementa esta mesma interface.
  */
 export interface ProvedoresPagamento {
-  criarCobrancaPix(pedido: { provedor: ProvedorPagamento; valorCentavos: Centavos; nomeRecebedor: string }): CobrancaPix;
+  criarCobrancaPix(pedido: { provedor: ProvedorPix; valorCentavos: Centavos; nomeRecebedor: string }): CobrancaPix;
   situacaoPix(id: string): SituacaoPix;
   iniciarTap(pedido: { provedor: ProvedorPagamento; valorCentavos: Centavos }): CobrancaTap;
   situacaoTap(id: string): SituacaoTap;
@@ -59,7 +59,7 @@ export class SimuladorProvedores implements ProvedoresPagamento {
     private readonly duracaoAproximacaoMs: number = DURACAO_APROXIMACAO_MS,
   ) {}
 
-  criarCobrancaPix({ provedor, valorCentavos, nomeRecebedor }: { provedor: ProvedorPagamento; valorCentavos: Centavos; nomeRecebedor: string }): CobrancaPix {
+  criarCobrancaPix({ provedor, valorCentavos, nomeRecebedor }: { provedor: ProvedorPix; valorCentavos: Centavos; nomeRecebedor: string }): CobrancaPix {
     const id = this.proximoId('pix');
     const cobranca: RegistroPix = {
       id,

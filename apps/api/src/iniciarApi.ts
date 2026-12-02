@@ -6,6 +6,7 @@ import {
   lerConfiguracaoGooglePlay,
   lerConfiguracaoOAuthMercadoPago,
   lerConfiguracaoPagamentos,
+  lerConectoresPix,
   lerConfiguracaoRevisorPlay,
   lerUrlPublicaApi,
   validarConfiguracao,
@@ -21,12 +22,14 @@ import { agendarCobranca } from './jobs';
 import { agendarEntregasCodigo } from './jobsEmail';
 import { agendarConciliacaoPix, agendarRenovacaoOAuth } from './jobsPagamentos';
 import { renovarTokensOAuth } from './servicos/conexoesMercadoPago';
+import { montarConectoresPix } from './pagamentos/conectores/catalogo';
 import { criarCifradorPagamentos } from './pagamentos/cifrador';
 import { criarVerificadorGooglePlay } from './pagamentos/googlePlayBilling';
 import { criarProvedorInfinitePay } from './pagamentos/infinitePay';
 import { criarProvedorMercadoPago } from './pagamentos/mercadoPago';
 import type { ConfigPagamentos } from './deps';
 import { ambientePix, conciliarCobrancasPix } from './servicos/cobrancasPix';
+import { ambienteConector, conciliarCobrancasConector } from './servicos/cobrancasConector';
 import { RelogioDeDesenvolvimento } from './relogio-dev';
 import { criarApp } from './servidor';
 import { agendarRetencaoSuporte, limparSuporteConcluido } from './servicos/retencaoSuporte';
@@ -41,6 +44,8 @@ export async function iniciarApi(): Promise<{ app: FastifyInstance; parar: () =>
   const oauth = !sandboxTokenSha256 || configOAuth?.testToken ? configOAuth : null;
   const configGooglePlay = lerConfiguracaoGooglePlay(process.env);
   const revisorPlay = lerConfiguracaoRevisorPlay(process.env);
+  // Nome desconhecido falha aqui, na partida.
+  const conectoresPix = montarConectoresPix(lerConectoresPix(process.env));
   const pagamentos: ConfigPagamentos = {
     cifrador: configPagamentos.chave ? criarCifradorPagamentos(configPagamentos.chave) : null,
     mercadoPago: criarProvedorMercadoPago({ sandboxTokenSha256 }),
@@ -52,6 +57,7 @@ export async function iniciarApi(): Promise<{ app: FastifyInstance; parar: () =>
     pointHabilitado: Boolean(sandboxTokenSha256),
     // Sem PDV_MP_CLIENT_ID/SECRET/REDIRECT_URI, as rotas de OAuth respondem 503 e o modo token continua.
     oauth,
+    conectoresPix,
   };
   const relogio: Relogio = configuracao.ambiente === 'production' ? relogioSistema : new RelogioDeDesenvolvimento();
   const emissao: EmissaoCodigo = entrega.modo === 'smtp'
@@ -63,6 +69,7 @@ export async function iniciarApi(): Promise<{ app: FastifyInstance; parar: () =>
   let pararEmail: (() => Promise<void>) | undefined;
   let pararSuporte: (() => Promise<void>) | undefined;
   let pararPix: (() => Promise<void>) | undefined;
+  let pararConectores: (() => Promise<void>) | undefined;
   let pararOAuth: (() => Promise<void>) | undefined;
   let parada: Promise<void> | undefined;
   const parar = (): Promise<void> => {
@@ -72,6 +79,7 @@ export async function iniciarApi(): Promise<{ app: FastifyInstance; parar: () =>
       try { pararCobranca?.(); } catch { falhou = true; }
       try { await pararSuporte?.(); } catch { falhou = true; }
       try { await pararPix?.(); } catch { falhou = true; }
+      try { await pararConectores?.(); } catch { falhou = true; }
       try { await pararOAuth?.(); } catch { falhou = true; }
       try { await pararEmail?.(); } catch { falhou = true; }
       try { await app?.close(); } catch { falhou = true; }
@@ -115,6 +123,10 @@ export async function iniciarApi(): Promise<{ app: FastifyInstance; parar: () =>
       if (pagamentos.cifrador) {
         const amb = ambientePix({ db, relogio, pagamentos });
         pararPix = agendarConciliacaoPix((deveParar) => conciliarCobrancasPix(amb, { deveParar }), registrar);
+        if (conectoresPix.length > 0) {
+          const ambConector = ambienteConector({ db, relogio, pagamentos });
+          pararConectores = agendarConciliacaoPix((deveParar) => conciliarCobrancasConector(ambConector, { deveParar }), registrar);
+        }
         if (amb.oauth) pararOAuth = agendarRenovacaoOAuth((deveParar) => renovarTokensOAuth(amb, { deveParar }), registrar);
       }
       if (configuracao.billingProvider === 'mock') pararCobranca = agendarCobranca(db, billing, relogio, registrar);

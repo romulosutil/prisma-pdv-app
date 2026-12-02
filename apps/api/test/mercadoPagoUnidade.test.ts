@@ -242,8 +242,10 @@ describe('máquina de estados', () => {
     expect(decidirTransicao({ ...base, estado }, p).estado).toBe(esperado);
   });
 
-  it('estorno ou contestação viram alerta sem mudar o estado', () => {
-    expect(decidirTransicao({ ...base, estado: 'paga' }, pedido('refunded', 'refunded'))).toMatchObject({ estado: 'paga', alerta: 'refunded/refunded' });
+  it('estorno total depois de paga vira estornada; estorno parcial, contestação e estorno sem confirmação viram alerta', () => {
+    expect(decidirTransicao({ ...base, estado: 'paga' }, pedido('refunded', 'refunded'))).toMatchObject({ estado: 'estornada', motivo: 'estorno_total', alerta: 'refunded/refunded' });
+    expect(decidirTransicao({ ...base, estado: 'paga' }, pedido('processed', 'partially_refunded'))).toMatchObject({ estado: 'paga', alerta: 'processed/partially_refunded' });
+    expect(decidirTransicao({ ...base, estado: 'estornada' }, pedido('processed', 'accredited'))).toMatchObject({ estado: 'estornada' });
     expect(decidirTransicao({ ...base, estado: 'aguardando' }, pedido('charged_back', 'settled'))).toMatchObject({ estado: 'aguardando', alerta: 'charged_back/settled', motivo: 'estorno_sem_confirmacao' });
   });
 });

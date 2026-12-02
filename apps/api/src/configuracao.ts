@@ -78,6 +78,12 @@ export function lerConfiguracaoPagamentos(env: NodeJS.ProcessEnv): ConfiguracaoP
   return { chave, pagadorEmail: 'test_payer@example.com', sandboxTokenSha256 };
 }
 
+/** `PDV_CONECTORES_PIX`: nomes separados por vírgula (ex.: `asaas,picpay,pagbank`). Vazio por padrão = nenhum conector. */
+export function lerConectoresPix(env: NodeJS.ProcessEnv): string[] {
+  const nomes = (env.PDV_CONECTORES_PIX ?? '').split(',').map((n) => n.trim().toLowerCase()).filter((n) => n !== '');
+  return [...new Set(nomes)];
+}
+
 export interface ConfiguracaoOAuthMercadoPago {
   clientId: string;
   clientSecret: string;

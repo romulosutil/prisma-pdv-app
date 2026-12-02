@@ -17,6 +17,7 @@ import { PgTable } from 'drizzle-orm/pg-core';
 import { abrirPglite, abrirPostgres, type Conexao, type Db } from '../src/db/conexao';
 import type { FonteEan } from '../src/fontes/fonte';
 import type { ConfigPagamentos } from '../src/deps';
+import type { ConectorPix } from '../src/pagamentos/conectores/tipos';
 import * as schema from '../src/db/schema';
 import { criarApp } from '../src/servidor';
 
@@ -65,13 +66,16 @@ export async function criarAmbiente(
   billing?: (mock: MockBillingProvider) => BillingProvider,
   fontesEan: FonteEan[] = [],
   orcamentoEanMs?: number,
-  extrasEan: { timeoutPorFonteEanMs?: number; cacheNegativoEanMs?: number; pagamentos?: ConfigPagamentos } = {},
+  extrasEan: { timeoutPorFonteEanMs?: number; cacheNegativoEanMs?: number; pagamentos?: ConfigPagamentos; conectoresPix?: readonly ConectorPix[] } = {},
 ): Promise<Ambiente> {
   await conexao.db.execute(sql.raw(`truncate table ${TABELAS} restart identity cascade`));
   const relogio = new RelogioFalso(INICIO);
   const mock = new MockBillingProvider();
   const provider = billing ? billing(mock) : mock;
-  const app = await criarApp({ db: conexao.db, relogio, billing: provider, fontesEan, orcamentoEanMs, ...extrasEan });
+  const { conectoresPix, ...demais } = extrasEan;
+  // `conectoresPix` injeta os conectores (ex.: o simulado) na configuração de pagamentos informada.
+  const pagamentos = conectoresPix && demais.pagamentos ? { ...demais.pagamentos, conectoresPix } : demais.pagamentos;
+  const app = await criarApp({ db: conexao.db, relogio, billing: provider, fontesEan, orcamentoEanMs, ...demais, pagamentos });
   return { app, db: conexao.db, relogio, billing: provider, mock, fechar: () => app.close() };
 }
 

@@ -8,7 +8,7 @@ import { TelaBase } from '@/componentes/TelaBase';
 import { Texto } from '@/componentes/Texto';
 import { cores } from '@/tema';
 import { falarDinheiro } from '@/util/dinheiroFalado';
-import { NOME_PROVEDOR, ehProvedor } from './rotulos';
+import { NOME_PROVEDOR, ehProvedorPix } from './rotulos';
 import { useCobranca } from './useCobranca';
 
 export function TelaPixPago() {
@@ -24,7 +24,7 @@ export function TelaPixPago() {
     return <Redirect href="/pagar" />;
   }
 
-  const nomeProvedor = ehProvedor(params.provedor) ? NOME_PROVEDOR[params.provedor] : 'Pix';
+  const nomeProvedor = ehProvedorPix(params.provedor) ? NOME_PROVEDOR[params.provedor] : 'Pix';
 
   return (
     <TelaBase

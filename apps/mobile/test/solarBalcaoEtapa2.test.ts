@@ -27,7 +27,7 @@ vi.mock('react-native', async () => {
 });
 
 vi.mock('expo-clipboard', () => ({ setStringAsync: vi.fn().mockResolvedValue(undefined) }));
-vi.mock('expo-router', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }) }));
+vi.mock('expo-router', () => ({ useLocalSearchParams: () => ({}), useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }) }));
 vi.mock('@/tema', () => ({
   cores: {
     bg: '#FFF',
@@ -177,6 +177,7 @@ describe('Etapa 2 Solar Balcão, Cartão identificado e Google Play Billing', ()
     const chipIp = renderer.root.findAllByType('chip' as any).find((c) => c.props.rotulo === 'InfinitePay')!;
     await act(async () => chipIp.props.onPress());
     await act(async () => renderer.root.findByType('segmentado' as any).props.onChange('tap'));
+    await act(async () => renderer.root.findAllByType('botao' as any).find((b) => b.props.rotulo === 'Já cobrei, digitar NSU')!.props.onPress());
     const campoTapNsu = renderer.root
       .findAllByType('campo' as any)
       .find((c) => c.props.rotulo.includes('InfiniteTap'))!;

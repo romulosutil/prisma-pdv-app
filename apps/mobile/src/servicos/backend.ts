@@ -5,9 +5,16 @@ import type {
   AssinaturaRes,
   Caixa,
   CobrancaPix,
+  ResultadoEstornoCobranca,
   ConectarInfinitePayReq,
   ConectarMercadoPagoReq,
   ConexaoInfinitePay,
+  ConexaoProvedorPix,
+  ConexoesProvedorPix,
+  ProvedorConectorPix,
+  ConectarAsaasReq,
+  ConectarPicPayReq,
+  ConectarPagBankReq,
   ConexaoMercadoPago,
   ConfiguracaoCobrancaRes,
   ConfirmarCompraPlayReq,
@@ -110,6 +117,9 @@ export function mensagemDeErro(erro: unknown): string {
 export type Perfil = z.infer<typeof PerfilResSchema>;
 export type Aparelhos = z.infer<typeof AparelhosResSchema>;
 
+/** Corpo de conexão de um provedor Pix (credencial do lojista; nunca volta em resposta). */
+export type ReqConexaoPix = ConectarAsaasReq | ConectarPicPayReq | ConectarPagBankReq;
+
 export interface Backend {
   pedirCodigoCadastro?(email: string, aparelhoId: string): Promise<{ desafioId: string }>;
   verificarCadastro?(req: Pick<CriarContaReq, 'email' | 'documento' | 'aparelhoId' | 'desafioCadastroId' | 'codigoCadastro'>): Promise<void>;
@@ -164,7 +174,12 @@ export interface Backend {
   obterConexaoInfinitePay?(): Promise<ConexaoInfinitePay>;
   conectarInfinitePay?(req: ConectarInfinitePayReq): Promise<ConexaoInfinitePay>;
   desconectarInfinitePay?(): Promise<void>;
+  listarConexoesPix?(): Promise<ConexoesProvedorPix>;
+  conectarProvedorPix?(provedor: ProvedorConectorPix, req: ReqConexaoPix): Promise<ConexaoProvedorPix>;
+  desconectarProvedorPix?(provedor: ProvedorConectorPix): Promise<void>;
   criarCobrancaIntegrada?(req: CriarCobrancaPixReq): Promise<CobrancaPix>;
   acompanharCobrancaIntegrada?(id: string): Promise<CobrancaPix>;
   cancelarCobrancaIntegrada?(id: string): Promise<CobrancaPix>;
+  /** Só o dono. Sem `valorCentavos`, estorno total. */
+  estornarCobranca?(id: string, req?: { valorCentavos?: number }): Promise<ResultadoEstornoCobranca>;
 }

@@ -166,14 +166,14 @@ export class VendasRepo extends Persistido<EstadoVendas> {
     return venda;
   }
 
-  async cancelar(id: string, motivo = 'Cancelamento solicitado pelo operador'): Promise<Venda> {
+  async cancelar(id: string, motivo = 'Cancelamento solicitado pelo operador', estorno: NonNullable<Venda['cancelamento']>['estorno'] = 'nao_realizado'): Promise<Venda> {
     this.contexto.autorizarCancelamento?.();
     let resultado: Venda | undefined;
     await this.modificar((atual) => {
       const venda = atual.vendas.find((v) => v.id === id);
       if (!venda) throw new ErroDeDominio('venda_inexistente', 'Venda não encontrada.');
       if (venda.status === 'cancelada') { resultado = venda; return atual; }
-      resultado = { ...venda, status: 'cancelada', cancelamento: { id: this.amb.novoId(), em: this.amb.relogio.agora().toISOString(), operadorId: this.contexto.sessao().operadorId, motivo, estorno: 'nao_realizado' } };
+      resultado = { ...venda, status: 'cancelada', cancelamento: { id: this.amb.novoId(), em: this.amb.relogio.agora().toISOString(), operadorId: this.contexto.sessao().operadorId, motivo, estorno } };
       return { ...atual, vendas: atual.vendas.map((v) => v.id === id ? resultado! : v) };
     });
     return resultado!;

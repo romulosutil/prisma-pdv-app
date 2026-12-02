@@ -1,4 +1,4 @@
-import { OpcoesRelatorioSchema, ComandoGestaoSchema, ClienteSchema, EstoqueResSchema, EventoFiadoSchema, FiadoResSchema, FiltrosRelatorioSchema, LojaSchema, RelatorioSchema, type ComandoGestao, type FiltrosRelatorio } from '@pdv/shared';
+import { EstornoCobrancaReqSchema, ResultadoEstornoCobrancaSchema, type ResultadoEstornoCobranca, OpcoesRelatorioSchema, ComandoGestaoSchema, ClienteSchema, EstoqueResSchema, EventoFiadoSchema, FiadoResSchema, FiltrosRelatorioSchema, LojaSchema, RelatorioSchema, type ComandoGestao, type FiltrosRelatorio } from '@pdv/shared';
 import {
   AssinaturaResSchema,
   CaixaSchema, PainelCaixasSchema, ReservarCaixaReqSchema, OperacaoCaixaReqSchema, AutorizarTransferenciaReqSchema, TrocarAparelhoCaixaReqSchema,
@@ -6,6 +6,10 @@ import {
   ConectarInfinitePayReqSchema,
   ConectarMercadoPagoReqSchema,
   ConexaoInfinitePaySchema,
+  ConexaoProvedorPixSchema,
+  ConexoesProvedorPixSchema,
+  ProvedorConectorPixSchema,
+  SCHEMAS_CONEXAO_PIX,
   ConexaoMercadoPagoSchema,
   ConfiguracaoCobrancaResSchema,
   ConfirmarCompraPlayReqSchema,
@@ -28,6 +32,9 @@ import {
   type ConectarInfinitePayReq,
   type ConectarMercadoPagoReq,
   type ConexaoInfinitePay,
+  type ConexaoProvedorPix,
+  type ConexoesProvedorPix,
+  type ProvedorConectorPix,
   type ConexaoMercadoPago,
   type ConfiguracaoCobrancaRes,
   type ConfirmarCompraPlayReq,
@@ -45,7 +52,7 @@ import {
 } from '@pdv/shared';
 import { z, type ZodType } from 'zod';
 import { SolicitacaoSuporteSchema, SolicitarSuporteSchema, type SolicitarSuporte } from '@pdv/shared';
-import { ErroBackend, type Backend, type CodigoErroBackend } from './backend';
+import { ErroBackend, type Backend, type CodigoErroBackend, type ReqConexaoPix } from './backend';
 import { registrarHttp } from '@/telemetria/registro';
 
 const TEMPO_LIMITE_MS = 15_000;
@@ -267,6 +274,23 @@ export class BackendHttp implements Backend {
     await this.chamar('DELETE', '/pagamentos/infinitepay/conexao', null, { espera204: true });
   }
 
+  listarConexoesPix(): Promise<ConexoesProvedorPix> {
+    return this.chamar('GET', '/pagamentos/conexoes', ConexoesProvedorPixSchema, {});
+  }
+
+  /** A credencial vai só neste corpo; a resposta nunca a devolve. */
+  async conectarProvedorPix(provedor: ProvedorConectorPix, req: ReqConexaoPix): Promise<ConexaoProvedorPix> {
+    const id = ProvedorConectorPixSchema.parse(provedor);
+    return this.chamar('PUT', `/pagamentos/conexoes/${id}`, ConexaoProvedorPixSchema, {
+      corpo: SCHEMAS_CONEXAO_PIX[id].parse(req),
+    });
+  }
+
+  async desconectarProvedorPix(provedor: ProvedorConectorPix): Promise<void> {
+    const id = ProvedorConectorPixSchema.parse(provedor);
+    await this.chamar('DELETE', `/pagamentos/conexoes/${id}`, null, { espera204: true });
+  }
+
   criarCobrancaIntegrada(req: CriarCobrancaPixReq): Promise<CobrancaPix> {
     return this.chamar('POST', '/pagamentos/cobrancas', CobrancaPixSchema, {
       corpo: CriarCobrancaPixReqSchema.parse(req),
@@ -281,6 +305,14 @@ export class BackendHttp implements Backend {
   cancelarCobrancaIntegrada(id: string): Promise<CobrancaPix> {
     z.uuid().parse(id);
     return this.chamar('POST', `/pagamentos/cobrancas/${encodeURIComponent(id)}/cancelar`, CobrancaPixSchema, {});
+  }
+
+  /** Só o dono. Sem `valorCentavos`, estorno total. O servidor responde `status` e a cobrança atualizada. */
+  estornarCobranca(id: string, req: { valorCentavos?: number } = {}): Promise<ResultadoEstornoCobranca> {
+    z.uuid().parse(id);
+    return this.chamar('POST', `/pagamentos/cobrancas/${encodeURIComponent(id)}/estornar`, ResultadoEstornoCobrancaSchema, {
+      corpo: EstornoCobrancaReqSchema.parse(req),
+    });
   }
 
   private async chamar<T>(metodo: string, caminho: string, schema: ZodType<T> | null, opcoes: OpcoesChamada): Promise<T> {
@@ -364,6 +396,12 @@ const MENSAGENS_PAGAMENTO_CONFLITO = new Set([
   'compra_pendente',
   'compra_nao_ativa',
   'token_em_outra_conta',
+  'picpay_comprador_nao_configurado',
+  'cobranca_nao_paga',
+  'estorno_recusado',
+  'estorno_indisponivel',
+  'estorno_indisponivel_infinitepay',
+  'mercadopago_reautorizar',
 ]);
 
 function erroDaResposta(status: number, corpo: unknown): ErroBackend {

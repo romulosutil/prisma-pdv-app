@@ -80,7 +80,8 @@ export function lerConfiguracaoPagamentos(env: NodeJS.ProcessEnv): ConfiguracaoP
 
 /** `PDV_CONECTORES_PIX`: nomes separados por vírgula (ex.: `asaas,picpay,pagbank`). Vazio por padrão = nenhum conector. */
 export function lerConectoresPix(env: NodeJS.ProcessEnv): string[] {
-  const nomes = (env.PDV_CONECTORES_PIX ?? '').split(',').map((n) => n.trim().toLowerCase()).filter((n) => n !== '');
+  const bruto: string = String(env.PDV_CONECTORES_PIX ?? '');
+  const nomes: string[] = bruto.split(',').map((n: string) => n.trim().toLowerCase()).filter((n: string) => n !== '');
   return [...new Set(nomes)];
 }
 

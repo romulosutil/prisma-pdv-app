@@ -31,7 +31,7 @@ import type { MotivoEntregaCodigo } from '../email/tiposEntrega';
 
 // `satisfies` mantém as listas alinhadas com o contrato (o enum do drizzle exige uma tupla).
 // Coluna `text` com enum só no TypeScript: novas fontes não exigem migração.
-const FONTES_CATALOGO = ['proprio', 'open_food_facts', 'open_beauty_facts', 'open_products_facts', 'upcitemdb'] as const satisfies readonly FonteCatalogo[];
+const FONTES_CATALOGO = ['proprio', 'open_food_facts', 'open_beauty_facts', 'open_products_facts', 'seu_negocio_na_nuvem', 'upcitemdb'] as const satisfies readonly FonteCatalogo[];
 const CONFIANCAS_CATALOGO = ['confirmada', 'externa'] as const satisfies readonly ConfiancaCatalogo[];
 
 const instante = (nome: string) => timestamp(nome, { withTimezone: true, mode: 'date' });

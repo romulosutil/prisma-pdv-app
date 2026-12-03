@@ -53,6 +53,17 @@ describe('classificarProduto', () => {
     expect(classificarProduto({ nome: 'Pasta de amendoim Dr. Peanut', categoriaFonte: 'en:peanut-butters' })).toBe('Mercearia');
   });
 
+  it('álcool de limpeza/higiene não cai em bebida, e bebida continua bebida', () => {
+    expect(classificarProduto({ nome: 'ALCOOL EM GEL CRISTAL 500G' })).toBe('Álcool e álcool em gel');
+    expect(classificarProduto({ nome: 'Álcool 70% líquido 1L' })).toBe('Álcool e álcool em gel');
+    expect(classificarProduto({ nome: 'Hand Sanitizer Gel 200ml' })).toBe('Álcool e álcool em gel');
+    expect(classificarProduto({ nome: 'Cerveja Skol lata' })).toBe('Bebida alcoólica');
+    expect(classificarProduto({ nome: 'Cerveja sem álcool 350ml' })).toBe('Bebida alcoólica');
+    expect(classificarProduto({ nome: 'Vodka' })).toBe('Bebida alcoólica');
+    expect(classificarProduto({ nome: 'Bebida alcoólica mista' })).toBe('Bebida alcoólica');
+    expect(classificarProduto({ nome: 'X', categoriaFonte: 'en:alcoholic-beverages' })).toBe('Bebida alcoólica');
+  });
+
   it('fallbacks pela categoria da fonte', () => {
     expect(classificarProduto({ nome: 'Produto X', categoriaFonte: 'Health & Beauty > Personal Care > Cosmetics' })).toBe('Higiene pessoal');
     expect(classificarProduto({ nome: 'Produto X', categoriaFonte: 'en:groceries' })).toBe('Mercearia');

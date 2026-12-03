@@ -39,8 +39,8 @@ export const ProdutoSchema = z.object({
 });
 export type Produto = z.infer<typeof ProdutoSchema>;
 
-/** Fontes gratuitas (a UPCitemdb sem chave, no plano de testes). As três "Open … Facts" são o mesmo banco do Open Food Facts (ODbL). */
-export const FonteCatalogoSchema = z.enum(['proprio', 'open_food_facts', 'open_beauty_facts', 'open_products_facts', 'upcitemdb']);
+/** Fontes gratuitas (a UPCitemdb sem chave, no plano de testes; a Seu Negócio na Nuvem é uma API brasileira de descrição fiscal). As três "Open … Facts" são o mesmo banco do Open Food Facts (ODbL). */
+export const FonteCatalogoSchema = z.enum(['proprio', 'open_food_facts', 'open_beauty_facts', 'open_products_facts', 'seu_negocio_na_nuvem', 'upcitemdb']);
 export type FonteCatalogo = z.infer<typeof FonteCatalogoSchema>;
 export const ConfiancaCatalogoSchema = z.enum(['confirmada', 'externa']);
 export type ConfiancaCatalogo = z.infer<typeof ConfiancaCatalogoSchema>;
@@ -54,7 +54,7 @@ export const AtribuicaoCatalogoSchema = z.object({
 });
 export type AtribuicaoCatalogo = z.infer<typeof AtribuicaoCatalogoSchema>;
 
-const PROJETOS_OPEN_FACTS: Record<Exclude<FonteCatalogo, 'proprio' | 'upcitemdb'>, { nome: string; host: string }> = {
+const PROJETOS_OPEN_FACTS: Record<Exclude<FonteCatalogo, 'proprio' | 'upcitemdb' | 'seu_negocio_na_nuvem'>, { nome: string; host: string }> = {
   open_food_facts: { nome: 'Open Food Facts', host: 'world.openfoodfacts.org' },
   open_beauty_facts: { nome: 'Open Beauty Facts', host: 'world.openbeautyfacts.org' },
   open_products_facts: { nome: 'Open Products Facts', host: 'world.openproductsfacts.org' },
@@ -63,6 +63,9 @@ const PROJETOS_OPEN_FACTS: Record<Exclude<FonteCatalogo, 'proprio' | 'upcitemdb'
 /** Atribuição de um item do catálogo; `null` para o catálogo próprio (nome confirmado pelas lojas). */
 export function atribuicaoCatalogo(fonte: FonteCatalogo, ean: string): AtribuicaoCatalogo | null {
   if (fonte === 'proprio') return null;
+  if (fonte === 'seu_negocio_na_nuvem') {
+    return { texto: 'Dados da API de Produtos Seu Negócio na Nuvem', licenca: 'Uso gratuito declarado pelo serviço', url: 'https://api-produtos.seunegocionanuvem.com.br/' };
+  }
   if (fonte === 'upcitemdb') {
     return { texto: 'Dados do UPCitemdb', licenca: 'Termos de uso UPCitemdb', url: `https://www.upcitemdb.com/upc/${encodeURIComponent(ean)}` };
   }

@@ -1,5 +1,6 @@
 import type { FonteCatalogo } from '@pdv/shared';
 import { userAgentDasFontes, type DadosEan, type FonteEan, type ResultadoFonte } from './fonte';
+import { criarSeuNegocioNaNuvem } from './seuNegocioNaNuvem';
 import { criarUpcItemDb } from './upcItemDb';
 
 type Buscar = typeof fetch;
@@ -9,7 +10,7 @@ type Buscar = typeof fetch;
  * ODbL (atribuição obrigatória, ver `atribuicaoCatalogo`), leitura sem chave e `User-Agent` identificado.
  */
 interface ProjetoOpenFacts {
-  id: Exclude<FonteCatalogo, 'proprio' | 'upcitemdb'>;
+  id: Exclude<FonteCatalogo, 'proprio' | 'upcitemdb' | 'seu_negocio_na_nuvem'>;
   host: string;
   nome: string;
   /** Só o OFF guarda a URL da imagem (comportamento já homologado); as novas fontes ficam em nome/marca/conteúdo. */
@@ -109,5 +110,17 @@ export const openProductsFacts: FonteEan = criarOpenProductsFacts();
 /** UPCitemdb: base mundial (eletrônicos, higiene, bazar) que cobre o que as Open Facts não têm. Sempre a última. */
 export const upcItemDb: FonteEan = criarUpcItemDb();
 
-/** Cascata gratuita padrão da API (o catálogo próprio vem sempre antes, no serviço). */
-export const fontesEanGratuitas: FonteEan[] = [openFoodFacts, openBeautyFacts, openProductsFacts, upcItemDb];
+/** Seu Negócio na Nuvem: API brasileira gratuita (descrição fiscal), antes da UPCitemdb por ser rápida e sem cota diária. */
+export const seuNegocioNaNuvem: FonteEan = criarSeuNegocioNaNuvem();
+
+/**
+ * Monta a cascata gratuita (o catálogo próprio vem sempre antes, no serviço). `PDV_FONTE_SNN=off` retira a
+ * Seu Negócio na Nuvem (se o serviço sair do ar ou pedir a retirada); por padrão ela fica ligada.
+ */
+export function montarFontesEanGratuitas(env: NodeJS.ProcessEnv = process.env): FonteEan[] {
+  const snn = env.PDV_FONTE_SNN?.trim().toLowerCase() === 'off' ? [] : [seuNegocioNaNuvem];
+  return [openFoodFacts, openBeautyFacts, openProductsFacts, ...snn, upcItemDb];
+}
+
+/** Cascata gratuita padrão da API. */
+export const fontesEanGratuitas: FonteEan[] = montarFontesEanGratuitas();

@@ -42,7 +42,9 @@ const REGRAS: readonly Regra[] = [
   { rotulo: 'Sabonete', padrao: /\b(sabonetes?|body wash|bar soaps?|soaps?)\b/ },
   { rotulo: 'Desinfetante e limpeza', padrao: /\b(desinfetantes?|limpadores?|limpa \w+|multiuso|agua sanitaria|cloro|alvejantes?|bleach|disinfectants?|cleaners?|cleaning|household cleaning)\b/ },
   { rotulo: 'Pilhas e baterias', padrao: /\b(pilhas?|baterias?|batter(y|ies))\b/ },
-  { rotulo: 'Bebida alcoólica', padrao: /\b(cervejas?|beers?|vinhos?|wines?|vodkas?|whisk(e)?y|cachacas?|gin|rum|licor(es)?|liquors?|espumantes?|champagne|alcoholic)\b/ },
+  // Álcool de limpeza/higiene antes da bebida; bebida (cerveja, vodka…) ou "sem álcool" não entra aqui.
+  { rotulo: 'Álcool e álcool em gel', padrao: /^(?!.*\b(cervejas?|beers?|vinhos?|wines?|vodkas?|whisk(e)?y|cachacas?|gin|rum|licor(es)?|liquors?|espumantes?|champagne|alcoholic)\b)(?!.*\b(sem|zero|0) alcool\b).*\b(alcool|alcohol gel|hand sanitizers?)\b/ },
+  { rotulo: 'Bebida alcoólica', padrao: /\b(cervejas?|beers?|vinhos?|wines?|vodkas?|whisk(e)?y|cachacas?|gin|rum|licor(es)?|liquors?|espumantes?|champagne|alcoholic|alcoolic[oa]s?)\b/ },
   { rotulo: 'Refrigerante', padrao: /\b(refrigerantes?|sodas?|colas?|soft drinks?|guarana|energeticos?|energy drinks?|carbonated)\b/ },
   { rotulo: 'Suco', padrao: /\b(sucos?|juices?|nectar|nectares|refrescos?|agua de coco|coconut water)\b/ },
   { rotulo: 'Água', padrao: /^agua\b|\b(agua mineral|agua (com|sem) gas|mineral water|bottled water|sparkling water|spring water|waters)\b/ },

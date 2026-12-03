@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { atribuicaoCatalogo, ConfirmarEanReqSchema, normalizarEan, ProdutoCatalogoSchema, validarEan } from '../src';
+import { atribuicaoCatalogo, AtribuicaoCatalogoSchema, ConfirmarEanReqSchema, normalizarEan, ProdutoCatalogoSchema, validarEan } from '../src';
 
 const VALIDOS = ['7896009765148', '7891000100103', '8843163765148', '7890000000017'];
 
@@ -87,6 +87,16 @@ describe('ProdutoCatalogoSchema', () => {
     for (const url of ['javascript:alert(1)', 'intent://x#Intent;end', 'http://world.openfoodfacts.org/product/1']) {
       expect(ProdutoCatalogoSchema.safeParse({ ...base, atribuicao: { texto: 'x', licenca: 'y', url } }).success).toBe(false);
     }
+  });
+
+  it('Seu Negócio na Nuvem: atribuição com https', () => {
+    const a = atribuicaoCatalogo('seu_negocio_na_nuvem', base.ean);
+    expect(a).toEqual({
+      texto: 'Dados da API de Produtos Seu Negócio na Nuvem',
+      licenca: 'Uso gratuito declarado pelo serviço',
+      url: 'https://api-produtos.seunegocionanuvem.com.br/',
+    });
+    expect(AtribuicaoCatalogoSchema.safeParse(a).success).toBe(true);
   });
 
   it('UPCitemdb: atribuição com link da página do código e categoria opcional', () => {

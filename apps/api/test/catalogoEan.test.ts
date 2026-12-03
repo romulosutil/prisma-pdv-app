@@ -4,7 +4,7 @@ import { atribuicaoCatalogo, EMAIL_CONTATO, ProdutoCatalogoSchema, validarEan, t
 import type { Conexao } from '../src/db/conexao';
 import { catalogoEan } from '../src/db/schema';
 import type { DadosEan, FonteEan, ResultadoFonte } from '../src/fontes/fonte';
-import { criarOpenBeautyFacts, criarOpenFoodFacts, criarOpenProductsFacts, fontesEanGratuitas } from '../src/fontes/openFoodFacts';
+import { criarOpenBeautyFacts, criarOpenFoodFacts, criarOpenProductsFacts, fontesEanGratuitas, montarFontesEanGratuitas } from '../src/fontes/openFoodFacts';
 import { abrirBanco, chamar, criarAmbiente, criarConta, type Ambiente } from './ajuda';
 
 /** Completa 12 dígitos com o verificador GS1 (EAN-13). */
@@ -373,8 +373,35 @@ describe('fonte Open Food Facts', () => {
 describe('cascata de fontes gratuitas', () => {
   const nunca = () => new Promise<ResultadoFonte>(() => undefined);
 
-  it('a ordem padrão é Open Food Facts → Open Beauty Facts → Open Products Facts → UPCitemdb', () => {
-    expect(fontesEanGratuitas.map((f) => f.id)).toEqual(['open_food_facts', 'open_beauty_facts', 'open_products_facts', 'upcitemdb']);
+  it('a ordem padrão é Open Food Facts → Open Beauty Facts → Open Products Facts → Seu Negócio na Nuvem → UPCitemdb', () => {
+    expect(fontesEanGratuitas.map((f) => f.id)).toEqual(['open_food_facts', 'open_beauty_facts', 'open_products_facts', 'seu_negocio_na_nuvem', 'upcitemdb']);
+  });
+
+  it('PDV_FONTE_SNN=off retira a Seu Negócio na Nuvem da cascata', () => {
+    expect(montarFontesEanGratuitas({ PDV_FONTE_SNN: 'off' }).map((f) => f.id)).toEqual(['open_food_facts', 'open_beauty_facts', 'open_products_facts', 'upcitemdb']);
+    expect(montarFontesEanGratuitas({ PDV_FONTE_SNN: 'on' }).map((f) => f.id)).toContain('seu_negocio_na_nuvem');
+  });
+
+  it('OFF "product not found" → Seu Negócio na Nuvem acha e a UPCitemdb (cota diária) não é chamada', async () => {
+    const naoAchou = async () => new Response(JSON.stringify({ status: 0, status_verbose: 'product not found' }), { status: 404 });
+    const snn = fonteFalsa(async () => ({ nome: 'Alcool em Gel Cristal 500g', marca: null, conteudo: '500 g', imagemUrl: null, categoriaFonte: null }), 'seu_negocio_na_nuvem');
+    const upc = fonteFalsa(async () => DADOS, 'upcitemdb');
+    const { loja1 } = await iniciar([criarOpenFoodFacts(naoAchou), snn.fonte, upc.fonte]);
+    const res = await consultar(loja1.token);
+    expect(res.corpo).toMatchObject({ nome: 'Alcool em Gel Cristal 500g', fonte: 'seu_negocio_na_nuvem', categoria: 'Álcool e álcool em gel', conteudo: '500 g', imagemUrl: null });
+    expect(res.corpo.atribuicao).toMatchObject({ texto: 'Dados da API de Produtos Seu Negócio na Nuvem', url: 'https://api-produtos.seunegocionanuvem.com.br/' });
+    expect(snn.chamadas).toHaveLength(1);
+    expect(upc.chamadas).toHaveLength(0);
+  });
+
+  it('se a Seu Negócio na Nuvem não acha, a UPCitemdb é consultada', async () => {
+    const naoAchou = async () => new Response(JSON.stringify({ status: 0, status_verbose: 'product not found' }), { status: 404 });
+    const snn = fonteFalsa(async () => null, 'seu_negocio_na_nuvem');
+    const upc = fonteFalsa(async () => ({ ...DADOS, nome: 'Gillette Prestobarba 3' }), 'upcitemdb');
+    const { loja1 } = await iniciar([criarOpenFoodFacts(naoAchou), snn.fonte, upc.fonte]);
+    expect((await consultar(loja1.token)).corpo).toMatchObject({ nome: 'Gillette Prestobarba 3', fonte: 'upcitemdb' });
+    expect(snn.chamadas).toHaveLength(1);
+    expect(upc.chamadas).toHaveLength(1);
   });
 
   it('segue a ordem, para na primeira resposta útil e grava fonte e atribuição', async () => {

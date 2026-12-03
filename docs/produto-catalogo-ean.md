@@ -27,12 +27,17 @@ O reconhecimento só **acelera o cadastro**. Venda e cadastro funcionam sem ele:
 | 2 | **Open Food Facts** | Grátis e aberta (exige `User-Agent` identificado) | Boa em alimentos e bebidas de marca; fraca em limpeza, bazar e marcas regionais | Segunda consulta |
 | 2b | **Open Beauty Facts** (`world.openbeautyfacts.org`) | Grátis, sem chave, mesma API e mesmo banco/licença (ODbL) do OFF | Higiene e cosméticos; dados esparsos (muitos registros sem nome) | Terceira consulta (17/11/2026) |
 | 2c | **Open Products Facts** (`world.openproductsfacts.org`) | Idem | Limpeza, bazar e outros não alimentícios; esparsa | Quarta consulta (17/11/2026) |
+| 2d | **UPCitemdb** (`api.upcitemdb.com/prod/trial/lookup`) | Grátis sem chave (cerca de 100/dia por IP; rajada curta dá 429). Plano pago opcional por `PDV_UPCITEMDB_KEY` | Mundial; boa em marcas internacionais (barbear, higiene, eletrônicos); fraca em EAN 789 regional | Última consulta (02/12/2026). Grava nome, marca, conteúdo e categoria, sem imagem. Disjuntor: cota diária esgotada até a meia-noite UTC; rajada, 60 s |
 
 Cascata gratuita (17/11/2026): timeout total de 2 s e 1,2 s por fonte; para na primeira resposta com nome; falha de uma fonte não impede as seguintes. O 404 "found with a different product type: X" do banco compartilhado faz o servidor pular direto para a base certa. EAN que nenhuma fonte conhece fica 10 min em cache negativo (em memória, por instância; falha/timeout não entra). As novas fontes gravam só nome, marca e conteúdo (sem imagem). A resposta traz `atribuicao` (texto, `ODbL-1.0`, link da página do produto) para fontes ODbL; `null` no catálogo próprio.
 | 3 | **Cosmos (Bluesoft)** | **Só plano pago.** Pelos Termos de Uso, o acesso gratuito à API foi desativado em 01/10/2026 e o período de teste não inclui consultas. Cada requisição (e cada página) conta na franquia diária do plano. Preços e franquias: `cosmos.bluesoft.com.br/api-pricings` (conferir no navegador) | A mais completa do varejo brasileiro | Avaliar somente se a cobertura medida de 1 e 2 justificar; não contratado |
 | — | GS1 Brasil | Contrato | Oficial | Avaliar depois, se a qualidade de 2 e 3 não bastar |
 
 O resultado de qualquer fonte externa é gravado no catálogo próprio. Assim cada código é pago no máximo uma vez.
+
+**Tipo do produto (02/12/2026).** Cada sugestão traz `categoria`, um rótulo em português de uma lista fechada (ex.: "Aparelho de barbear", "Detergente", "Refrigerante"). O rótulo é deduzido pela função `classificarProduto` (`packages/shared/src/categoriaProduto.ts`) a partir do nome e da categoria da fonte (taxonomia do UPCitemdb ou `categories_tags` das Open Facts). Serve como dica ao operador, não como classificação fiscal.
+
+**Fonte oficial do governo avaliada (02/12/2026, não implementada).** O Cadastro Centralizado de GTIN da SEFAZ (webservice `ccgConsGTIN` da SVRS, NT 2022.001) devolve descrição, NCM e CEST. Ele exige certificado ICP-Brasil em TLS mútuo de um CNPJ/CPF emitente de NF-e/NFC-e (do contrário, retorna cStat 9493). Só aceita prefixos 789/790 (estrangeiro: 9492), e a marca pode não autorizar a publicação (9496). Fica como conector opcional por loja, quando houver certificado. A tabela oficial de NCM (Siscomex, JSON público de cerca de 3 MB) pode traduzir NCM em descrição (ex.: 8212.10.20, "Navalhas e aparelhos, de barbear").
 
 ## 4. Arquitetura (App e Desktop iguais)
 

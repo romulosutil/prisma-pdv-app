@@ -1,0 +1,1 @@
+ALTER TABLE "catalogo_ean" ADD COLUMN "categoria" text;

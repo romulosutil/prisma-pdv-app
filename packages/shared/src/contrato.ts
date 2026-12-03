@@ -39,8 +39,8 @@ export const ProdutoSchema = z.object({
 });
 export type Produto = z.infer<typeof ProdutoSchema>;
 
-/** Só fontes gratuitas e sem chave. As três "Open … Facts" são o mesmo banco do Open Food Facts (ODbL). */
-export const FonteCatalogoSchema = z.enum(['proprio', 'open_food_facts', 'open_beauty_facts', 'open_products_facts']);
+/** Fontes gratuitas (a UPCitemdb sem chave, no plano de testes). As três "Open … Facts" são o mesmo banco do Open Food Facts (ODbL). */
+export const FonteCatalogoSchema = z.enum(['proprio', 'open_food_facts', 'open_beauty_facts', 'open_products_facts', 'upcitemdb']);
 export type FonteCatalogo = z.infer<typeof FonteCatalogoSchema>;
 export const ConfiancaCatalogoSchema = z.enum(['confirmada', 'externa']);
 export type ConfiancaCatalogo = z.infer<typeof ConfiancaCatalogoSchema>;
@@ -54,7 +54,7 @@ export const AtribuicaoCatalogoSchema = z.object({
 });
 export type AtribuicaoCatalogo = z.infer<typeof AtribuicaoCatalogoSchema>;
 
-const PROJETOS_OPEN_FACTS: Record<Exclude<FonteCatalogo, 'proprio'>, { nome: string; host: string }> = {
+const PROJETOS_OPEN_FACTS: Record<Exclude<FonteCatalogo, 'proprio' | 'upcitemdb'>, { nome: string; host: string }> = {
   open_food_facts: { nome: 'Open Food Facts', host: 'world.openfoodfacts.org' },
   open_beauty_facts: { nome: 'Open Beauty Facts', host: 'world.openbeautyfacts.org' },
   open_products_facts: { nome: 'Open Products Facts', host: 'world.openproductsfacts.org' },
@@ -63,6 +63,9 @@ const PROJETOS_OPEN_FACTS: Record<Exclude<FonteCatalogo, 'proprio'>, { nome: str
 /** Atribuição de um item do catálogo; `null` para o catálogo próprio (nome confirmado pelas lojas). */
 export function atribuicaoCatalogo(fonte: FonteCatalogo, ean: string): AtribuicaoCatalogo | null {
   if (fonte === 'proprio') return null;
+  if (fonte === 'upcitemdb') {
+    return { texto: 'Dados do UPCitemdb', licenca: 'Termos de uso UPCitemdb', url: `https://www.upcitemdb.com/upc/${encodeURIComponent(ean)}` };
+  }
   const projeto = PROJETOS_OPEN_FACTS[fonte];
   // As bases irmãs também creditam o Open Food Facts (mesmo banco); o próprio OFF não se repete.
   const credito = fonte === 'open_food_facts' ? projeto.nome : `${projeto.nome}, um projeto Open Food Facts`;
@@ -82,6 +85,8 @@ export const ProdutoCatalogoSchema = z.object({
   imagemUrl: z.url().nullable(),
   fonte: FonteCatalogoSchema,
   confianca: ConfiancaCatalogoSchema,
+  /** Tipo do produto em português ("Aparelho de barbear"); ausente nas respostas e no cache antigos: vira `null`. */
+  categoria: z.string().max(100).nullable().default(null),
   /** Ausente nas respostas de APIs anteriores e no cache antigo do aparelho: vira `null`. */
   atribuicao: AtribuicaoCatalogoSchema.nullable().default(null),
 });

@@ -189,6 +189,11 @@ export function FormularioProduto({ produto, sugestao, atalhoInicial = false, da
               <Texto estilo="corpo" cor={cores.ink2}>
                 O nome já veio. Confira e informe o preço.
               </Texto>
+              {sugestao.categoria ? (
+                <Texto estilo="label" cor={cores.ink2}>
+                  {`Tipo identificado: ${sugestao.categoria}`}
+                </Texto>
+              ) : null}
               <AtribuicaoCatalogo atribuicao={sugestao.atribuicao} />
             </View>
           </View>

@@ -1,17 +1,15 @@
-import { EMAIL_CONTATO, type FonteCatalogo } from '@pdv/shared';
-import type { DadosEan, FonteEan, ResultadoFonte } from './fonte';
+import type { FonteCatalogo } from '@pdv/shared';
+import { userAgentDasFontes, type DadosEan, type FonteEan, type ResultadoFonte } from './fonte';
+import { criarUpcItemDb } from './upcItemDb';
 
 type Buscar = typeof fetch;
-
-/** O OFF exige "App/Versão (contato)"; sem `OFF_USER_AGENT`, usa o contato público do produto. */
-const USER_AGENT_PADRAO = `PrismaPDV/0.1 (${EMAIL_CONTATO})`;
 
 /**
  * Bases do projeto Open Food Facts: mesma API (`/api/v2/product/{ean}.json`), mesmo banco, licença
  * ODbL (atribuição obrigatória, ver `atribuicaoCatalogo`), leitura sem chave e `User-Agent` identificado.
  */
 interface ProjetoOpenFacts {
-  id: Exclude<FonteCatalogo, 'proprio'>;
+  id: Exclude<FonteCatalogo, 'proprio' | 'upcitemdb'>;
   host: string;
   nome: string;
   /** Só o OFF guarda a URL da imagem (comportamento já homologado); as novas fontes ficam em nome/marca/conteúdo. */
@@ -55,6 +53,9 @@ async function dicaDo404(res: Response): Promise<ResultadoFonte> {
     const tipo = /different product type:\s*([a-z]+)/i.exec(texto(corpo?.status_verbose) ?? '')?.[1]?.toLowerCase();
     // `Object.hasOwn`, não `in`: "constructor" (herdado do protótipo) não é tipo de produto.
     if (tipo && Object.hasOwn(FONTE_DO_TIPO, tipo)) return { outraFonte: FONTE_DO_TIPO[tipo] ?? null };
+    // "product not found" puro: o banco compartilhado não conhece o código em nenhum tipo. Consultar as
+    // bases irmãs só gastaria o orçamento (≈0,7 s cada) antes da UPCitemdb; a dica sem destino encerra as Open Facts.
+    if (/^product not found$/i.test(texto(corpo?.status_verbose) ?? '')) return { outraFonte: null };
   } catch {
     // Corpo ilegível: continua sendo só "não achei".
   }
@@ -62,14 +63,14 @@ async function dicaDo404(res: Response): Promise<ResultadoFonte> {
 }
 
 function criarFonteOpenFacts(projeto: ProjetoOpenFacts, buscar: Buscar): FonteEan {
-  const campos = ['product_name', 'product_name_pt', 'brands', 'quantity', ...(projeto.comImagem ? ['image_front_small_url'] : [])].join(',');
+  const campos = ['product_name', 'product_name_pt', 'brands', 'quantity', 'categories_tags', ...(projeto.comImagem ? ['image_front_small_url'] : [])].join(',');
   return {
     id: projeto.id,
     async consultar(ean, sinal): Promise<ResultadoFonte> {
       const url = `https://${projeto.host}/api/v2/product/${encodeURIComponent(ean)}.json?fields=${campos}`;
       const res = await buscar(url, {
         signal: sinal,
-        headers: { 'User-Agent': process.env.OFF_USER_AGENT || USER_AGENT_PADRAO, Accept: 'application/json' },
+        headers: { 'User-Agent': userAgentDasFontes(), Accept: 'application/json' },
       });
       // A API devolve 404 (com `status: 0`) para código que não conhece: não é falha, é "não achei".
       if (res.status === 404) return dicaDo404(res);
@@ -87,6 +88,7 @@ function criarFonteOpenFacts(projeto: ProjetoOpenFacts, buscar: Buscar): FonteEa
         marca,
         conteudo: texto(produto.quantity),
         imagemUrl: projeto.comImagem ? apenasHttps(produto.image_front_small_url) : null,
+        categoriaFonte: Array.isArray(produto.categories_tags) ? texto(produto.categories_tags.filter((t) => typeof t === 'string').join(',')) : null,
       };
       return dados;
     },
@@ -104,5 +106,8 @@ export const openFoodFacts: FonteEan = criarOpenFoodFacts();
 export const openBeautyFacts: FonteEan = criarOpenBeautyFacts();
 export const openProductsFacts: FonteEan = criarOpenProductsFacts();
 
+/** UPCitemdb: base mundial (eletrônicos, higiene, bazar) que cobre o que as Open Facts não têm. Sempre a última. */
+export const upcItemDb: FonteEan = criarUpcItemDb();
+
 /** Cascata gratuita padrão da API (o catálogo próprio vem sempre antes, no serviço). */
-export const fontesEanGratuitas: FonteEan[] = [openFoodFacts, openBeautyFacts, openProductsFacts];
+export const fontesEanGratuitas: FonteEan[] = [openFoodFacts, openBeautyFacts, openProductsFacts, upcItemDb];

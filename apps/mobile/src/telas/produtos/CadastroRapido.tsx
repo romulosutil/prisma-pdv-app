@@ -20,6 +20,7 @@ import { EntradaDeValor } from '@/componentes/EntradaDeValor';
 import { formatarEstoque, somenteDigitos } from './logica';
 import { useVoltar } from '@/util/useVoltar';
 import { AtribuicaoCatalogo } from './AtribuicaoCatalogo';
+import { categoriaValida } from './sugestao';
 
 interface Lido {
   ean: string;
@@ -28,6 +29,8 @@ interface Lido {
   nomeSugerido: string;
   /** Crédito da fonte externa do nome sugerido (ODbL); `null` no catálogo próprio. */
   atribuicao: Atribuicao | null;
+  /** Tipo do produto identificado pelo catálogo; `null` sem pista. */
+  categoria: string | null;
 }
 
 /** Atribuição do resultado do catálogo; deriva da fonte quando o cache antigo não a trouxe. */
@@ -59,14 +62,14 @@ export function CadastroRapido() {
       consulta.current?.abort();
       const produto = buscarPorEan(ean);
       const catalogo = buscarNoCatalogo(ean);
-      setLido({ ean, produto, nomeSugerido: catalogo.achou ? catalogo.nome : '', atribuicao: catalogo.achou ? atribuicaoDe(catalogo, ean) : null });
+      setLido({ ean, produto, nomeSugerido: catalogo.achou ? catalogo.nome : '', atribuicao: catalogo.achou ? atribuicaoDe(catalogo, ean) : null, categoria: catalogo.achou ? categoriaValida(catalogo.categoria) : null });
       // Com a API, o que não está no cache local chega logo depois e preenche o nome se o campo ainda estiver vazio.
       if (!produto && !catalogo.achou && catalogoComApi()) {
         const controle = new AbortController();
         consulta.current = controle;
         consultarCatalogo(ean, { sinal: controle.signal })
           .then((r) => {
-            if (r.achou) setLido((atual) => (atual && atual.ean === ean && !atual.nomeSugerido ? { ...atual, nomeSugerido: r.nome, atribuicao: atribuicaoDe(r, ean) } : atual));
+            if (r.achou) setLido((atual) => (atual && atual.ean === ean && !atual.nomeSugerido ? { ...atual, nomeSugerido: r.nome, atribuicao: atribuicaoDe(r, ean), categoria: categoriaValida(r.categoria) } : atual));
           })
           .catch(() => undefined);
       }
@@ -174,7 +177,14 @@ function FolhaRapida({ lido, onConcluir }: { lido: Lido; onConcluir: () => void 
         />
       )}
       {produto || !lido.nomeSugerido ? null : (
-        <AtribuicaoCatalogo atribuicao={lido.atribuicao} />
+        <>
+          {lido.categoria ? (
+            <Texto estilo="label" cor={cores.ink2}>
+              {`Tipo identificado: ${lido.categoria}`}
+            </Texto>
+          ) : null}
+          <AtribuicaoCatalogo atribuicao={lido.atribuicao} />
+        </>
       )}
 
       <EntradaDeValor

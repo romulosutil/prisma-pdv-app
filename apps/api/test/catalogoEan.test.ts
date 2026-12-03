@@ -1,6 +1,8 @@
+import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { atribuicaoCatalogo, EMAIL_CONTATO, ProdutoCatalogoSchema, validarEan, type FonteCatalogo } from '@pdv/shared';
 import type { Conexao } from '../src/db/conexao';
+import { catalogoEan } from '../src/db/schema';
 import type { DadosEan, FonteEan, ResultadoFonte } from '../src/fontes/fonte';
 import { criarOpenBeautyFacts, criarOpenFoodFacts, criarOpenProductsFacts, fontesEanGratuitas } from '../src/fontes/openFoodFacts';
 import { abrirBanco, chamar, criarAmbiente, criarConta, type Ambiente } from './ajuda';
@@ -14,7 +16,7 @@ function ean13(base: string): string {
 
 const EAN = ean13('789100010010');
 const OUTRO_EAN = ean13('789200020020');
-const CAMPOS = ['ean', 'nome', 'marca', 'conteudo', 'imagemUrl', 'fonte', 'confianca', 'atribuicao'];
+const CAMPOS = ['ean', 'nome', 'marca', 'conteudo', 'imagemUrl', 'fonte', 'confianca', 'categoria', 'atribuicao'];
 
 const DADOS: DadosEan = { nome: 'Café Pilão 500g', marca: 'Pilão', conteudo: '500 g', imagemUrl: 'https://img.exemplo.com/cafe.jpg' };
 
@@ -94,6 +96,7 @@ describe('GET /catalogo/ean/:ean', () => {
       marca: null,
       conteudo: null,
       imagemUrl: null,
+      categoria: 'Café',
       fonte: 'proprio',
       confianca: 'confirmada',
       atribuicao: null,
@@ -104,7 +107,7 @@ describe('GET /catalogo/ean/:ean', () => {
   it('acerto externo grava o cache e a segunda consulta não chama a fonte', async () => {
     const { fonte, chamadas } = fonteFalsa(async () => DADOS);
     const { loja1, loja2 } = await iniciar([fonte]);
-    const esperado = { ean: EAN, ...DADOS, fonte: 'open_food_facts', confianca: 'externa', atribuicao: atribuicaoCatalogo('open_food_facts', EAN) };
+    const esperado = { ean: EAN, ...DADOS, categoria: 'Café', fonte: 'open_food_facts', confianca: 'externa', atribuicao: atribuicaoCatalogo('open_food_facts', EAN) };
     expect(await consultar(loja1.token)).toEqual({ status: 200, corpo: esperado });
     expect(await consultar(loja2.token)).toEqual({ status: 200, corpo: esperado });
     expect(chamadas).toHaveLength(1);
@@ -230,6 +233,7 @@ describe('POST /catalogo/ean/:ean/confirmacao', () => {
       marca: DADOS.marca,
       conteudo: DADOS.conteudo,
       imagemUrl: DADOS.imagemUrl,
+      categoria: 'Café',
       fonte: 'proprio',
       confianca: 'confirmada',
       atribuicao: null,
@@ -316,11 +320,11 @@ describe('fonte Open Food Facts', () => {
     );
     const sinal = new AbortController().signal;
     const dados = await criarOpenFoodFacts(comoFetch(buscar)).consultar(EAN, sinal);
-    expect(dados).toEqual({ nome: 'Café Torrado', marca: 'Pilão', conteudo: '500 g', imagemUrl: 'https://images.openfoodfacts.org/x.jpg' });
+    expect(dados).toEqual({ nome: 'Café Torrado', marca: 'Pilão', conteudo: '500 g', imagemUrl: 'https://images.openfoodfacts.org/x.jpg', categoriaFonte: null });
 
     const [url, init] = buscar.mock.calls[0]!;
     expect(url).toBe(
-      `https://world.openfoodfacts.org/api/v2/product/${EAN}.json?fields=product_name,product_name_pt,brands,quantity,image_front_small_url`,
+      `https://world.openfoodfacts.org/api/v2/product/${EAN}.json?fields=product_name,product_name_pt,brands,quantity,categories_tags,image_front_small_url`,
     );
     expect((init.headers as Record<string, string>)['User-Agent']).toBe('PDVTeste/1.0 (contato@exemplo.com.br)');
     expect(init.signal).toBe(sinal);
@@ -332,7 +336,7 @@ describe('fonte Open Food Facts', () => {
       resposta({ status: 1, product: { product_name: 'Coffee', product_name_pt: '  ', brands: '', quantity: '', image_front_small_url: 'http://x/y.jpg' } }),
     );
     const fonte = criarOpenFoodFacts(comoFetch(buscar));
-    expect(await fonte.consultar(EAN, AbortSignal.timeout(1000))).toEqual({ nome: 'Coffee', marca: null, conteudo: null, imagemUrl: null });
+    expect(await fonte.consultar(EAN, AbortSignal.timeout(1000))).toEqual({ nome: 'Coffee', marca: null, conteudo: null, imagemUrl: null, categoriaFonte: null });
     const init = buscar.mock.calls[0]![1];
     // O Open Food Facts exige "App/Versão (contato)": sem a variável, o padrão já leva o contato público do produto.
     expect((init.headers as Record<string, string>)['User-Agent']).toBe(`PrismaPDV/0.1 (${EMAIL_CONTATO})`);
@@ -346,9 +350,11 @@ describe('fonte Open Food Facts', () => {
     expect(await semNome.consultar(EAN, sinal)).toBeNull();
   });
 
-  it('devolve null (e não lança) quando o Open Food Facts responde 404 para código desconhecido', async () => {
+  it('404 "product not found" (e não lança) vira dica sem destino: o banco compartilhado não conhece o código', async () => {
     const fonte = criarOpenFoodFacts(comoFetch(async () => resposta({ status: 0, status_verbose: 'product not found' }, 404)));
-    expect(await fonte.consultar(EAN, AbortSignal.timeout(1000))).toBeNull();
+    expect(await fonte.consultar(EAN, AbortSignal.timeout(1000))).toEqual({ outraFonte: null });
+    const ilegivel = criarOpenFoodFacts(comoFetch(async () => new Response('<html>', { status: 404 })));
+    expect(await ilegivel.consultar(EAN, AbortSignal.timeout(1000))).toBeNull();
   });
 
   it('lança em HTTP diferente de 200 e em erro de rede', async () => {
@@ -367,8 +373,8 @@ describe('fonte Open Food Facts', () => {
 describe('cascata de fontes gratuitas', () => {
   const nunca = () => new Promise<ResultadoFonte>(() => undefined);
 
-  it('a ordem padrão é Open Food Facts → Open Beauty Facts → Open Products Facts', () => {
-    expect(fontesEanGratuitas.map((f) => f.id)).toEqual(['open_food_facts', 'open_beauty_facts', 'open_products_facts']);
+  it('a ordem padrão é Open Food Facts → Open Beauty Facts → Open Products Facts → UPCitemdb', () => {
+    expect(fontesEanGratuitas.map((f) => f.id)).toEqual(['open_food_facts', 'open_beauty_facts', 'open_products_facts', 'upcitemdb']);
   });
 
   it('segue a ordem, para na primeira resposta útil e grava fonte e atribuição', async () => {
@@ -449,12 +455,70 @@ describe('cascata de fontes gratuitas', () => {
     expect(obf.chamadas).toHaveLength(0);
   });
 
+  it('"product not found" no OFF pula as bases irmãs e vai direto à UPCitemdb (orçamento de 2 s)', async () => {
+    const naoAchou = async () => new Response(JSON.stringify({ status: 0, status_verbose: 'product not found' }), { status: 404 });
+    const obf = fonteFalsa(async () => DADOS, 'open_beauty_facts');
+    const opf = fonteFalsa(async () => DADOS, 'open_products_facts');
+    const upc = fonteFalsa(async () => ({ ...DADOS, nome: 'Gillette Prestobarba 3', categoriaFonte: 'Health & Beauty > Personal Care > Shaving & Grooming' }), 'upcitemdb');
+    const { loja1 } = await iniciar([criarOpenFoodFacts(naoAchou), obf.fonte, opf.fonte, upc.fonte]);
+    expect((await consultar(loja1.token)).corpo).toMatchObject({ nome: 'Gillette Prestobarba 3', fonte: 'upcitemdb', categoria: 'Aparelho de barbear' });
+    expect(obf.chamadas).toHaveLength(0);
+    expect(opf.chamadas).toHaveLength(0);
+    expect(upc.chamadas).toHaveLength(1);
+  });
+
   it('dica para tipo fora da cascata (ração) encerra a busca sem chamar as outras', async () => {
     const off = fonteFalsa(async () => ({ outraFonte: null }), 'open_food_facts');
     const obf = fonteFalsa(async () => DADOS, 'open_beauty_facts');
     const { loja1 } = await iniciar([off.fonte, obf.fonte]);
     expect((await consultar(loja1.token)).status).toBe(404);
     expect(obf.chamadas).toHaveLength(0);
+  });
+
+  it('dica sem destino (ração) pula as Open Facts, mas ainda consulta a UPCitemdb', async () => {
+    const off = fonteFalsa(async () => ({ outraFonte: null }), 'open_food_facts');
+    const obf = fonteFalsa(async () => DADOS, 'open_beauty_facts');
+    const opf = fonteFalsa(async () => DADOS, 'open_products_facts');
+    const upc = fonteFalsa(async () => ({ nome: 'Gillette Prestobarba 3', marca: 'Gillette', conteudo: null, imagemUrl: null, categoriaFonte: 'Health & Beauty > Personal Care > Shaving & Grooming' }), 'upcitemdb');
+    const { loja1 } = await iniciar([off.fonte, obf.fonte, opf.fonte, upc.fonte]);
+    const res = await consultar(loja1.token);
+    expect(res.corpo).toMatchObject({ nome: 'Gillette Prestobarba 3', fonte: 'upcitemdb', categoria: 'Aparelho de barbear', imagemUrl: null });
+    expect(res.corpo.atribuicao).toMatchObject({ texto: 'Dados do UPCitemdb' });
+    expect(obf.chamadas).toHaveLength(0);
+    expect(opf.chamadas).toHaveLength(0);
+  });
+
+  it('depois de consultar a fonte indicada pela dica sem sucesso, segue para a UPCitemdb', async () => {
+    const off = fonteFalsa(async () => ({ outraFonte: 'open_beauty_facts' }), 'open_food_facts');
+    const obf = fonteFalsa(async () => null, 'open_beauty_facts');
+    const opf = fonteFalsa(async () => DADOS, 'open_products_facts');
+    const upc = fonteFalsa(async () => ({ nome: 'Aparelho de barbear X', marca: null, conteudo: null, imagemUrl: null }), 'upcitemdb');
+    const { loja1 } = await iniciar([off.fonte, obf.fonte, opf.fonte, upc.fonte]);
+    expect((await consultar(loja1.token)).corpo).toMatchObject({ fonte: 'upcitemdb', categoria: 'Aparelho de barbear' });
+    expect(obf.chamadas).toHaveLength(1);
+    expect(opf.chamadas).toHaveLength(0);
+  });
+
+  it('categoria: grava a classificada na primeira consulta e deduz pelo nome em linha antiga', async () => {
+    const off = fonteFalsa(async () => ({ ...DADOS, categoriaFonte: 'en:coffees' }), 'open_food_facts');
+    const { loja1 } = await iniciar([off.fonte]);
+    expect((await consultar(loja1.token)).corpo.categoria).toBe('Café');
+    const [linha] = await amb.db.select().from(catalogoEan).where(eq(catalogoEan.ean, EAN));
+    expect(linha!.categoria).toBe('Café');
+    await amb.db.update(catalogoEan).set({ categoria: null });
+    expect((await consultar(loja1.token)).corpo.categoria).toBe('Café');
+    const [intacta] = await amb.db.select().from(catalogoEan).where(eq(catalogoEan.ean, EAN));
+    expect(intacta!.categoria).toBeNull();
+  });
+
+  it('confirmação pelas lojas mantém a categoria existente', async () => {
+    const off = fonteFalsa(async () => ({ ...DADOS, categoriaFonte: 'en:coffees' }), 'open_food_facts');
+    const { loja1, loja2 } = await iniciar([off.fonte]);
+    await consultar(loja1.token);
+    await confirmar(loja1.token, 'Café Pilão Tradicional');
+    await confirmar(loja2.token, 'Café Pilão Tradicional');
+    const res = await consultar(loja1.token);
+    expect(res.corpo).toMatchObject({ nome: 'Café Pilão Tradicional', fonte: 'proprio', categoria: 'Café' });
   });
 });
 
@@ -532,9 +596,10 @@ describe('fontes Open Beauty Facts e Open Products Facts', () => {
         marca: 'Seda',
         conteudo: '325 ml',
         imagemUrl: null,
+        categoriaFonte: null,
       });
       const [url, init] = buscar.mock.calls[0]!;
-      expect(url).toBe(`https://${host}/api/v2/product/${EAN}.json?fields=product_name,product_name_pt,brands,quantity`);
+      expect(url).toBe(`https://${host}/api/v2/product/${EAN}.json?fields=product_name,product_name_pt,brands,quantity,categories_tags`);
       expect((init.headers as Record<string, string>)['User-Agent']).toBeTruthy();
     }
   });

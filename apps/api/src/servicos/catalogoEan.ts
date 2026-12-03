@@ -1,9 +1,13 @@
 import { and, eq } from 'drizzle-orm';
-import { atribuicaoCatalogo, ProdutoCatalogoSchema, type ProdutoCatalogo } from '@pdv/shared';
+import { atribuicaoCatalogo, classificarProduto, ProdutoCatalogoSchema, type ProdutoCatalogo } from '@pdv/shared';
 import type { Db } from '../db/conexao';
 import { catalogoEan, catalogoEanConfirmacoes } from '../db/schema';
-import { ehDica, type DadosEan, type FonteEan, type ResultadoFonte } from '../fontes/fonte';
+import { ehDica, ehOpenFacts, type DadosEan, type FonteEan, type ResultadoFonte } from '../fontes/fonte';
 
+/**
+ * O app desiste em 2,5 s (`PRAZO_CONSULTA_MS`, contado também na ida e volta da rede): a API fecha antes,
+ * em 2 s, para ainda conseguir responder 404/sugestão a tempo. Por isso não sobe para 2,5 s.
+ */
 export const ORCAMENTO_CONSULTA_MS = 2000;
 export const TIMEOUT_POR_FONTE_MS = 1200;
 /** Lojas diferentes que precisam concordar no nome para ele virar sugestão. */
@@ -18,6 +22,8 @@ function paraProduto(linha: LinhaCatalogo): ProdutoCatalogo {
     marca: linha.marca,
     conteudo: linha.conteudo,
     imagemUrl: linha.imagemUrl,
+    // Linha antiga (sem tipo gravado): deduz pelo nome, só na leitura.
+    categoria: linha.categoria ?? classificarProduto({ nome: linha.nome }),
     fonte: linha.fonte,
     confianca: linha.confianca,
     atribuicao: atribuicaoCatalogo(linha.fonte, linha.ean),
@@ -60,7 +66,7 @@ function sanear(dados: DadosEan): DadosEan | null {
   const nome = formaDeExibicao(dados.nome).slice(0, 200).trim();
   if (!nome) return null;
   const imagemUrl = dados.imagemUrl && URL.canParse(dados.imagemUrl) ? dados.imagemUrl : null;
-  return { nome, marca: dados.marca?.trim() || null, conteudo: dados.conteudo?.trim() || null, imagemUrl };
+  return { nome, marca: dados.marca?.trim() || null, conteudo: dados.conteudo?.trim() || null, imagemUrl, categoriaFonte: dados.categoriaFonte?.trim() || null };
 }
 
 export interface CacheNegativo {
@@ -94,12 +100,20 @@ export async function consultarEan(db: Db, ean: string, opcoes: OpcoesConsulta):
   const porFonteMs = opcoes.timeoutPorFonteMs ?? TIMEOUT_POR_FONTE_MS;
   // Só um "não conheço" de todas as fontes vira cache negativo; falha ou timeout pode ser passageiro.
   let todasResponderam = true;
+  // Dica das Open Facts ("o código mora em outra base"): as demais Open Facts só valem se forem a indicada.
+  let dica: { alvo: string | null } | null = null;
+  let openFactsEsgotado = false;
 
   for (let i = 0; i < opcoes.fontes.length; i++) {
     const fonte = opcoes.fontes[i]!;
     if (orcamento.aborted) {
       todasResponderam = false;
       break;
+    }
+    // Open Facts é um banco só: depois da dica (e da consulta à base indicada), não repete as irmãs.
+    if (ehOpenFacts(fonte.id)) {
+      if (openFactsEsgotado || (dica && fonte.id !== dica.alvo)) continue;
+      if (dica) openFactsEsgotado = true;
     }
     const sinal = AbortSignal.any([orcamento, AbortSignal.timeout(porFonteMs)]);
     let resultado: ResultadoFonte;
@@ -112,20 +126,19 @@ export async function consultarEan(db: Db, ean: string, opcoes: OpcoesConsulta):
     }
 
     if (ehDica(resultado)) {
-      // A base compartilhada disse onde o código mora: pula direto para lá, ou encerra se não for adiante.
-      const alvo = resultado.outraFonte;
-      const atual = i;
-      const destino = opcoes.fontes.findIndex((f, j) => j > atual && f.id === alvo);
-      if (destino === -1) break;
-      i = destino - 1;
+      // A base compartilhada disse onde o código mora: pula as Open Facts até lá. Se a dica não leva a
+      // lugar nenhum (ex.: petfood), o laço segue para as fontes que não são Open Facts (UPCitemdb).
+      dica = { alvo: resultado.outraFonte };
+      openFactsEsgotado = !opcoes.fontes.some((f, j) => j > i && f.id === dica?.alvo);
       continue;
     }
     const dados = resultado ? sanear(resultado) : null;
     if (!dados) continue;
 
+    const { categoriaFonte, ...gravar } = dados;
     await db
       .insert(catalogoEan)
-      .values({ ean, ...dados, fonte: fonte.id, confianca: 'externa', criadoEm: opcoes.agora, atualizadoEm: opcoes.agora })
+      .values({ ean, ...gravar, categoria: classificarProduto({ nome: dados.nome, categoriaFonte }), fonte: fonte.id, confianca: 'externa', criadoEm: opcoes.agora, atualizadoEm: opcoes.agora })
       .onConflictDoNothing();
     // Se outra requisição gravou primeiro, vale o que está na tabela.
     const [gravado] = await db.select().from(catalogoEan).where(eq(catalogoEan.ean, ean));

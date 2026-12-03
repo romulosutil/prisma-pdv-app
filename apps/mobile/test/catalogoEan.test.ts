@@ -97,12 +97,21 @@ describe('catálogo de EAN (com API)', () => {
     const { catalogo, chamadas } = montar(async () => json(produtoApi(EAN_ACHADO)));
     const r = await catalogo.consultar(EAN_ACHADO);
     // API anterior (sem `atribuicao`) continua aceita: o campo chega como null.
-    expect(r).toEqual({ achou: true, nome: 'Leite condensado 395g', marca: 'Marca X', conteudo: '395 g', imagemUrl: null, fonte: 'proprio', atribuicao: null });
+    expect(r).toEqual({ achou: true, nome: 'Leite condensado 395g', marca: 'Marca X', conteudo: '395 g', imagemUrl: null, fonte: 'proprio', atribuicao: null, categoria: null });
     expect(chamadas).toHaveBeenCalledTimes(1);
     const [url, init] = chamadas.mock.calls[0]!;
     expect(url).toBe(`${URL_API}/catalogo/ean/${EAN_ACHADO}`);
     expect((init?.headers as Record<string, string>).Authorization).toBe('Bearer tok-1');
     expect(registrar).toHaveBeenCalledWith('leitura', 'consulta de catálogo', expect.objectContaining({ fonte: 'api', achou: true, ean: EAN_ACHADO }));
+  });
+
+  it('repassa o tipo do produto (categoria) e, na resposta/cache antigos, vira null', async () => {
+    const { catalogo } = montar(async () => json(produtoApi(EAN_ACHADO, { fonte: 'upcitemdb', confianca: 'externa', categoria: 'Aparelho de barbear' })));
+    expect(await catalogo.consultar(EAN_ACHADO)).toMatchObject({ achou: true, fonte: 'upcitemdb', categoria: 'Aparelho de barbear' });
+    expect(catalogo.buscarLocal(EAN_ACHADO)).toMatchObject({ categoria: 'Aparelho de barbear' });
+
+    const antigo = montar(async () => json(produtoApi(EAN_ACHADO)));
+    expect(await antigo.catalogo.consultar(EAN_ACHADO)).toMatchObject({ categoria: null });
   });
 
   it('repassa fonte nova e atribuição da licença, também a partir do cache local', async () => {
@@ -314,6 +323,12 @@ describe('sugestaoParaCadastro', () => {
   it('consulta a base quando só chega o código (fluxo de Vender)', () => {
     expect(sugestaoParaCadastro('7890000000048')).toEqual({ ean: '7890000000048', nome: 'Café torrado 500g', origem: 'catalogo', atribuicao: null });
     expect(sugestaoParaCadastro('7891234567895')).toEqual({ ean: '7891234567895', nome: '', origem: 'ausente' });
+  });
+
+  it('carrega o tipo identificado vindo da rota, só se for texto curto', () => {
+    expect(sugestaoParaCadastro('7896543210987', 'Prestobarba', false, 'upcitemdb', 'Aparelho de barbear')).toMatchObject({ categoria: 'Aparelho de barbear', atribuicao: { texto: 'Dados do UPCitemdb' } });
+    expect(sugestaoParaCadastro('7896543210987', 'X', false, 'upcitemdb', 'a'.repeat(101))).not.toHaveProperty('categoria');
+    expect(sugestaoParaCadastro('7896543210987', 'X', false, 'upcitemdb', '   ')).not.toHaveProperty('categoria');
   });
 
   it('respeita o preenchimento manual', () => {

@@ -60,8 +60,8 @@ describe('ProdutoCatalogoSchema', () => {
 
   it('aceita um produto válido, com campos opcionais nulos', () => {
     // Resposta sem `atribuicao` (API anterior, cache antigo) continua válida e ganha `null`.
-    expect(ProdutoCatalogoSchema.parse(base)).toEqual({ ...base, atribuicao: null });
-    const minimo = { ...base, marca: null, conteudo: null, imagemUrl: null, fonte: 'proprio', confianca: 'confirmada', atribuicao: null };
+    expect(ProdutoCatalogoSchema.parse(base)).toEqual({ ...base, atribuicao: null, categoria: null });
+    const minimo = { ...base, marca: null, conteudo: null, imagemUrl: null, fonte: 'proprio', confianca: 'confirmada', atribuicao: null, categoria: null };
     expect(ProdutoCatalogoSchema.parse(minimo)).toEqual(minimo);
   });
 
@@ -87,6 +87,16 @@ describe('ProdutoCatalogoSchema', () => {
     for (const url of ['javascript:alert(1)', 'intent://x#Intent;end', 'http://world.openfoodfacts.org/product/1']) {
       expect(ProdutoCatalogoSchema.safeParse({ ...base, atribuicao: { texto: 'x', licenca: 'y', url } }).success).toBe(false);
     }
+  });
+
+  it('UPCitemdb: atribuição com link da página do código e categoria opcional', () => {
+    expect(atribuicaoCatalogo('upcitemdb', base.ean)).toEqual({
+      texto: 'Dados do UPCitemdb',
+      licenca: 'Termos de uso UPCitemdb',
+      url: `https://www.upcitemdb.com/upc/${base.ean}`,
+    });
+    expect(ProdutoCatalogoSchema.parse({ ...base, fonte: 'upcitemdb', categoria: 'Aparelho de barbear' }).categoria).toBe('Aparelho de barbear');
+    expect(ProdutoCatalogoSchema.safeParse({ ...base, categoria: 'x'.repeat(101) }).success).toBe(false);
   });
 
   it('não carrega preço: campos de preço são descartados', () => {

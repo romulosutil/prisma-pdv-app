@@ -1,4 +1,4 @@
-import type { FonteCatalogo } from '@pdv/shared';
+import { EMAIL_CONTATO, type FonteCatalogo } from '@pdv/shared';
 
 /** O que uma fonte externa sabe sobre um código de barras. Nunca inclui preço. */
 export interface DadosEan {
@@ -6,7 +6,15 @@ export interface DadosEan {
   marca: string | null;
   conteudo: string | null;
   imagemUrl: string | null;
+  /** Categoria como a fonte a descreve (taxonomia do Google/UPCitemdb ou `categories_tags` das Open Facts); alimenta o tipo do produto. */
+  categoriaFonte?: string | null;
 }
+
+/** As fontes pedem "App/Versão (contato)"; sem `OFF_USER_AGENT`, usa o contato público do produto. */
+export const userAgentDasFontes = (): string => process.env.OFF_USER_AGENT || `PrismaPDV/0.1 (${EMAIL_CONTATO})`;
+
+/** As bases Open … Facts compartilham o mesmo banco: uma dica de uma vale para todas. */
+export const ehOpenFacts = (id: FonteCatalogo): boolean => id.startsWith('open_');
 
 /**
  * "Não está aqui, mas a base conhece o código em outra fonte." As bases Open … Facts compartilham o

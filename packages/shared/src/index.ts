@@ -19,3 +19,4 @@ export * from './caixa';
 
 export * from './gestao';
 export * from './suporte';
+export * from './categoriaProduto';

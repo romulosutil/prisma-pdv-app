@@ -6205,3 +6205,31 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
 - **Plano e roadmap:** P0-01-C marcado `[x]` como concluído localmente, com evidência na tabela do plano. No R3, avanço local anotado sem marcar o roteiro físico.
 - **Arquivos:** `apps/mobile/src/dados/{erros,armazenamento,armazenamentoEscopo,caixa,carrinhoDuravel}.ts`, `apps/mobile/src/dados/sqlite/{conexao,financeiro,checkoutSqlite,armazenamentoSqlite}.ts`, `apps/mobile/src/servicos/backend.ts`, `apps/mobile/src/telas/{caixa/DetalheVenda.tsx,caixa/logica.ts,pagar/useCobranca.ts,produtos/FormularioProduto.tsx,produtos/GerenciarAtalhos.tsx,vender/TelaVender.tsx}`, `apps/mobile/app/{_layout.tsx,(tabs)/ajustes/index.tsx,ajustes/maquininhas.tsx}`, testes novos e o mock em `fase1Interface.test.ts`, além de docs. Sem commit.
 - **Próximo passo:** P0-01-D/E e AC-P0-01-1/2/3 no Android, no roteiro de queda e reinício. Opcionalmente, tornar durável a intenção de estorno.
+
+<a id="cp-532-p001d-venda-recuperada"></a>
+
+## CP 532 — P0-01-D: aviso da venda registrada antes de o app fechar e prova com o processo encerrado
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** P0-01-D ([plano de produção](plano-implementacao-producao.md), linha 57); R3, roteiro de queda e reinício (avanço local). Continua o [CP 531](#cp-531-p001c-falhas-de-armazenamento).
+- **Situação antes:** o rascunho com itens, parcelas, ID, instante e caixa já era gravado no SQLite a cada mudança (e9453f6, e82d1b8). Ao reabrir com parcela recebida, a tela de venda leva para a cobrança com "Falta cobrar"/"Já recebido". A conclusão grava venda, filhos, outbox e marcador num único commit. Faltavam duas coisas:
+  - **Queda entre gravação e navegação:** se o processo caísse depois do commit e antes do recibo, o app reabria com o carrinho vazio (descarte pedido no CP 148) e sem avisar o operador de que a venda já existia, o que abria caminho para cobrar o cliente de novo.
+  - **Prova de encerramento real:** os testes só fechavam e reabriam o banco no mesmo processo.
+- **Construído (apps/mobile):**
+  - `src/dados/carrinhoDuravel.ts`: `AvisoVendaRecuperada` (observável só em memória). `carregar()` guarda o ID da venda concluída depois de descartar o rascunho com sucesso. O aviso some ao dispensar, ao começar uma nova venda (primeiro item) e em `limparMemoria()` (troca de conta). Se o descarte falha, o erro continua propagando e não há aviso. O descarte do CP 148 foi mantido.
+  - `src/dados/carrinho.ts`: hook `useVendaRecuperada()`.
+  - `src/telas/vender/TelaVender.tsx`: o aviso só aparece se a venda estiver no histórico. Texto: "A venda de R$ 25,00 foi registrada antes de o app fechar. Não cobre de novo." Tem a ação "Ver recibo", que abre `/pagar/sucesso` com o mesmo ID, e o botão "Dispensar aviso".
+- **Validação local:**
+  - `test/checkoutQuedaProcesso.test.ts` (novo): um processo filho (`tsx test/fixtures/checkoutFilho.ts`) usa o `CarrinhoDuravel` e o `CheckoutSqlite` reais num arquivo SQLite e se encerra com `SIGKILL` sem fechar o banco. O pai confere que o filho chegou ao marcador `ANTES_DA_QUEDA` e não saiu normalmente; no Windows esse encerramento aparece como status 1. Resultados:
+    - Cenário com parcela: ao reabrir, o rascunho volta com o mesmo ID, o item de R$ 25,00, a parcela de R$ 10,00 e o saldo de R$ 15,00. A conclusão com R$ 15,00 usa o ID original e gera 1 venda e 1 outbox.
+    - Cenário de conclusão seguida de queda: há 1 venda com o ID original, 1 outbox e o carrinho vazio, e o aviso aponta esse ID. Um segundo reinício não duplica nada e não repete o aviso.
+  - `test/carrinhoDuravel.test.ts`: 4 casos novos do aviso. `test/vendaRecuperadaTela.test.ts`: 3 casos de tela (valor e "Ver recibo", dispensar, sem aviso fora do histórico).
+  - Lote alvo repetido pelo supervisor (checkoutQuedaProcesso, carrinhoDuravel, checkoutSqlite, useCobranca, vendaRecuperadaTela): 5 arquivos, 42 testes PASS. `tsc --noEmit` do mobile sem erros. Suíte mobile completa, executada pelo trabalhador: 90 arquivos PASS e 2 FAIL, 737 testes PASS e 22 pulados. Os dois que falham, `equipeApiIntegracao` e `gestaoIntegracao`, já falhavam por timeout de PGlite no CP 531.
+- **Limitações:**
+  - O banco nos testes é `node:sqlite` no Windows, não o `expo-sqlite`. A prova mostra que o commit sobrevive à morte do processo; não cobre falta de energia.
+  - O aviso só foi testado em tela simulada. Não foi visto em Android nem no app real.
+  - O aviso fica só em memória: se o app cair de novo antes de o operador ver o aviso, ele não reaparece. A venda continua no histórico.
+  - A queda durante parcela e conclusão já tinha passado no Samsung em versão anterior (M2, [CP 152](#cp-20261116-152-m2-falhas-no-aparelho-restauracao-f15-e-retorno-f19-documentado)), mas o aviso novo não foi testado em aparelho.
+- **Plano e roadmap:** P0-01-D marcado `[x]` como concluído localmente, como no P0-01-C. AC-P0-01-1 e AC-P0-01-2 continuam abertos até o roteiro em Android com este artefato. No R3, avanço local anotado sem marcar o roteiro físico.
+- **Arquivos:** `apps/mobile/src/dados/{carrinhoDuravel,carrinho}.ts`, `apps/mobile/src/telas/vender/TelaVender.tsx`, `apps/mobile/test/{carrinhoDuravel,checkoutQuedaProcesso,vendaRecuperadaTela}.test.ts`, `apps/mobile/test/fixtures/{checkoutFilho,montarCheckout}.ts`, `docs/plano-implementacao-producao.md`, `docs/roadmap-app-completo.md` e este registro. Sem commit.
+- **Próximo passo:** P0-01-E (conferir se a venda concluída e sua mutação de saída já fecham o item localmente). Depois, roteiro Android de queda durante parcela e conclusão com o novo aviso, para fechar AC-P0-01-1/2/3.

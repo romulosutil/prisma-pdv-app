@@ -8,8 +8,16 @@ import { pagamentoAceitoNoApp } from './vendas';
 const vazio = (): EstadoCarrinho => ({ itens: [], parcelas: [], removido: null, concluidaId: null });
 type ProdutoCarrinho = Pick<Produto, 'id' | 'nome' | 'ean' | 'precoCentavos' | 'unidade'>;
 
+/** ID de uma venda que o app registrou antes de fechar sem chegar ao recibo. Só memória: não é gravado. */
+export class AvisoVendaRecuperada extends Observavel<string | null> {
+  constructor() { super(null); }
+  mostrar(vendaId: string | null): void { if (this.obter() !== vendaId) this.definir(vendaId); }
+}
+
 /** Fachada assíncrona do app. Carrinho continua sendo o redutor puro usado pelos testes de domínio. */
 export class CarrinhoDuravel extends Observavel<EstadoCarrinho> {
+  /** Venda concluída e descartada na reabertura: a UI avisa que ela já existe, para não cobrar de novo. */
+  readonly vendaRecuperada = new AvisoVendaRecuperada();
   private registro: RegistroCheckout | null = null;
   private fila: Promise<void> = Promise.resolve();
   private persistencia: PersistenciaCheckout | null = null;
@@ -24,7 +32,9 @@ export class CarrinhoDuravel extends Observavel<EstadoCarrinho> {
   pendenteNoCaixa(caixaId: string): boolean { return this.registro?.caixaId === caixaId && !this.obter().concluidaId && this.obter().itens.length > 0; }
   vendaIdAtual(): string | null { return this.registro?.vendaId ?? null; }
   aguardarGravacoes(): Promise<void> { return this.fila; }
-  limparMemoria(): void { this.registro = null; this.definir(vazio()); }
+  limparMemoria(): void { this.registro = null; this.vendaRecuperada.mostrar(null); this.definir(vazio()); }
+  vendaRecuperadaId(): string | null { return this.vendaRecuperada.obter(); }
+  dispensarVendaRecuperada(): void { this.vendaRecuperada.mostrar(null); }
   private exigirDisponivel(): void {
     if (this.contexto?.podeAlterar?.() === false) throw new Error('Aguarde a troca de conta antes de alterar o checkout.');
   }
@@ -44,6 +54,7 @@ export class CarrinhoDuravel extends Observavel<EstadoCarrinho> {
       if (salvo?.estado.concluidaId) {
         await this.persistencia.salvar(null);
         this.registro = null;
+        this.vendaRecuperada.mostrar(salvo.vendaId);
         this.definir(vazio());
         return;
       }
@@ -73,6 +84,8 @@ export class CarrinhoDuravel extends Observavel<EstadoCarrinho> {
       };
       await this.persistencia.salvar(registro);
       this.registro = registro;
+      // Começar uma nova venda encerra o aviso da venda recuperada.
+      if (estado.itens.length > 0) this.vendaRecuperada.mostrar(null);
       this.definir(estado);
     });
   }

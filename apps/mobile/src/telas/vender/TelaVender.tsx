@@ -4,6 +4,7 @@ import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Banner } from '@/componentes/Banner';
 import { Botao } from '@/componentes/Botao';
 import { BottomSheet } from '@/componentes/BottomSheet';
 import { Chip } from '@/componentes/Chip';
@@ -12,9 +13,9 @@ import { Ilustra } from '@/componentes/Ilustra';
 import { Scanner } from '@/componentes/Scanner';
 import { Texto } from '@/componentes/Texto';
 import { useToast } from '@/componentes/Toast';
-import { useCarrinho, type ItemCarrinho } from '@/dados/carrinho';
+import { useCarrinho, useVendaRecuperada, type ItemCarrinho } from '@/dados/carrinho';
 import { mensagemDeFalhaLocal } from '@/dados/erros';
-import { mensagemDeBloqueio, useLicenca, usePreferencias, useProdutos } from '@/dados/hooks';
+import { mensagemDeBloqueio, useLicenca, usePreferencias, useProdutos, useVendas } from '@/dados/hooks';
 import { registrar } from '@/diagnostico/registro';
 import { cores, margemTela, raio, sombras } from '@/tema';
 import { useFoco } from '@/tema/useFoco';
@@ -47,6 +48,10 @@ export function TelaVender() {
   const { buscarPorEan, atalhos } = useProdutos();
   const carrinho = useCarrinho();
   const adicionar = useAdicionar();
+  const { vendas } = useVendas();
+  const recuperada = useVendaRecuperada();
+  // Só avisa se a venda realmente está no histórico; o aviso fica até ser dispensado ou até uma nova venda começar.
+  const vendaRecuperada = recuperada.vendaId ? vendas.find((v) => v.id === recuperada.vendaId) : undefined;
 
   const [ociosa, setOciosa] = useState(false);
   const [avulsoAberto, setAvulsoAberto] = useState(false);
@@ -157,6 +162,23 @@ export function TelaVender() {
             </ScrollView>
           ) : null}
         </View>
+
+        {vendaRecuperada ? (
+          <View style={estilos.recuperada}>
+            <Banner
+              tipo="atencao"
+              texto={`A venda de ${formatarBRL(vendaRecuperada.totalCentavos)} foi registrada antes de o app fechar. Não cobre de novo.`}
+              acao={{
+                rotulo: 'Ver recibo',
+                aoPressionar: () => {
+                  recuperada.dispensar();
+                  router.push({ pathname: '/pagar/sucesso', params: { venda: vendaRecuperada.id } });
+                },
+              }}
+            />
+            <Botao rotulo="Dispensar aviso" variante="ghost" tamanho="S" larguraTotal={false} style={estilos.dispensar} onPress={recuperada.dispensar} />
+          </View>
+        ) : null}
 
         <ItensDoCarrinho
           itens={carrinho.itens}
@@ -278,6 +300,8 @@ const estilos = StyleSheet.create({
   campoPressionado: { backgroundColor: cores.surface2 },
   textoBusca: { flex: 1 },
   atalhos: { gap: 8, paddingRight: margemTela, paddingVertical: 6 },
+  recuperada: { gap: 4, paddingTop: 12, paddingHorizontal: margemTela },
+  dispensar: { alignSelf: 'flex-start', marginLeft: -16 },
   rodape: { gap: 12, paddingTop: 12, paddingHorizontal: margemTela, borderTopWidth: 1, borderTopColor: cores.line, backgroundColor: cores.bg },
   linhaTotal: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 },
   limpar: { marginLeft: -16 },

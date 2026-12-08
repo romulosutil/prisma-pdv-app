@@ -133,3 +133,37 @@ describe('CarrinhoDuravel com SQLite local', () => {
     } finally { raw.close(); rmSync(dir, { recursive: true, force: true }); }
   });
 });
+
+describe('CarrinhoDuravel: aviso de venda registrada antes de o app fechar', () => {
+  const concluido = (): RegistroCheckout => ({ ...structuredClone(registro), estado: { ...structuredClone(registro.estado), concluidaId: id(5) } });
+
+  it('define o aviso ao descartar o rascunho concluído, e o dispensar o limpa', async () => {
+    const fake = new Fake(); fake.registro = concluido(); const carrinho = criar(fake); const ouvinte = vi.fn();
+    carrinho.vendaRecuperada.assinar(ouvinte);
+    await carrinho.carregar();
+    expect(carrinho.vendaRecuperadaId()).toBe(id(5)); expect(carrinho.obter().itens).toEqual([]); expect(fake.registro).toBeNull();
+    expect(ouvinte).toHaveBeenCalledTimes(1);
+    carrinho.dispensarVendaRecuperada(); expect(carrinho.vendaRecuperadaId()).toBeNull(); expect(ouvinte).toHaveBeenCalledTimes(2);
+    carrinho.dispensarVendaRecuperada(); expect(ouvinte).toHaveBeenCalledTimes(2);
+  });
+
+  it('adicionar o primeiro item de uma nova venda dispensa o aviso', async () => {
+    const fake = new Fake(); fake.registro = concluido(); const carrinho = criar(fake); await carrinho.carregar();
+    expect(carrinho.vendaRecuperadaId()).toBe(id(5));
+    await carrinho.adicionarAvulso(500, 'Nova'); expect(carrinho.vendaRecuperadaId()).toBeNull();
+  });
+
+  it('limparMemoria limpa o aviso', async () => {
+    const fake = new Fake(); fake.registro = concluido(); const carrinho = criar(fake); await carrinho.carregar();
+    carrinho.limparMemoria(); expect(carrinho.vendaRecuperadaId()).toBeNull();
+  });
+
+  it('sem aviso quando não há rascunho concluído ou quando o descarte falha', async () => {
+    const fake = new Fake(); fake.registro = structuredClone(registro); const carrinho = criar(fake); await carrinho.carregar();
+    expect(carrinho.vendaRecuperadaId()).toBeNull();
+    const falha = new Fake(); falha.registro = concluido(); falha.salvar.mockRejectedValueOnce(new Error('disco cheio'));
+    const outro = criar(falha);
+    await expect(outro.carregar()).rejects.toThrow('disco cheio');
+    expect(outro.vendaRecuperadaId()).toBeNull(); expect(outro.obter().concluidaId).toBeNull();
+  });
+});

@@ -190,6 +190,13 @@ export const rotuloDaQuantidade = (item: Pick<ItemCarrinho, 'unidade' | 'quantid
 
 // ---------- Hook ----------
 
+/** Venda registrada antes de o app fechar (reaberta sem carrinho). `null` quando não há aviso. */
+export function useVendaRecuperada() {
+  const { carrinho } = useDados();
+  const vendaId = useObservavel(carrinho.vendaRecuperada);
+  return { vendaId, dispensar: carrinho.dispensarVendaRecuperada.bind(carrinho) };
+}
+
 export function useCarrinho() {
   const { carrinho } = useDados();
   const estado = useObservavel(carrinho);

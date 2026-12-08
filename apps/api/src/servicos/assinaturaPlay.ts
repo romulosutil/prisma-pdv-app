@@ -4,6 +4,8 @@ import {
   adicionarDias,
   adicionarMeses,
   criarAssinaturaGratuita,
+  cupomDoBasePlanPlay,
+  encontrarCupom,
   gerarId,
   licencaDe,
   serializarAssinatura,
@@ -73,6 +75,9 @@ function mapearEstadoPlayParaAssinatura(
     ...atual,
     planoId: 'pro' as const,
     planoAgendado: null,
+    // Na Play o desconto é o que o plano base comprado cobra de fato (null = preço cheio).
+    // Cupons do caminho antigo (cartão) continuam no histórico de eventos.
+    cupom: cupomDoBasePlanPlay(compra.basePlanId),
   };
 
   switch (compra.subscriptionState) {
@@ -186,6 +191,28 @@ export async function confirmarCompraGooglePlay(
     }
   }
 
+  // Cupom: o plano base comprado define o desconto cobrado pela Play e precisa corresponder ao
+  // cupom informado. Isso vem ANTES da confirmação: se divergir, a compra não é confirmada e a
+  // Play a estorna sozinha após 3 dias sem confirmação.
+  const cupomInformado = req.codigoCupom?.trim() ? encontrarCupom(req.codigoCupom) : null;
+  if (req.codigoCupom?.trim() && !cupomInformado) {
+    throw new ErroApi(400, 'cupom_invalido', 'Cupom inválido. Confira o código e tente novamente.');
+  }
+  const cupomDoPlano = cupomDoBasePlanPlay(compra.basePlanId);
+  if (cupomDoPlano && cupomDoPlano.codigo !== cupomInformado?.codigo) {
+    // Restauração de compra já conhecida desta conta (mesmo token) não exige reenviar o cupom:
+    // o desconto vem do plano base que a Play informa. Token desconhecido exige o cupom.
+    const [conhecida] = await amb.db.select({ contaId: assinaturasPlay.contaId }).from(assinaturasPlay)
+      .where(eq(assinaturasPlay.purchaseTokenHash, tokenHash));
+    if (conhecida?.contaId !== contaId) {
+      throw new ErroApi(
+        409,
+        'cupom_play_divergente',
+        'Esta compra tem desconto de cupom, mas o cupom correspondente não foi informado. Informe o cupom e tente novamente; a compra não foi confirmada e será estornada pela Google Play.',
+      );
+    }
+  }
+
   // Confirma a compra na Google Play imediatamente (regra: confirmar em até 3 dias).
   let acknowledgedAgora = false;
   if (estadoComprado(compra.subscriptionState) && compra.acknowledgementState !== 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED') {
@@ -278,6 +305,8 @@ export async function ativarPlanoGratuito(db: Db, contaId: string, relogio: Relo
       ...criarAssinaturaGratuita({ id, contaId, agora }),
       criadaEm: atual.status === 'sem_assinatura' ? agora : atual.criadaEm,
       periodoAtualFim: adicionarMeses(agora, 120),
+      // Cupom é vitalício: passar pelo Free não pode apagá-lo (docs/assinatura-unica-e-cupons.md).
+      cupom: atual.cupom ?? null,
     };
     await salvarAssinatura(tx, nova, agora);
     await registrarEvento(tx, nova, 'plano_free_ativado', {}, agora);

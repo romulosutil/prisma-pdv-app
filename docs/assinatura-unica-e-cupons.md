@@ -18,6 +18,8 @@ Aplicar na tela do cartão antes de iniciar o teste. Espaços externos e minúsc
 
 API e demo resolvem o código no catálogo confiável `packages/shared/src/cupons.ts`; o cliente envia somente o código, não controla o percentual. Cupom desconhecido é recusado antes de verificar cartão e não consome o teste. Para cadastrar outros cupons nesta etapa, adicionar entradas nesse catálogo e atualizar API/app. Não há painel administrativo.
 
+**Google Play (08/12/2026):** no canal Play o cupom é digitado em Planos (ou em Ajustes › Assinatura, para quem sobe do Free) e vira a compra do plano base `mensal-vitalicio50` a R$ 24,95. A API só reconhece essa compra com o código correspondente. Configuração e validação: [play-console-cupons.md](play-console-cupons.md).
+
 O cupom é salvo na assinatura e não expira por tempo ou número de cobranças. Vale na primeira cobrança, renovação, retentativa, recuperação com cartão novo e reativação da mesma assinatura. Um cupom por assinatura, aplicado na contratação; aplicação posterior fica fora desta entrega.
 
 ## Paywall

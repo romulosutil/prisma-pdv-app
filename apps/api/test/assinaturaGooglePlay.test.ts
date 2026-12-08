@@ -170,6 +170,8 @@ describe('Google Play Billing e modo gratuito', () => {
       orderId: 'GPA.0001',
       productId: 'prisma_pro_mensal',
       emTesteGratis: false,
+      basePlanId: null,
+      offerId: null,
     });
     const resPend = await injetar('POST', '/assinatura/google-play/confirmar', {
       token: conta.token,
@@ -191,6 +193,8 @@ describe('Google Play Billing e modo gratuito', () => {
       orderId: 'GPA.0002',
       productId: 'prisma_pro_mensal',
       emTesteGratis: true,
+      basePlanId: null,
+      offerId: null,
     });
     const resPro = await injetar('POST', '/assinatura/google-play/confirmar', {
       token: conta.token,
@@ -224,6 +228,8 @@ describe('Google Play Billing e modo gratuito', () => {
       orderId: 'GPA.0002',
       productId: 'prisma_pro_mensal',
       emTesteGratis: false,
+      basePlanId: null,
+      offerId: null,
     });
     const rGrace = await injetar('POST', '/webhooks/pdv-google-play?token=segredo-rtdn-play', {
       corpo: envelopeRtdn({
@@ -245,6 +251,8 @@ describe('Google Play Billing e modo gratuito', () => {
       orderId: 'GPA.0002..0',
       productId: 'prisma_pro_mensal',
       emTesteGratis: false,
+      basePlanId: null,
+      offerId: null,
     });
     const rRenov = await injetar('POST', '/webhooks/pdv-google-play?token=segredo-rtdn-play', {
       corpo: envelopeRtdn({
@@ -265,6 +273,8 @@ describe('Google Play Billing e modo gratuito', () => {
       orderId: 'GPA.0002',
       productId: 'prisma_pro_mensal',
       emTesteGratis: false,
+      basePlanId: null,
+      offerId: null,
     });
     const rAntigo = await injetar('POST', '/webhooks/pdv-google-play?token=segredo-rtdn-play', {
       corpo: envelopeRtdn({
@@ -286,6 +296,8 @@ describe('Google Play Billing e modo gratuito', () => {
       orderId: 'GPA.0002..0',
       productId: 'prisma_pro_mensal',
       emTesteGratis: false,
+      basePlanId: null,
+      offerId: null,
     });
     const rCancel = await injetar('POST', '/webhooks/pdv-google-play?token=segredo-rtdn-play', {
       corpo: envelopeRtdn({
@@ -312,6 +324,8 @@ describe('Google Play Billing e modo gratuito', () => {
       orderId: 'GPA.0002..0',
       productId: 'prisma_pro_mensal',
       emTesteGratis: false,
+      basePlanId: null,
+      offerId: null,
     });
     const rExp = await injetar('POST', '/webhooks/pdv-google-play?token=segredo-rtdn-play', {
       corpo: envelopeRtdn({
@@ -374,6 +388,8 @@ describe('Google Play Billing e modo gratuito', () => {
       orderId: 'GPA.7777',
       productId: 'prisma_pro_mensal',
       emTesteGratis: true,
+      basePlanId: null,
+      offerId: null,
     });
     expect((await injetar('POST', '/assinatura/google-play/confirmar', {
       token: conta.token,
@@ -395,6 +411,8 @@ describe('Google Play Billing e modo gratuito', () => {
       orderId: 'GPA.7777..0',
       productId: 'prisma_pro_mensal',
       emTesteGratis: false,
+      basePlanId: null,
+      offerId: null,
     });
     expect((await injetar('POST', '/assinatura/google-play/restaurar', {
       token: conta.token,
@@ -515,5 +533,118 @@ describe('Google Play Billing e modo gratuito', () => {
       }],
     });
     expect(renovacaoMesmoOfferId.emTesteGratis).toBe(false);
+
+    expect(viaOfferPhaseTrial.basePlanId).toBe('mensal');
+    expect(viaOfferPhaseTrial.offerId).toBe('qualquer-id');
+    expect(basePrice.basePlanId).toBeNull();
+    expect(basePrice.offerId).toBeNull();
+  });
+
+  describe('cupom comprado pela Google Play', () => {
+    const PACOTE = 'br.com.pdv.mobile';
+
+    function compraComPlano(basePlanId: string | null, orderId: string) {
+      return {
+        subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE' as const,
+        acknowledgementState: 'ACKNOWLEDGEMENT_STATE_PENDING' as const,
+        startTime: INICIO,
+        expiryTime: adicionarDias(INICIO, 30),
+        autoRenewing: true,
+        orderId,
+        productId: 'prisma_pro_mensal',
+        emTesteGratis: false,
+        basePlanId,
+        offerId: null,
+      };
+    }
+
+    const confirmar = (token: string, purchaseToken: string, extra: Record<string, unknown> = {}) =>
+      injetar('POST', '/assinatura/google-play/confirmar', {
+        token,
+        corpo: { purchaseToken, productId: 'prisma_pro_mensal', packageName: PACOTE, ...extra },
+      });
+
+    beforeEach(async () => {
+      await banco.db.execute('truncate table contas cascade');
+      await iniciarComModo({ cobrancaDesativada: false, billingProvider: 'google_play' });
+    });
+
+    it('plano base com desconto e cupom correspondente: confirma e grava o cupom', async () => {
+      const conta = await criarContaLocal();
+      verificador.compras.set(`${PACOTE}:tok-cupom-1`, compraComPlano('mensal-vitalicio50', 'GPA.5001'));
+      const res = await confirmar(conta.token, 'tok-cupom-1', { codigoCupom: ' vitalicio50 ' });
+      expect(res.status).toBe(200);
+      expect(res.corpo.assinatura.cupom).toEqual({ codigo: 'VITALICIO50', percentualDesconto: 50, duracao: 'vitalicio' });
+      expect(verificador.confirmacoes).toHaveLength(1);
+    });
+
+    it('plano base com desconto sem cupom: 409, não confirma e não concede assinatura', async () => {
+      const conta = await criarContaLocal();
+      verificador.compras.set(`${PACOTE}:tok-cupom-2`, compraComPlano('mensal-vitalicio50', 'GPA.5002'));
+      const res = await confirmar(conta.token, 'tok-cupom-2');
+      expect(res.status).toBe(409);
+      expect(res.corpo.erro).toBe('cupom_play_divergente');
+      expect(verificador.confirmacoes).toHaveLength(0);
+      const ass = await injetar('GET', '/assinatura', { token: conta.token });
+      expect(ass.corpo.assinatura.planoId).not.toBe('pro');
+    });
+
+    it('restaurar compra desconhecida com desconto sem cupom é recusado; conhecida da mesma conta é aceita', async () => {
+      const conta = await criarContaLocal();
+      verificador.compras.set(`${PACOTE}:tok-cupom-3`, compraComPlano('mensal-vitalicio50', 'GPA.5003'));
+      const recusada = await injetar('POST', '/assinatura/google-play/restaurar', {
+        token: conta.token,
+        corpo: { purchaseToken: 'tok-cupom-3', productId: 'prisma_pro_mensal', packageName: PACOTE },
+      });
+      expect(recusada.status).toBe(409);
+      expect(recusada.corpo.erro).toBe('cupom_play_divergente');
+
+      expect((await confirmar(conta.token, 'tok-cupom-3', { codigoCupom: 'VITALICIO50' })).status).toBe(200);
+      const restaurada = await injetar('POST', '/assinatura/google-play/restaurar', {
+        token: conta.token,
+        corpo: { purchaseToken: 'tok-cupom-3', productId: 'prisma_pro_mensal', packageName: PACOTE },
+      });
+      expect(restaurada.status).toBe(200);
+      expect(restaurada.corpo.assinatura.cupom?.codigo).toBe('VITALICIO50');
+    });
+
+    it('cupom inexistente: 400 cupom_invalido', async () => {
+      const conta = await criarContaLocal();
+      verificador.compras.set(`${PACOTE}:tok-cupom-4`, compraComPlano('mensal', 'GPA.5004'));
+      const res = await confirmar(conta.token, 'tok-cupom-4', { codigoCupom: 'NAOEXISTE' });
+      expect(res.status).toBe(400);
+      expect(res.corpo.erro).toBe('cupom_invalido');
+      expect(verificador.confirmacoes).toHaveLength(0);
+    });
+
+    it('plano base de preço cheio com cupom informado: 200 e sem cupom', async () => {
+      const conta = await criarContaLocal();
+      verificador.compras.set(`${PACOTE}:tok-cupom-5`, compraComPlano('mensal', 'GPA.5005'));
+      const res = await confirmar(conta.token, 'tok-cupom-5', { codigoCupom: 'VITALICIO50' });
+      expect(res.status).toBe(200);
+      expect(res.corpo.assinatura.cupom).toBeNull();
+    });
+
+    it('RTDN sobre a compra com desconto mantém o cupom', async () => {
+      const conta = await criarContaLocal();
+      verificador.compras.set(`${PACOTE}:tok-cupom-6`, compraComPlano('mensal-vitalicio50', 'GPA.5006'));
+      expect((await confirmar(conta.token, 'tok-cupom-6', { codigoCupom: 'VITALICIO50' })).status).toBe(200);
+
+      verificador.compras.set(`${PACOTE}:tok-cupom-6`, {
+        ...compraComPlano('mensal-vitalicio50', 'GPA.5006..0'),
+        acknowledgementState: 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED',
+        expiryTime: adicionarDias(INICIO, 60),
+      });
+      const rtdn = await injetar('POST', '/webhooks/pdv-google-play?token=segredo-rtdn-play', {
+        corpo: envelopeRtdn({
+          packageName: PACOTE,
+          eventTimeMillis: 1000,
+          subscriptionNotification: { subscriptionId: 'prisma_pro_mensal', purchaseToken: 'tok-cupom-6', notificationType: 2 },
+        }),
+      });
+      expect(rtdn.corpo.estado).toBe('ativa');
+      const ass = await injetar('GET', '/assinatura', { token: conta.token });
+      expect(ass.corpo.assinatura.cupom).toEqual({ codigo: 'VITALICIO50', percentualDesconto: 50, duracao: 'vitalicio' });
+    });
   });
 });

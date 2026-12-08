@@ -72,6 +72,10 @@ vi.mock('@/componentes/Botao', async () => {
   const R = await import('react');
   return { Botao: (p: any) => R.createElement('botao', p) };
 });
+vi.mock('@/componentes/Campo', async () => {
+  const R = await import('react');
+  return { Campo: (p: any) => R.createElement('campo', p) };
+});
 vi.mock('@/componentes/BotaoIcone', () => ({ BotaoIcone: () => null }));
 vi.mock('@/componentes/BottomSheet', async () => {
   const R = await import('react');

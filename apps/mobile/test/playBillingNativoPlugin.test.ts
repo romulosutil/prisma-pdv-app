@@ -121,9 +121,9 @@ describe('Config plugin e ponte nativa PdvPlayBilling', () => {
     expect(modSrc).toContain('package br.com.pdv.mobile.billing');
     expect(modSrc).toContain('@ReactModule(name = PdvPlayBillingModule.NAME)');
     expect(modSrc).toContain('const val NAME = "PdvPlayBilling"');
-    expect(modSrc).toContain('fun comprarAssinatura(sku: String, obfAccountId: String?, promise: Promise)');
+    expect(modSrc).toContain('fun comprarAssinatura(sku: String, obfAccountId: String?, basePlanId: String?, promise: Promise)');
     expect(modSrc).toContain('fun consultarComprasAssinatura(sku: String, promise: Promise)');
-    expect(modSrc).toContain('fun consultarOfertaAssinatura(sku: String, promise: Promise)');
+    expect(modSrc).toContain('fun consultarOfertaAssinatura(sku: String, basePlanId: String?, promise: Promise)');
     expect(modSrc).toContain('private fun selecionarOferta(');
     expect(modSrc).toContain('ProductDetails.RecurrenceMode.INFINITE_RECURRING');
     expect(modSrc).toContain('PendingPurchasesParams.newBuilder()');
@@ -192,7 +192,7 @@ describe('Config plugin e ponte nativa PdvPlayBilling', () => {
         contaId: 'conta-1',
       }),
     ).resolves.toMatchObject({ purchaseToken: 'tok-nativo-123456' });
-    expect(comprarAssinatura).toHaveBeenCalledWith('prisma_pro_mensal', 'conta-1');
+    expect(comprarAssinatura).toHaveBeenCalledWith('prisma_pro_mensal', 'conta-1', null);
 
     await expect(
       restaurarComprasPlay({ packageName: 'br.com.pdv.mobile', sku: 'prisma_pro_mensal' }),
@@ -200,7 +200,12 @@ describe('Config plugin e ponte nativa PdvPlayBilling', () => {
     expect(consultarComprasAssinatura).toHaveBeenCalledWith('prisma_pro_mensal');
 
     await expect(consultarOfertaPlay({ sku: 'prisma_pro_mensal' })).resolves.toEqual(ofertaReal);
-    expect(consultarOfertaAssinatura).toHaveBeenCalledWith('prisma_pro_mensal');
+    expect(consultarOfertaAssinatura).toHaveBeenCalledWith('prisma_pro_mensal', null);
+
+    await iniciarAssinaturaPlay({ packageName: 'br.com.pdv.mobile', sku: 'prisma_pro_mensal', contaId: 'conta-1', basePlanId: 'mensal-vitalicio50' });
+    expect(comprarAssinatura).toHaveBeenLastCalledWith('prisma_pro_mensal', 'conta-1', 'mensal-vitalicio50');
+    await consultarOfertaPlay({ sku: 'prisma_pro_mensal', basePlanId: 'mensal-vitalicio50' });
+    expect(consultarOfertaAssinatura).toHaveBeenLastCalledWith('prisma_pro_mensal', 'mensal-vitalicio50');
 
     consultarOfertaAssinatura.mockRejectedValueOnce(new Error('offline'));
     await expect(consultarOfertaPlay({ sku: 'prisma_pro_mensal' })).resolves.toBeNull();

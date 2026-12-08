@@ -162,10 +162,22 @@ class PdvPlayBillingModule(
     promise?.reject(codigo, mensagem)
   }
 
+  // Planos base de cupom (preço com desconto vitalício) começam com este prefixo.
+  // Sem cupom, a compra normal nunca pode cair neles; com cupom, só eles são considerados.
+  private val prefixoBasePlanCupom = "mensal-vitalicio"
+
   private fun selecionarOferta(
-    ofertas: List<ProductDetails.SubscriptionOfferDetails>?,
+    ofertasBrutas: List<ProductDetails.SubscriptionOfferDetails>?,
+    basePlanId: String?,
   ): ProductDetails.SubscriptionOfferDetails? {
-    if (ofertas.isNullOrEmpty()) return null
+    if (ofertasBrutas.isNullOrEmpty()) return null
+    val basePlanPedido = basePlanId?.trim()?.ifEmpty { null }
+    val ofertas = if (basePlanPedido != null) {
+      ofertasBrutas.filter { it.basePlanId == basePlanPedido }
+    } else {
+      ofertasBrutas.filter { !it.basePlanId.startsWith(prefixoBasePlanCupom) }
+    }
+    if (ofertas.isEmpty()) return null
     return ofertas.firstOrNull { oferta ->
       oferta.pricingPhases.pricingPhaseList.any { it.priceAmountMicros == 0L }
     } ?: ofertas.firstOrNull { !it.offerId.isNullOrBlank() }
@@ -173,7 +185,7 @@ class PdvPlayBillingModule(
   }
 
   @ReactMethod
-  fun consultarOfertaAssinatura(sku: String, promise: Promise) {
+  fun consultarOfertaAssinatura(sku: String, basePlanId: String?, promise: Promise) {
     val skuLimpo = sku.trim()
     if (skuLimpo.isEmpty()) {
       promise.reject("E_INVALID_SKU", "Produto de assinatura inválido.")
@@ -199,8 +211,12 @@ class PdvPlayBillingModule(
           val productDetailsList = queryProductDetailsResult.productDetailsList
           val detalhes = productDetailsList.firstOrNull { it.productId == skuLimpo }
             ?: productDetailsList.firstOrNull()
-          val oferta = selecionarOferta(detalhes?.subscriptionOfferDetails)
+          val oferta = selecionarOferta(detalhes?.subscriptionOfferDetails, basePlanId)
           val fases = oferta?.pricingPhases?.pricingPhaseList
+          if (oferta == null && !basePlanId.isNullOrBlank()) {
+            promise.reject("oferta_cupom_indisponivel", "O desconto do cupom não está disponível na Google Play agora.")
+            return@queryProductDetailsAsync
+          }
           if (detalhes == null || oferta == null || fases.isNullOrEmpty()) {
             promise.resolve(null)
             return@queryProductDetailsAsync
@@ -243,7 +259,7 @@ class PdvPlayBillingModule(
   }
 
   @ReactMethod
-  fun comprarAssinatura(sku: String, obfAccountId: String?, promise: Promise) {
+  fun comprarAssinatura(sku: String, obfAccountId: String?, basePlanId: String?, promise: Promise) {
     val skuLimpo = sku.trim()
     if (skuLimpo.isEmpty()) {
       promise.reject("E_INVALID_SKU", "Produto de assinatura inválido.")
@@ -292,8 +308,12 @@ class PdvPlayBillingModule(
             limparCompraERejeitar("E_PRODUCT_NOT_FOUND", "Plano '\$skuLimpo' não encontrado na Google Play.")
             return@queryProductDetailsAsync
           }
-          val oferta = selecionarOferta(detalhes.subscriptionOfferDetails)
+          val oferta = selecionarOferta(detalhes.subscriptionOfferDetails, basePlanId)
           val offerToken = oferta?.offerToken
+          if (offerToken.isNullOrBlank() && !basePlanId.isNullOrBlank()) {
+            limparCompraERejeitar("oferta_cupom_indisponivel", "O desconto do cupom não está disponível na Google Play agora. Tente de novo mais tarde ou remova o cupom.")
+            return@queryProductDetailsAsync
+          }
           if (offerToken.isNullOrBlank()) {
             limparCompraERejeitar("E_NO_OFFER", "Nenhuma oferta ativa encontrada para o plano '\$skuLimpo'.")
             return@queryProductDetailsAsync

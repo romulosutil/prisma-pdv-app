@@ -367,6 +367,8 @@ export const ConfirmarCompraPlayReqSchema = z.object({
   productId: z.string().trim().min(1).max(120),
   purchaseToken: z.string().trim().min(10).max(2000),
   packageName: z.string().trim().min(3).max(120).optional(),
+  /** Cupom digitado no app. Obrigatório quando a compra é de um plano base com desconto (ver cupons.ts). */
+  codigoCupom: z.string().trim().min(1).max(40).optional(),
 }).strict();
 export type ConfirmarCompraPlayReq = z.infer<typeof ConfirmarCompraPlayReqSchema>;
 

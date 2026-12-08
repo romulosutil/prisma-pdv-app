@@ -1,10 +1,11 @@
-import { formatarBRL, PLANOS, PLANOS_DISPONIVEIS, TESTE_DIAS, type ConfiguracaoCobrancaRes, type Plano } from '@pdv/shared';
+import { aplicarDesconto, basePlanPlayDoCupom, formatarBRL, PLANOS, PLANOS_DISPONIVEIS, TESTE_DIAS, type ConfiguracaoCobrancaRes, type Plano } from '@pdv/shared';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Banner } from '@/componentes/Banner';
 import { Botao } from '@/componentes/Botao';
 import { CabecalhoEtapa } from '@/componentes/CabecalhoEtapa';
+import { CampoCupom, useCupom } from '@/componentes/CampoCupom';
 import { CartaoPlano } from '@/componentes/CartaoPlano';
 import { TelaBase } from '@/componentes/TelaBase';
 import { Texto } from '@/componentes/Texto';
@@ -12,6 +13,7 @@ import { useToast } from '@/componentes/Toast';
 import { useAssinatura, useConta, useDados } from '@/dados/hooks';
 import { useRascunho } from '@/nucleo/rascunho';
 import { mensagemDeErro } from '@/servicos/backend';
+import { mensagemErroCompraPlay } from '@/servicos/erroCompraPlay';
 import {
   consultarOfertaPlay,
   descreverOfertaPlay,
@@ -56,14 +58,19 @@ export default function Planos() {
   const escolhido = planos.find((p) => p.id === rascunho.planoId) ?? planos.find((p) => p.id === 'free') ?? planos[0];
   const canalGooglePlay = configPlay?.canal === 'google_play' || dados.backend.modo === 'http';
   const skuPlay = configPlay?.skuProMensal ?? 'prisma_pro_mensal';
+  const cupomEstado = useCupom({ exigirPlay: true });
+  const cupom = cupomEstado.cupom;
+  const basePlanCupom = cupom ? basePlanPlayDoCupom(cupom.codigo) ?? undefined : undefined;
   const ehFree = escolhido?.id === 'free' || (escolhido?.precoMensalCentavos ?? 0) === 0;
   const planoPro = planos.find((p) => p.id === 'pro') ?? PLANOS.pro;
-  const descricaoPlay = descreverOfertaPlay(ofertaPlay, planoPro.precoMensalCentavos);
+  const descricaoPlay = descreverOfertaPlay(ofertaPlay, aplicarDesconto(planoPro.precoMensalCentavos, cupom));
 
   useEffect(() => {
     if (!canalGooglePlay) return;
     let ativo = true;
-    consultarOfertaPlay({ sku: skuPlay })
+    // A oferta de outro plano base (com ou sem cupom) não pode ficar na tela enquanto a nova carrega.
+    setOfertaPlay(null);
+    consultarOfertaPlay({ sku: skuPlay, basePlanId: basePlanCupom })
       .then((oferta) => {
         if (ativo) setOfertaPlay(oferta);
       })
@@ -71,7 +78,7 @@ export default function Planos() {
     return () => {
       ativo = false;
     };
-  }, [canalGooglePlay, skuPlay]);
+  }, [canalGooglePlay, skuPlay, basePlanCupom]);
 
   const continuar = async () => {
     if (!escolhido || ocupado) return;
@@ -91,17 +98,19 @@ export default function Planos() {
     }
 
     if (canalGooglePlay) {
+      if (!cupomEstado.podeContinuar()) return;
       setOcupado(true);
       try {
         const compra = await iniciarAssinaturaPlay({
           packageName: configPlay?.packageName ?? 'br.com.pdv.mobile',
           sku: skuPlay,
           contaId: identidade?.contaId,
+          ...(basePlanCupom ? { basePlanId: basePlanCupom } : {}),
         });
-        await servico.confirmarCompraGooglePlay(compra);
+        await servico.confirmarCompraGooglePlay(cupom ? { ...compra, codigoCupom: cupom.codigo } : compra);
         router.replace('/pagamentos');
       } catch (erro) {
-        toast.mostrar(erro instanceof Error ? erro.message : mensagemDeErro(erro), { tipo: 'erro' });
+        toast.mostrar(mensagemErroCompraPlay(erro), { tipo: 'erro' });
       } finally {
         setOcupado(false);
       }
@@ -176,6 +185,9 @@ export default function Planos() {
             );
           })}
         </View>
+        {canalGooglePlay && !ehFree ? (
+          <CampoCupom estado={cupomEstado} detalhe={`Na Google Play: ${descricaoPlay.precoPorPeriodo}.`} />
+        ) : null}
       </View>
     </TelaBase>
   );

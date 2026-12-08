@@ -19,6 +19,9 @@ export interface CompraAssinaturaPlay {
   orderId: string | null;
   productId: string;
   emTesteGratis: boolean;
+  /** Plano base comprado (lineItems[0].offerDetails.basePlanId); define se há desconto de cupom. */
+  basePlanId: string | null;
+  offerId: string | null;
 }
 
 export interface VerificadorGooglePlay {
@@ -172,6 +175,8 @@ export function lerRespostaSubscriptionsV2(corpo: unknown): CompraAssinaturaPlay
     orderId,
     productId: item.productId,
     emTesteGratis,
+    basePlanId: typeof offer?.basePlanId === 'string' && offer.basePlanId ? offer.basePlanId : null,
+    offerId: typeof offer?.offerId === 'string' && offer.offerId ? offer.offerId : null,
   };
 }
 

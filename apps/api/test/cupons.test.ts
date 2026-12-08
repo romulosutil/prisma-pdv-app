@@ -68,6 +68,14 @@ describe('cupons da assinatura', () => {
     expect(res.corpo.assinatura.status).toBe('ativa');
     expect((await faturasDe(amb)).at(-1)).toMatchObject({ tipo: 'retentativa', valorCentavos: 2495, status: 'aprovada' });
   });
+  it('passar pelo plano Free preserva o cupom vitalício', async () => {
+    const conta = await contratar();
+    const res = await chamar(amb, 'POST', '/assinatura/gratuito', { token: conta.token });
+    expect(res.status).toBe(200);
+    expect(res.corpo.assinatura.planoId).toBe('free');
+    expect(res.corpo.assinatura.cupom).toEqual({ codigo: 'VITALICIO50', percentualDesconto: 50, duracao: 'vitalicio' });
+    expect((await amb.db.select().from(assinaturas).where(eq(assinaturas.contaId, conta.contaId)))[0]?.cupom).toMatchObject({ codigo: 'VITALICIO50' });
+  });
   it('sem cupom cobra R$ 49,90', async () => {
     const conta = await criarConta(amb);
     expect((await chamar(amb, 'POST', '/assinatura', { token: conta.token, corpo: { planoId: 'pro', tokenCartao: tokenDoCartao(NUMEROS.aprova) } })).status).toBe(201);

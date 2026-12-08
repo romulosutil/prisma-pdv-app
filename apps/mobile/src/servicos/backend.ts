@@ -49,6 +49,7 @@ export type CodigoErroBackend =
   | 'token_invalido'
   | 'valor_invalido'
   | 'cupom_invalido'
+  | 'cupom_play_divergente'
   | 'nao_autorizado'
   | 'limite_autenticacao'
   | 'nao_encontrado'
@@ -82,6 +83,7 @@ const MENSAGENS: Record<CodigoErroBackend, string> = {
   token_invalido: 'Não foi possível validar o cartão. Digite os dados de novo.',
   valor_invalido: 'Algum dado está inválido. Confira e tente de novo.',
   cupom_invalido: 'Cupom inválido. Confira o código e tente novamente.',
+  cupom_play_divergente: 'O cupom não confere com o plano comprado na Google Play. Remova o cupom ou aplique-o de novo antes de assinar.',
   nao_autorizado: 'Sua sessão não é mais válida. Entre de novo.',
   limite_autenticacao: 'Muitas tentativas. Aguarde alguns minutos e tente novamente.',
   nao_encontrado: 'Não encontramos o que você pediu.',

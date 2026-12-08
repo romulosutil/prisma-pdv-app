@@ -1,4 +1,4 @@
-import { formatarBRL, formatarData, formatarDataCurta, PLANOS, PLANOS_DISPONIVEIS, valorMensalAssinatura, type ConfiguracaoCobrancaRes, type PlanoId } from '@pdv/shared';
+import { aplicarDesconto, basePlanPlayDoCupom, formatarBRL, formatarData, formatarDataCurta, PLANOS, PLANOS_DISPONIVEIS, valorMensalAssinatura, type ConfiguracaoCobrancaRes, type PlanoId } from '@pdv/shared';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
@@ -6,6 +6,7 @@ import { Banner } from '@/componentes/Banner';
 import { Botao } from '@/componentes/Botao';
 import { BotaoIcone } from '@/componentes/BotaoIcone';
 import { BottomSheet } from '@/componentes/BottomSheet';
+import { CampoCupom, useCupom } from '@/componentes/CampoCupom';
 import { Icone } from '@/componentes/Icone';
 import { Secao } from '@/componentes/Secao';
 import { StatusPill } from '@/componentes/StatusPill';
@@ -15,6 +16,7 @@ import { useToast } from '@/componentes/Toast';
 import { useAssinatura, useDados } from '@/dados/hooks';
 import { useObservavel } from '@/dados/observavel';
 import { mensagemDeErro } from '@/servicos/backend';
+import { MENSAGEM_OFERTA_CUPOM_INDISPONIVEL } from '@/servicos/erroCompraPlay';
 import {
   abrirGerenciamentoPlay,
   consultarOfertaPlay,
@@ -42,6 +44,7 @@ export default function Assinatura() {
   const [configPlay, setConfigPlay] = useState<ConfiguracaoCobrancaRes | null>(null);
   const [ofertaPlay, setOfertaPlay] = useState<OfertaAssinaturaPlay | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const cupomEstado = useCupom({ exigirPlay: true });
 
   useEffect(() => {
     let ativo = true;
@@ -57,15 +60,19 @@ export default function Assinatura() {
     (configPlay?.canal === 'google_play' || (modo === 'http' && assinatura.cartao === null)),
   );
   const skuConfig = configPlay?.skuProMensal ?? 'prisma_pro_mensal';
+  // Cupom digitado nesta tela (upgrade) ou o da assinatura atual: a Play cobra o plano base do cupom.
+  const cupomDaOferta = cupomEstado.cupom ?? assinatura?.cupom ?? null;
+  const basePlanOferta = cupomDaOferta ? basePlanPlayDoCupom(cupomDaOferta.codigo) ?? undefined : undefined;
 
   useEffect(() => {
     if (!modoPlayAtivo) return;
     let ativo = true;
-    consultarOfertaPlay({ sku: skuConfig })
+    setOfertaPlay(null);
+    consultarOfertaPlay({ sku: skuConfig, basePlanId: basePlanOferta })
       .then((oferta) => { if (ativo) setOfertaPlay(oferta); })
       .catch(() => undefined);
     return () => { ativo = false; };
-  }, [modoPlayAtivo, skuConfig]);
+  }, [modoPlayAtivo, skuConfig, basePlanOferta]);
 
   // Quem usa leitor de tela precisa saber quando a situação muda (ex.: o teste acabou e a cobrança falhou).
   const statusAnterior = useRef(assinatura?.status);
@@ -104,18 +111,29 @@ export default function Assinatura() {
   const plano = PLANOS[assinatura.planoId];
   const status = STATUS_VISUAL[assinatura.status];
   const precoDaProxima = valorMensalAssinatura(assinatura);
-  const descricaoPlay = descreverOfertaPlay(ofertaPlay, PLANOS.pro.precoMensalCentavos);
+  // No Free não há o que descontar. Na Google Play o servidor só grava o cupom quando a Play cobra o plano base com desconto.
+  const precoBaseCupom = PLANOS[assinatura.planoAgendado ?? assinatura.planoId].precoMensalCentavos;
+  const descricaoPlay = descreverOfertaPlay(ofertaPlay, aplicarDesconto(PLANOS.pro.precoMensalCentavos, cupomDaOferta));
   const mostrarPrecoPlay = modoGooglePlay && assinatura.planoId === 'pro' && ofertaPlay !== null;
   const previa = planoEscolhido ? servico.previaTroca(planoEscolhido) : null;
   const podeTrocar = !modoGooglePlay && assinatura.planoId !== 'pro' && (assinatura.status === 'em_teste' || assinatura.status === 'ativa');
   const podeCancelar = !modoGooglePlay && assinatura.status !== 'cancelada' && assinatura.status !== 'sem_assinatura';
   const fimDoAcesso = assinatura.status === 'em_teste' ? assinatura.testeTerminaEm : assinatura.periodoAtualFim;
 
-  const assinarPlayPro = () =>
-    executar(async () => {
-      const compra = await iniciarAssinaturaPlay({ packageName, sku, contaId: assinatura.contaId });
-      await servico.confirmarCompraGooglePlay(compra);
+  const assinarPlayPro = () => {
+    if (!cupomEstado.podeContinuar()) return;
+    const cupomCompra = cupomEstado.cupom;
+    const basePlanCompra = cupomCompra ? basePlanPlayDoCupom(cupomCompra.codigo) ?? undefined : undefined;
+    return executar(async () => {
+      const compra = await iniciarAssinaturaPlay({
+        packageName,
+        sku,
+        contaId: assinatura.contaId,
+        ...(basePlanCompra ? { basePlanId: basePlanCompra } : {}),
+      });
+      await servico.confirmarCompraGooglePlay(cupomCompra ? { ...compra, codigoCupom: cupomCompra.codigo } : compra);
     }, 'Assinatura Pro ativada pela Google Play.');
+  };
 
   const restaurarPlay = () =>
     executar(async () => {
@@ -131,7 +149,8 @@ export default function Assinatura() {
       setFolha(null);
       toast.mostrar(sucesso, { tipo: 'sucesso' });
     } catch (erro) {
-      toast.mostrar(mensagemDeErro(erro), { tipo: 'erro' });
+      const ofertaCupomIndisponivel = (erro as { code?: unknown } | null)?.code === 'oferta_cupom_indisponivel';
+      toast.mostrar(ofertaCupomIndisponivel ? MENSAGEM_OFERTA_CUPOM_INDISPONIVEL : mensagemDeErro(erro), { tipo: 'erro' });
     } finally {
       setOcupado(false);
     }
@@ -196,9 +215,9 @@ export default function Assinatura() {
             ? `${descricaoPlay.precoFormatado} por ${descricaoPlay.periodoLabel}`
             : `${formatarBRL(precoDaProxima)} por mês`}
         </Texto>
-        {assinatura.cupom ? (
+        {assinatura.cupom && precoBaseCupom > 0 ? (
           <Texto estilo="corpoMedio" cor={cores.folha}>
-            {`Cupom ${assinatura.cupom.codigo}: ${assinatura.cupom.percentualDesconto}% de desconto vitalício sobre ${formatarBRL(plano.precoMensalCentavos)}/mês.`}
+            {`Cupom ${assinatura.cupom.codigo}: ${assinatura.cupom.percentualDesconto}% de desconto vitalício sobre ${formatarBRL(precoBaseCupom)}/mês.`}
           </Texto>
         ) : null}
         {aviso ? (
@@ -234,6 +253,9 @@ export default function Assinatura() {
           <View style={estilos.acoes}>
             {assinatura.planoId === 'free' || assinatura.status === 'suspensa' || assinatura.status === 'cancelada' ? (
               <>
+                {assinatura.planoId === 'free' ? (
+                  <CampoCupom estado={cupomEstado} detalhe={`Na Google Play: ${descricaoPlay.precoPorPeriodo}.`} />
+                ) : null}
                 <Botao
                   rotulo={descricaoPlay.rotuloBotaoAssinatura}
                   carregando={ocupado}

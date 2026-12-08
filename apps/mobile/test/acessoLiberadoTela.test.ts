@@ -11,6 +11,7 @@ vi.mock('@/componentes/Botao', async () => { const R = await import('react'); re
 vi.mock('@/componentes/Texto', async () => { const R = await import('react'); return { Texto: (p: React.PropsWithChildren) => R.createElement('texto', p, p.children) }; });
 vi.mock('@/componentes/TelaBase', async () => { const R = await import('react'); return { TelaBase: (p: React.PropsWithChildren) => R.createElement('tela', p, p.children) }; });
 vi.mock('@/componentes/Banner', () => ({ Banner: () => null }));
+vi.mock('@/componentes/Campo', () => ({ Campo: () => null }));
 vi.mock('@/componentes/BotaoIcone', () => ({ BotaoIcone: () => null }));
 vi.mock('@/componentes/StatusPill', () => ({ StatusPill: () => null }));
 vi.mock('@/componentes/BottomSheet', () => ({ BottomSheet: () => null }));

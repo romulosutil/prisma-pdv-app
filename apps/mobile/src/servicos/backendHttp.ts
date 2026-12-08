@@ -80,8 +80,8 @@ function codigoDoStatus(status: number): CodigoErroBackend {
   return 'desconhecido';
 }
 
-const CODIGOS_CONHECIDOS: readonly string[] = ['cartao_recusado', 'token_invalido', 'valor_invalido', 'cupom_invalido', 'codigo_invalido', 'cadastro_codigo_necessario'];
-const CODIGOS_CONFLITO: readonly string[] = ['email_ja_cadastrado', 'documento_ja_cadastrado', 'limite_aparelhos', 'aparelho_em_uso', 'aparelho_revogado', 'aparelho_ja_autorizado', 'recuperacao_desnecessaria', 'recuperacao_desatualizada', 'limite_operadores', 'vinculo_existente', 'convite_pendente', 'vinculo_desligado', 'aceitar_convite', 'selecionar_vinculo'];
+const CODIGOS_CONHECIDOS: readonly string[] = ['cartao_recusado', 'token_invalido', 'valor_invalido', 'cupom_invalido', 'cupom_play_divergente', 'codigo_invalido', 'cadastro_codigo_necessario'];
+const CODIGOS_CONFLITO: readonly string[] = ['cupom_invalido', 'cupom_play_divergente', 'email_ja_cadastrado', 'documento_ja_cadastrado', 'limite_aparelhos', 'aparelho_em_uso', 'aparelho_revogado', 'aparelho_ja_autorizado', 'recuperacao_desnecessaria', 'recuperacao_desatualizada', 'limite_operadores', 'vinculo_existente', 'convite_pendente', 'vinculo_desligado', 'aceitar_convite', 'selecionar_vinculo'];
 
 interface OpcoesChamada {
   corpo?: unknown;

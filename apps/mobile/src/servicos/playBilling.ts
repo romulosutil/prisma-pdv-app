@@ -36,9 +36,9 @@ export interface DescricaoOfertaPlay {
 }
 
 export interface PontePlayBillingNativa {
-  comprarAssinatura(sku: string, obfAccountId?: string): Promise<CompraPlayNativa>;
+  comprarAssinatura(sku: string, obfAccountId?: string | null, basePlanId?: string | null): Promise<CompraPlayNativa>;
   consultarComprasAssinatura(sku: string): Promise<CompraPlayNativa[]>;
-  consultarOfertaAssinatura?(sku: string): Promise<OfertaAssinaturaPlay | null>;
+  consultarOfertaAssinatura?(sku: string, basePlanId?: string | null): Promise<OfertaAssinaturaPlay | null>;
 }
 
 function ponteNativa(injetada?: PontePlayBillingNativa | null): PontePlayBillingNativa | null {
@@ -67,14 +67,14 @@ export async function abrirGerenciamentoPlay(packageName: string, sku: string): 
 }
 
 export async function iniciarAssinaturaPlay(
-  opcoes: { packageName: string; sku: string; contaId?: string },
+  opcoes: { packageName: string; sku: string; contaId?: string; basePlanId?: string },
   injetada?: PontePlayBillingNativa | null,
 ): Promise<CompraPlayNativa> {
   const ponte = ponteNativa(injetada);
   if (!ponte) {
     throw new Error('Assinatura via Google Play disponível na versão publicada pela Play Store em aparelho Android.');
   }
-  return ponte.comprarAssinatura(opcoes.sku, opcoes.contaId);
+  return ponte.comprarAssinatura(opcoes.sku, opcoes.contaId, opcoes.basePlanId ?? null);
 }
 
 export async function restaurarComprasPlay(
@@ -90,13 +90,13 @@ export async function restaurarComprasPlay(
 }
 
 export async function consultarOfertaPlay(
-  opcoes: { sku: string },
+  opcoes: { sku: string; basePlanId?: string },
   injetada?: PontePlayBillingNativa | null,
 ): Promise<OfertaAssinaturaPlay | null> {
   const ponte = ponteNativa(injetada);
   if (!ponte || typeof ponte.consultarOfertaAssinatura !== 'function') return null;
   try {
-    return (await ponte.consultarOfertaAssinatura(opcoes.sku)) ?? null;
+    return (await ponte.consultarOfertaAssinatura(opcoes.sku, opcoes.basePlanId ?? null)) ?? null;
   } catch {
     return null;
   }

@@ -399,6 +399,7 @@ const MENSAGENS_PAGAMENTO_CONFLITO = new Set([
   'plano_base_play_desconhecido',
   'plano_play_divergente',
   'token_em_outra_conta',
+  'compra_de_outra_conta',
   'picpay_comprador_nao_configurado',
   'cobranca_nao_paga',
   'estorno_recusado',

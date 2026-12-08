@@ -115,6 +115,8 @@ function compra(estado: CompraAssinaturaPlay['subscriptionState'], dias: number,
     emTesteGratis: false,
     basePlanId: null,
     offerId: null,
+    contaExterna: null,
+    linkedPurchaseToken: null,
     ...extra,
   };
 }

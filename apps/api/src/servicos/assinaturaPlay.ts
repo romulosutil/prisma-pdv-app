@@ -19,7 +19,7 @@ import {
   type Relogio,
 } from '@pdv/shared';
 import type { Db } from '../db/conexao';
-import { assinaturas, assinaturasPlay, type EnvelopePagamento } from '../db/schema';
+import { assinaturas, assinaturasPlay, contas, type EnvelopePagamento } from '../db/schema';
 import type { Deps } from '../deps';
 import { ErroApi } from '../erros';
 import type { CifradorPagamentos } from '../pagamentos/cifrador';
@@ -104,7 +104,7 @@ export async function confirmarCompraGooglePlay(
   amb: AmbienteGooglePlay,
   contaId: string,
   req: ConfirmarCompraPlayReq,
-  opcoes: { exigirComprado?: boolean } = { exigirComprado: true },
+  opcoes: { exigirComprado?: boolean; origem?: 'rtdn' } = { exigirComprado: true },
 ): Promise<AssinaturaRes> {
   if (amb.cobrancaDesativada) {
     throw new ErroApi(409, 'cobranca_desativada', 'O acesso está liberado sem cobrança de assinatura.');
@@ -126,6 +126,24 @@ export async function confirmarCompraGooglePlay(
       throw new ErroApi(502, 'google_play_indisponivel', 'Não foi possível validar a assinatura na Google Play agora.');
     }
     throw erro;
+  }
+
+  // Vínculo exclusivo: o identificador que o app enviou à Play na compra aponta a conta dona dela.
+  // Ausente (compra antiga ou sem conta no app): vale só a unicidade do token, mais abaixo.
+  if (compra.contaExterna && compra.contaExterna !== contaId) {
+    throw new ErroApi(
+      409,
+      'compra_de_outra_conta',
+      'Esta compra da Google Play foi feita por outra conta do aplicativo. Entre na conta usada na compra para restaurá-la.',
+    );
+  }
+  // Renovação/retomada de uma assinatura que já pertence a outra conta não pode ser herdada por esta.
+  if (compra.linkedPurchaseToken) {
+    const [anterior] = await amb.db.select({ contaId: assinaturasPlay.contaId }).from(assinaturasPlay)
+      .where(eq(assinaturasPlay.purchaseTokenHash, hashPurchaseToken(compra.linkedPurchaseToken)));
+    if (anterior && anterior.contaId !== contaId) {
+      throw new ErroApi(409, 'token_em_outra_conta', 'Esta assinatura da Google Play já está vinculada a outra conta.');
+    }
   }
 
   if (opcoes.exigirComprado !== false && !estadoComprado(compra.subscriptionState)) {
@@ -257,7 +275,8 @@ export async function confirmarCompraGooglePlay(
       });
     }
 
-    await registrarEvento(tx, nova, 'play_compra_validada', {
+    await registrarEvento(tx, nova, opcoes.origem === 'rtdn' ? 'play_vinculada_por_rtdn' : 'play_compra_validada', {
+      ...(opcoes.origem ? { origem: opcoes.origem } : {}),
       estadoPlay: compra.subscriptionState,
       productId: compra.productId || req.productId,
       acknowledged: Boolean(acknowledgedEm),
@@ -380,6 +399,47 @@ async function sincronizarCompraPlay(
   });
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * RTDN de token sem linha: o app pode ter fechado antes de confirmar. Reconsulta a Play e, se o
+ * identificador de conta da compra for uma conta existente, vincula pelo mesmo caminho da confirmação.
+ * Recusas de negócio viram `{ processado: false, motivo }` (HTTP 200, sem reentrega); erro da Play propaga.
+ */
+async function vincularCompraDesconhecidaPorRtdn(
+  amb: AmbienteGooglePlay,
+  packageName: string,
+  purchaseToken: string,
+  subscriptionId: string | null,
+): Promise<ResultadoSincronizacao> {
+  const desconhecido: ResultadoSincronizacao = { processado: false, motivo: 'token_desconhecido' };
+  let compra: CompraAssinaturaPlay;
+  try {
+    compra = await amb.verificador.consultarAssinatura(packageName, purchaseToken);
+  } catch (erro) {
+    if (erro instanceof ErroGooglePlay && erro.tipo === 'token_invalido') return desconhecido;
+    throw erro;
+  }
+  const contaExterna = compra.contaExterna;
+  if (!contaExterna || !UUID_RE.test(contaExterna)) return desconhecido;
+  const [conta] = await amb.db.select({ id: contas.id }).from(contas).where(eq(contas.id, contaExterna));
+  if (!conta) return desconhecido;
+
+  try {
+    const r = await confirmarCompraGooglePlay(
+      amb,
+      conta.id,
+      { purchaseToken, productId: compra.productId || subscriptionId || amb.skuProMensal, packageName },
+      { exigirComprado: true, origem: 'rtdn' },
+    );
+    return { processado: true, estado: r.assinatura.status };
+  } catch (erro) {
+    // Falha da Play (indisponível/não configurada) propaga: a rota responde 5xx e o Pub/Sub reentrega.
+    if (erro instanceof ErroApi && erro.status < 500) return { processado: false, motivo: erro.codigo };
+    throw erro;
+  }
+}
+
 export async function processarRtdnGooglePlay(
   amb: AmbienteGooglePlay,
   corpo: unknown,
@@ -392,7 +452,7 @@ export async function processarRtdnGooglePlay(
 
   const tokenHash = hashPurchaseToken(notif.purchaseToken);
   const [registro] = await amb.db.select().from(assinaturasPlay).where(eq(assinaturasPlay.purchaseTokenHash, tokenHash));
-  if (!registro) return { processado: false, motivo: 'token_desconhecido' };
+  if (!registro) return vincularCompraDesconhecidaPorRtdn(amb, notif.packageName, notif.purchaseToken, notif.subscriptionId);
 
   // Proteção contra notificações fora de ordem: evento mais antigo nunca sobrescreve estado mais novo.
   if (notif.eventTimeMillis > 0 && notif.eventTimeMillis < registro.ultimoEventoOrdem) {

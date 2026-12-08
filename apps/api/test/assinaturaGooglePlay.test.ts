@@ -172,6 +172,8 @@ describe('Google Play Billing e modo gratuito', () => {
       emTesteGratis: false,
       basePlanId: null,
       offerId: null,
+      contaExterna: null,
+      linkedPurchaseToken: null,
     });
     const resPend = await injetar('POST', '/assinatura/google-play/confirmar', {
       token: conta.token,
@@ -195,6 +197,8 @@ describe('Google Play Billing e modo gratuito', () => {
       emTesteGratis: true,
       basePlanId: null,
       offerId: null,
+      contaExterna: null,
+      linkedPurchaseToken: null,
     });
     const resPro = await injetar('POST', '/assinatura/google-play/confirmar', {
       token: conta.token,
@@ -230,6 +234,8 @@ describe('Google Play Billing e modo gratuito', () => {
       emTesteGratis: false,
       basePlanId: null,
       offerId: null,
+      contaExterna: null,
+      linkedPurchaseToken: null,
     });
     const rGrace = await injetar('POST', '/webhooks/pdv-google-play?token=segredo-rtdn-play', {
       corpo: envelopeRtdn({
@@ -253,6 +259,8 @@ describe('Google Play Billing e modo gratuito', () => {
       emTesteGratis: false,
       basePlanId: null,
       offerId: null,
+      contaExterna: null,
+      linkedPurchaseToken: null,
     });
     const rRenov = await injetar('POST', '/webhooks/pdv-google-play?token=segredo-rtdn-play', {
       corpo: envelopeRtdn({
@@ -275,6 +283,8 @@ describe('Google Play Billing e modo gratuito', () => {
       emTesteGratis: false,
       basePlanId: null,
       offerId: null,
+      contaExterna: null,
+      linkedPurchaseToken: null,
     });
     const rAntigo = await injetar('POST', '/webhooks/pdv-google-play?token=segredo-rtdn-play', {
       corpo: envelopeRtdn({
@@ -298,6 +308,8 @@ describe('Google Play Billing e modo gratuito', () => {
       emTesteGratis: false,
       basePlanId: null,
       offerId: null,
+      contaExterna: null,
+      linkedPurchaseToken: null,
     });
     const rCancel = await injetar('POST', '/webhooks/pdv-google-play?token=segredo-rtdn-play', {
       corpo: envelopeRtdn({
@@ -326,6 +338,8 @@ describe('Google Play Billing e modo gratuito', () => {
       emTesteGratis: false,
       basePlanId: null,
       offerId: null,
+      contaExterna: null,
+      linkedPurchaseToken: null,
     });
     const rExp = await injetar('POST', '/webhooks/pdv-google-play?token=segredo-rtdn-play', {
       corpo: envelopeRtdn({
@@ -394,6 +408,8 @@ describe('Google Play Billing e modo gratuito', () => {
       emTesteGratis: true,
       basePlanId: null,
       offerId: null,
+      contaExterna: null,
+      linkedPurchaseToken: null,
     });
     expect((await injetar('POST', '/assinatura/google-play/confirmar', {
       token: conta.token,
@@ -417,6 +433,8 @@ describe('Google Play Billing e modo gratuito', () => {
       emTesteGratis: false,
       basePlanId: null,
       offerId: null,
+      contaExterna: null,
+      linkedPurchaseToken: null,
     });
     expect((await injetar('POST', '/assinatura/google-play/restaurar', {
       token: conta.token,
@@ -559,6 +577,8 @@ describe('Google Play Billing e modo gratuito', () => {
         emTesteGratis: false,
         basePlanId,
         offerId: null,
+        contaExterna: null,
+        linkedPurchaseToken: null,
       };
     }
 

@@ -6462,3 +6462,20 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
 - **Plano e roadmap:** P0-05-D marcado `[x]` em `docs/plano-implementacao-producao.md`; seção 9 e pendências de `docs/google-play-licenca.md` atualizadas. Roadmap sem alteração.
 - **Arquivos:** `apps/api/src/{servicos/assinaturaPlay,db/schema,jobsPagamentos,iniciarApi,pagamentos/cifrador}.ts`, `apps/api/drizzle/0017_empty_deadpool.sql`, `apps/api/drizzle/meta/{0017_snapshot,_journal}.json`, `apps/api/test/{assinaturaPlayReconciliacao,reconciliarMigracoesProducao}.test.ts`, `apps/api/README.md`, `docs/google-play-licenca.md`, `docs/plano-implementacao-producao.md` e este registro. Sem commit.
 - **Próximo passo:** P0-05-C (conferir vínculo exclusivo à conta, por exemplo com `obfuscatedAccountId` na compra) e depois P0-05-B/F, que dependem do Android e das contas de teste da Play.
+
+## CP 545 — P0-05-C: vínculo exclusivo da compra Play à conta
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** P0-05-C, logo após o [CP 544](#cp-544--p0-05-d-rtdn-idempotente-e-reconciliação-ativa-das-assinaturas-play) e o commit `49e975b`. O item estava `[ ]`.
+- **Já existente (conferido):** validação no backend pela Android Publisher API (o cliente só envia o token; estado, produto e período vêm da Play), acknowledge pela API e recusa de token já vinculado a outra conta. O app já enviava o `contaId` em `setObfuscatedAccountId` (`apps/mobile/config/withPdvPlayBilling.js`), mas a API não o lia.
+- **Construído:**
+  - `apps/api/src/pagamentos/googlePlayBilling.ts`: `CompraAssinaturaPlay` lê `contaExterna` (`externalAccountIdentifiers.obfuscatedExternalAccountId`) e `linkedPurchaseToken`.
+  - `apps/api/src/servicos/assinaturaPlay.ts`: na confirmação, antes do acknowledge e sem escrita, identificador de outra conta → 409 `compra_de_outra_conta`; `linkedPurchaseToken` vinculado a outra conta → 409 `token_em_outra_conta`; identificador ausente mantém a regra da unicidade do token. RTDN de token sem vínculo reconsulta a Play e, se o identificador for uma conta existente, vincula por `confirmarCompraGooglePlay` (evento `play_vinculada_por_rtdn`); recusas de negócio respondem 200 com o motivo e falha da Play responde 502 para reentrega.
+  - `apps/mobile/src/servicos/backendHttp.ts`: `compra_de_outra_conta` repassa a mensagem do servidor.
+  - `docs/google-play-licenca.md`: seção 2a com a tabela do vínculo.
+- **Validação local (08/12/2026):** trabalhador e conferência do orquestrador: API completa 73 arquivos/995 testes PASS, `tsc` limpo em API e mobile. Testes novos em `apps/api/test/assinaturaPlayVinculoConta.test.ts` (12): parsing, confirmação com identificador igual, diferente e ausente, `linkedPurchaseToken` de outra conta e da mesma, RTDN com vínculo automático e repetição, cupom, conta inexistente e Play indisponível. Fixtures de três testes existentes ganharam os campos novos, sem afrouxar asserções.
+- **Limitações:** compras sem o identificador (antigas ou sem `contaId` no app) só contam com a unicidade do token; plano base de cupom nunca é vinculado pela RTDN; a RTDN de token desconhecido consulta a Play duas vezes. Sem teste com a Play real.
+- **Estado do P0-05 após os CPs 541–545:** A, C, D e E `[x]` (locais); B e F `[ ]` dependem do Android e das contas de teste da Play; AC-P0-05-1 a 4 `[ ]`, dependentes de homologação.
+- **Plano e roadmap:** P0-05-C marcado `[x]` em `docs/plano-implementacao-producao.md`. Roadmap sem alteração.
+- **Arquivos:** `apps/api/src/pagamentos/googlePlayBilling.ts`, `apps/api/src/servicos/assinaturaPlay.ts`, `apps/api/test/{assinaturaPlayVinculoConta,assinaturaGooglePlay,assinaturaPlayReconciliacao,assinaturaPlaySeparacao}.test.ts`, `apps/mobile/src/servicos/backendHttp.ts`, `docs/google-play-licenca.md`, `docs/plano-implementacao-producao.md` e este registro. Sem commit.
+- **Próximo passo:** o restante do P0-05 é homologação: publicar a API com a migração `0017` e `PDV_PAGAMENTOS_CHAVE` em homologação e rodar compra, restauração, cancelamento e revogação com contas de teste da Play (P0-05-B/F). Sem isso, o próximo item de código é o P0-06-C.

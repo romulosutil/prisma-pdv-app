@@ -22,6 +22,10 @@ export interface CompraAssinaturaPlay {
   /** Plano base comprado (lineItems[0].offerDetails.basePlanId); define se há desconto de cupom. */
   basePlanId: string | null;
   offerId: string | null;
+  /** `externalAccountIdentifiers.obfuscatedExternalAccountId`: o `setObfuscatedAccountId` enviado pelo app na compra. */
+  contaExterna: string | null;
+  /** Token da assinatura anterior que esta compra renova/retoma (upgrade, resubscribe). */
+  linkedPurchaseToken: string | null;
 }
 
 export interface VerificadorGooglePlay {
@@ -145,6 +149,9 @@ export function lerRespostaSubscriptionsV2(corpo: unknown): CompraAssinaturaPlay
   const offer = item.offerDetails && typeof item.offerDetails === 'object'
     ? (item.offerDetails as Record<string, unknown>)
     : null;
+  const ids = obj.externalAccountIdentifiers && typeof obj.externalAccountIdentifiers === 'object'
+    ? (obj.externalAccountIdentifiers as Record<string, unknown>)
+    : null;
   const tags = Array.isArray(offer?.offerTags) ? offer.offerTags.map(String) : [];
   const orderId = typeof item.latestSuccessfulOrderId === 'string'
     ? item.latestSuccessfulOrderId
@@ -177,6 +184,12 @@ export function lerRespostaSubscriptionsV2(corpo: unknown): CompraAssinaturaPlay
     emTesteGratis,
     basePlanId: typeof offer?.basePlanId === 'string' && offer.basePlanId ? offer.basePlanId : null,
     offerId: typeof offer?.offerId === 'string' && offer.offerId ? offer.offerId : null,
+    contaExterna: typeof ids?.obfuscatedExternalAccountId === 'string' && ids.obfuscatedExternalAccountId
+      ? ids.obfuscatedExternalAccountId
+      : null,
+    linkedPurchaseToken: typeof obj.linkedPurchaseToken === 'string' && obj.linkedPurchaseToken
+      ? obj.linkedPurchaseToken
+      : null,
   };
 }
 

@@ -37,6 +37,21 @@ O que vale é o que a Play informa, nunca o que o app declara.
 
 Assim o início não fica preso à primeira compra depois de várias renovações.
 
+## 2a. Vínculo da compra à conta (P0-05-C, CP 545)
+
+O app envia o `contaId` à Play na compra (`setObfuscatedAccountId`); a Play o devolve em `externalAccountIdentifiers.obfuscatedExternalAccountId`. Estado, produto e período sempre vêm da Android Publisher API; o cliente só informa o token.
+
+| Situação | Resultado |
+| --- | --- |
+| Identificador da compra igual à conta da sessão | Confirma normalmente |
+| Identificador de outra conta | 409 `compra_de_outra_conta`, sem acknowledge |
+| Identificador ausente (compra antiga ou sem conta no app) | Vale só a unicidade do token |
+| Token já vinculado a outra conta | 409 `token_em_outra_conta` |
+| `linkedPurchaseToken` (renovação/retomada) pertence a outra conta | 409 `token_em_outra_conta` |
+| RTDN de token sem vínculo, com identificador de conta existente | Vincula pelo mesmo caminho da confirmação (evento `play_vinculada_por_rtdn`), inclusive acknowledge; recusas de negócio respondem 200 com o motivo; Play indisponível responde 502 para reentrega |
+
+Limite: compra do plano base de cupom nunca é vinculada pela RTDN, porque o código do cupom só chega pelo app.
+
 ## 3. Estados da Play, status interno e acesso
 
 A API sempre reconsulta o estado oficial (subscriptionsv2) ao receber uma notificação; o tipo da notificação (RTDN) é só informativo. "Acesso offline" usa `temAcesso` e `validaAteDe` de `packages/shared/src/licenca.ts`; `OFFLINE_MAX_DIAS = 7` continua valendo.
@@ -129,6 +144,6 @@ Limites conhecidos: sem `PDV_PAGAMENTOS_CHAVE` o token não é guardado e não h
 | Revisar juridicamente o direito de arrependimento de 7 dias via reembolso na Play (seção 6) | Usuário / jurídico | |
 | Conferir no Console: carência de 7 dias, account hold padrão, pausa desativada (seção 7) | Titular da conta Play | Não verificado |
 | P0-05-B: compra e restauração no Android; troca do formulário de cartão mock no fluxo Play | Implementação | Compra pendente, cancelada pelo usuário, serviço indisponível |
-| P0-05-C: validação no backend, vínculo exclusivo à conta e confirmação no provedor | Implementação / homologação | O catálogo da seção 1 e os 409 `produto_play_desconhecido`, `plano_base_play_desconhecido` e `plano_play_divergente` já estão no código (CP 541); falta conferir o restante do item e homologar com a Play |
+| P0-05-C: homologar o vínculo exclusivo com a Play real | Homologação | Concluído localmente no CP 545 (seção 2a) |
 | P0-05-D: homologar RTDN e reconciliação com a Play real | Homologação | Concluído localmente no CP 544 (webhook autenticado por token, idempotência, ordem, reconciliação); exige `PDV_PAGAMENTOS_CHAVE` em produção |
 | P0-05-F: textos, testes com contas de teste da Play e fluxo de atendimento para compra não refletida no acesso | Implementação | |

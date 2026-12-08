@@ -6613,3 +6613,18 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
   2. Aplicar a migração 0018 na homologação.
   3. Executar o fluxo pedir → aceitar/recusar num Android com a API implantada.
   4. Marcar `[x]` se tudo passar.
+
+## CP 551 — P0-02-F: validação contra PostgreSQL 17.8 real
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** P0-02-F, complemento do [CP 550](#cp-550--p0-02-f-revisão-autenticada-e-aceite-excepcional-de-venda-antiga) (commit `c619bc1`), que ficou validado só em PGlite.
+- **Ambiente:** autorizado pelo usuário em 08/12/2026: binários portáteis oficiais da EDB, PostgreSQL 17.8 (x86_64-windows, msvc-19.44), no scratchpad da sessão. Instância descartável escutando só em 127.0.0.1:55437, banco dedicado `pdv_test`, acessado por `PDV_TEST_POSTGRES_URL` com `--maxWorkers=1`. Nenhuma instalação no sistema. A senha local não é registrada aqui.
+- **Validado localmente contra PostgreSQL real:**
+  - Testes-alvo da API (`syncRevisaoVenda`, os 8 `sync*`, `zerarContaTesteProducao`, `reconciliarMigracoesProducao`): 11 arquivos, 130 testes PASS.
+  - Integração mobile/API com HTTP real (`syncRevisaoIntegracao` e `syncIntegracao`): 2 arquivos, 8 testes PASS. Cobrem a venda antiga rejeitada, o pedido de revisão sem aceite automático, o aceite excepcional, a recusa definitiva e o replay sem duplicação.
+  - Suíte completa da API: 74 arquivos, 1065 testes PASS em 451 s. São mais testes que os 1006 do PGlite porque há casos que só rodam em PostgreSQL.
+  - Catálogo do banco: tabela `revisoes_venda` com 18 colunas e gatilho `revisoes_venda_imutavel` criados pela migração 0018.
+- **Ainda não validado:** API implantada (migração 0018 na homologação) e Android físico. Por isso o P0-02-F segue `[ ]`, conforme o critério do item.
+- **Arquivos:** `docs/plano-implementacao-producao.md` e este registro. Sem mudança de código.
+- **Limpeza:** servidor parado e pasta do PostgreSQL apagada do scratchpad ao final.
+- **Próximo passo:** aplicar a migração 0018 na homologação e executar pedir → aceitar e pedir → recusar num Android com a API implantada. Se passar, marcar P0-02-F `[x]`.

@@ -2,7 +2,7 @@ import { somar, type Centavos, type Produto } from '@pdv/shared';
 import { useMemo } from 'react';
 import { useDados } from './hooks';
 import { Observavel, useObservavel } from './observavel';
-import { totalDosItens, type ItemNovaVenda, type NovaVenda, type PagamentoNovaVenda } from './vendas';
+import { totalDosItens, type ItemNovaVenda, type NovaVenda, type PagamentoNovaVenda, validarTrocoDaParcela } from './vendas';
 
 const MIL = 1000;
 const MAXIMO_UNIDADES_MILESIMOS = 999 * MIL;
@@ -119,6 +119,7 @@ export class Carrinho extends Observavel<EstadoCarrinho> {
   /** Registra o quanto um meio recebeu. Lança se a parcela passar do que falta. */
   readonly adicionarParcela = (parcela: Parcela): void => {
     const { itens, parcelas } = this.obter();
+    validarTrocoDaParcela(parcela);
     if (parcela.valorCentavos <= 0 || parcela.valorCentavos > valorRestante(totalDosItens(itens), parcelas)) {
       throw new RangeError('A parcela precisa ser maior que zero e caber no que falta pagar.');
     }
@@ -217,6 +218,7 @@ export function useCarrinho() {
       destacar: carrinho.destacar,
       adicionarParcela: carrinho.adicionarParcela,
       limpar: carrinho.limpar,
+      desfazerRecebimento: carrinho.desfazerRecebimento,
     };
   }, [estado, carrinho]);
 }

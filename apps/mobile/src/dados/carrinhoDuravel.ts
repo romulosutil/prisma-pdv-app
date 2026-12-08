@@ -3,6 +3,7 @@ import { Carrinho, type EstadoCarrinho, type Parcela } from './carrinho';
 import type { PersistenciaCheckout, RegistroCheckout } from './checkoutTipos';
 import { registrar } from '@/diagnostico/registro';
 import { Observavel } from './observavel';
+import { MOTIVO_PARCELA_INTEGRADA, normalizarMotivo, parcelaDesfazivel, type AuditoriaRecebimentoDesfeito, type MotivoDesfazerRecebimento } from './recebimentoDesfeito';
 import { pagamentoAceitoNoApp } from './vendas';
 
 const vazio = (): EstadoCarrinho => ({ itens: [], parcelas: [], removido: null, concluidaId: null });
@@ -100,6 +101,31 @@ export class CarrinhoDuravel extends Observavel<EstadoCarrinho> {
     if (!pagamentoAceitoNoApp(parcela)) throw new Error('Pagamento integrado indisponível nesta fase.');
     r.adicionarParcela(parcela);
   });
+
+  /**
+   * Desfaz um recebimento manual registrado por engano antes de concluir a venda. A parcela e a auditoria
+   * saem do mesmo commit; só depois de gravado o estado é publicado. O ID da venda não muda.
+   */
+  readonly desfazerRecebimento = (indice: number, motivo: MotivoDesfazerRecebimento, motivoTexto?: string): Promise<void> => this.enfileirar(async () => {
+    if (!this.persistencia || !this.contexto) throw new Error('Persistência do checkout não configurada.');
+    this.exigirDisponivel();
+    const atual = this.obter();
+    if (atual.concluidaId) throw new Error('Esta venda já foi concluída. Não há recebimento a desfazer.');
+    const parcela = atual.parcelas[indice];
+    if (!parcela) throw new Error('Recebimento não encontrado.');
+    if (!parcelaDesfazivel(parcela)) throw new Error(MOTIVO_PARCELA_INTEGRADA);
+    const { motivo: m, motivoTexto: texto } = normalizarMotivo(motivo, motivoTexto);
+    if (!this.persistencia.desfazerRecebimento) throw new Error('Esta persistência não permite desfazer recebimentos.');
+    const gravado = await this.persistencia.desfazerRecebimento({ indice, motivo: m, motivoTexto: texto, id: this.contexto.novoId(), em: this.contexto.agora() });
+    this.registro = gravado;
+    this.definir(gravado.estado);
+  });
+
+  listarRecebimentosDesfeitos(): Promise<AuditoriaRecebimentoDesfeito[]> {
+    if (!this.persistencia) return Promise.reject(new Error('Persistência do checkout não configurada.'));
+    if (!this.persistencia.listarRecebimentosDesfeitos) return Promise.reject(new Error('Esta persistência não guarda auditoria de recebimentos desfeitos.'));
+    return this.persistencia.listarRecebimentosDesfeitos();
+  }
 
   readonly limpar = (): Promise<void> => this.enfileirar(async () => {
     if (!this.persistencia) throw new Error('Persistência do checkout não configurada.');

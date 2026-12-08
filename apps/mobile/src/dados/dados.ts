@@ -125,7 +125,7 @@ export class Dados {
     this.carrinho.configurar(
       this.protegerCheckout(armazenamento instanceof ArmazenamentoSqlite
         ? new CheckoutSqlite(armazenamento, novoId)
-        : new CheckoutNavegador(this.armazenamentoDaLoja, this.vendas, () => escopoDoPerfil(sessao()))),
+        : new CheckoutNavegador(this.armazenamentoDaLoja, this.vendas, () => escopoDoPerfil(sessao()), () => { const { contaId, lojaId, operadorId } = sessao(); return { contaId, lojaId, operadorId }; })),
       { novoId, agora: () => this.relogio.agora().toISOString(), caixaId: () => this.caixa.atual()?.id ?? null, aposConcluir: () => this.vendas.carregar(), podeAlterar: () => !this.conta.transicao.obter() && !this.caixaOnlinePendente, podeIniciar: () => !this.conta.obter().reautenticacaoNecessaria && this.pode('vender') },
     );
     this.sincronizacao = new SincronizacaoServico({
@@ -153,6 +153,8 @@ export class Dados {
       carregar: () => base.carregar(),
       salvar: async r => { if (r || !this.carrinho.obter().concluidaId) await this.observarAcessoOffline(true); await base.salvar(r); },
       concluir: async () => { await this.observarAcessoOffline(true); return base.concluir(); },
+      desfazerRecebimento: async pedido => { await this.observarAcessoOffline(true); return base.desfazerRecebimento!(pedido); },
+      listarRecebimentosDesfeitos: () => base.listarRecebimentosDesfeitos!(),
     };
   }
 

@@ -65,6 +65,7 @@ vi.mock('../src/telas/pagar/PixEstatico', () => ({ PixEstatico: 'PixEstatico' })
 vi.mock('../src/telas/pagar/PixDinamico', () => ({ PixDinamico: 'PixDinamico' }));
 vi.mock('../src/telas/pagar/CabecalhoPagamento', () => ({ CabecalhoPagamento: 'CabecalhoPagamento' }));
 vi.mock('../src/telas/pagar/FolhaValorParte', () => ({ FolhaValorParte: 'FolhaValorParte' }));
+vi.mock('../src/telas/pagar/ParcelasRecebidas', () => ({ ParcelasRecebidas: 'ParcelasRecebidas' }));
 
 import { TelaCheckout } from '../src/telas/pagar/TelaCheckout';
 import { TelaDividir } from '../src/telas/pagar/TelaDividir';

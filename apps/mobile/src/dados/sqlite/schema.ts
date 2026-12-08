@@ -1,6 +1,6 @@
 import type { BancoSqlite } from './driver';
 
-export const VERSAO_SCHEMA = 2;
+export const VERSAO_SCHEMA = 3;
 
 // IDs são fornecidos pelo domínio; o banco nunca gera IDs de entidades ou mutações.
 // JSON preserva o contrato completo; colunas de relacionamento impõem a partição.
@@ -50,6 +50,20 @@ CREATE TABLE migracoes_legado (
 );
 `;
 
+// Auditoria local de recebimentos desfeitos antes da conclusão da venda. Imutável: gatilhos recusam UPDATE e DELETE.
+const MIGRACAO_3 = `
+CREATE TABLE IF NOT EXISTS recebimentos_desfeitos (
+  sequencia INTEGER PRIMARY KEY AUTOINCREMENT, conta_id TEXT NOT NULL, loja_id TEXT NOT NULL,
+  id TEXT NOT NULL, venda_id TEXT NOT NULL, em TEXT NOT NULL, payload_json TEXT NOT NULL,
+  UNIQUE (conta_id, loja_id, id)
+);
+CREATE INDEX IF NOT EXISTS recebimentos_desfeitos_venda ON recebimentos_desfeitos (conta_id, loja_id, venda_id);
+CREATE TRIGGER IF NOT EXISTS recebimentos_desfeitos_sem_update BEFORE UPDATE ON recebimentos_desfeitos
+BEGIN SELECT RAISE(ABORT, 'Auditoria de recebimento desfeito é imutável.'); END;
+CREATE TRIGGER IF NOT EXISTS recebimentos_desfeitos_sem_delete BEFORE DELETE ON recebimentos_desfeitos
+BEGIN SELECT RAISE(ABORT, 'Auditoria de recebimento desfeito é imutável.'); END;
+`;
+
 /** Ativa FKs por conexão e aplica cada versão atomicamente, sem aceitar downgrade. */
 export async function inicializarSchema(db: BancoSqlite): Promise<void> {
   await db.execAsync('PRAGMA foreign_keys = ON');
@@ -67,6 +81,10 @@ export async function inicializarSchema(db: BancoSqlite): Promise<void> {
     }
     if (atual.user_version < 2) {
       await tx.execAsync('PRAGMA user_version = 2');
+    }
+    if (atual.user_version < 3) {
+      await tx.execAsync(MIGRACAO_3);
+      await tx.execAsync('PRAGMA user_version = 3');
     }
   });
 }

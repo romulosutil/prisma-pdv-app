@@ -14,6 +14,7 @@ import { useFoco } from '@/tema/useFoco';
 import { falarDinheiro } from '@/util/dinheiroFalado';
 import { CabecalhoPagamento } from './CabecalhoPagamento';
 import { useMeiosDisponiveis } from './meiosDisponiveis';
+import { ParcelasRecebidas } from './ParcelasRecebidas';
 import { provedorDoPixAutomatico } from './selecaoProvedorPix';
 import { TileMeio } from './TileMeio';
 import { useCobranca } from './useCobranca';
@@ -50,6 +51,8 @@ export function TelaCheckout() {
           onAlternar={() => setItensAbertos((aberta) => !aberta)}
         />
       </View>
+
+      <ParcelasRecebidas />
 
       {quitado ? (
         <View style={estilos.meios}>

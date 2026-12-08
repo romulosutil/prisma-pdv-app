@@ -6479,3 +6479,38 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
 - **Plano e roadmap:** P0-05-C marcado `[x]` em `docs/plano-implementacao-producao.md`. Roadmap sem alteração.
 - **Arquivos:** `apps/api/src/pagamentos/googlePlayBilling.ts`, `apps/api/src/servicos/assinaturaPlay.ts`, `apps/api/test/{assinaturaPlayVinculoConta,assinaturaGooglePlay,assinaturaPlayReconciliacao,assinaturaPlaySeparacao}.test.ts`, `apps/mobile/src/servicos/backendHttp.ts`, `docs/google-play-licenca.md`, `docs/plano-implementacao-producao.md` e este registro. Sem commit.
 - **Próximo passo:** o restante do P0-05 é homologação: publicar a API com a migração `0017` e `PDV_PAGAMENTOS_CHAVE` em homologação e rodar compra, restauração, cancelamento e revogação com contas de teste da Play (P0-05-B/F). Sem isso, o próximo item de código é o P0-06-C.
+
+## CP 546 — P0-06-C: troco restrito ao dinheiro, testes de pagamentos manuais e roteiro Android
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** P0-06-C, logo após o [CP 545](#cp-545--p0-05-c-vínculo-exclusivo-da-compra-play-à-conta) e o commit `c11c713`. O item segue `[ ]`, porque exige homologação no Android.
+- **Auditoria (somente leitura):** das seis exigências, a lógica estava atendida em: confirmação explícita em Pix estático e cartão manual, soma das parcelas sem ultrapassar o total, conclusão impossível com saldo aberto, parcela persistida antes do sucesso e recuperação com o mesmo ID (prova com SIGKILL no CP 532). Lacunas: o troco só era limitado pela tela; faltavam testes de ponta a ponta do troco, da ausência de temporizador e das telas após reinício; o roteiro Android era da 0.1.14–0.1.17 e não tinha estes cenários; não existe desfazer parcela.
+- **Construído:**
+  - `apps/mobile/src/dados/vendas.ts`: `validarTrocoDaParcela` (troco inteiro, não negativo, e zero fora de dinheiro), aplicada em `Carrinho.adicionarParcela` (`carrinho.ts`), nas parcelas novas de `CheckoutSqlite.salvar` (`sqlite/checkoutSqlite.ts`) e em `VendasRepo.registrar`. Rascunhos e vendas já gravados não são revalidados; o sync não passa por essas funções.
+  - `apps/mobile/test/pagamentosManuaisTroco.test.ts` (19): R$ 30 em R$ 25 com troco R$ 5 na venda, em `pagamentos_venda` e no payload da outbox; split R$ 15 Pix + R$ 10 dinheiro com R$ 20 recebidos e troco R$ 10 só no dinheiro; recusa de troco em Pix/crédito/débito, negativo e fracionado nas três camadas sem escrita; rascunho legado legível.
+  - `apps/mobile/test/pagamentosManuaisTela.test.ts` (10): Pix estático e cartão manual sem registro após 60 s sem toque (fake timers), só o botão registra; após reinício com R$ 10 de R$ 25, checkout mostra já recebido e falta R$ 15, e dinheiro/Pix/cartão cobram R$ 15; recibo com troco.
+  - `docs/roteiro-piloto-android.md`: seção "P0-06-C — Pagamentos manuais e recuperação", cenários P06C-01 a P06C-08 (dinheiro com troco, Pix e cartão sem registro automático, split com troco, recuperação com Pix e com cartão após parada forçada, bloqueios, parada logo após concluir), com versão a preencher e aviso de que as execuções antigas não valem.
+- **Validação local (08/12/2026):** conferência do orquestrador: mobile completo 94 arquivos/798 testes PASS (com `--hookTimeout=120000`) e `tsc` limpo. Sem a flag, `equipeApiIntegracao` e `gestaoIntegracao` estouram o tempo de 10 s do `beforeAll` (abertura do PGlite) quando rodam com a suíte inteira; passam isolados. Não relacionado à mudança. Nenhum defeito de comportamento encontrado além do troco.
+- **Limitações:** nada executado em Android; os testes de SQLite usam `node:sqlite`. Não há como desfazer uma parcela registrada por engano (um toque em "Recebi o Pix" ou "Aprovado na maquininha" registra; a saída é concluir e cancelar a venda com motivo). Rascunho legado do adaptador de navegador com troco fora de dinheiro não conclui (cenário que a interface nunca produziu).
+- **Pendente de decisão do usuário:** criar "Desfazer recebimento" auditável e/ou pedir confirmação antes de registrar Pix estático e cartão manual.
+- **Plano e roadmap:** P0-06-C mantido `[ ]` com o avanço registrado em `docs/plano-implementacao-producao.md`. Roadmap sem alteração.
+- **Arquivos:** `apps/mobile/src/dados/{vendas,carrinho}.ts`, `apps/mobile/src/dados/sqlite/checkoutSqlite.ts`, `apps/mobile/test/pagamentosManuais{Troco,Tela}.test.ts`, `docs/roteiro-piloto-android.md`, `docs/plano-implementacao-producao.md` e este registro. Sem commit.
+- **Próximo passo:** gerar a próxima build e executar P06C-01 a P06C-08 num Android físico; isso fecha P0-06-C, AC-P0-06-2/3 e AC-P0-01-1/2/3 se todos passarem.
+
+## CP 547 — P0-06-C: "Desfazer recebimento" de parcela manual
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** P0-06-C, complemento do [CP 546](#cp-546--p0-06-c-troco-restrito-ao-dinheiro-testes-de-pagamentos-manuais-e-roteiro-android). **Decisão do usuário (08/12/2026):** criar "Desfazer recebimento" para parcela registrada por engano.
+- **Regras:** só parcelas manuais (dinheiro, Pix de chave, cartão manual, inclusive Stone/"outro") de venda ainda não concluída; parcelas confirmadas por provedor ou no aparelho (Pix integrado, Tap) são recusadas com orientação de concluir e cancelar/estornar pelo provedor. Uma parcela por vez, motivo obrigatório ("Registrado por engano", "Valor errado", "Cliente desistiu da compra" ou "Outro" com 3 a 120 caracteres), diálogo com meio e valor e, no dinheiro, aviso de devolver o valor ao cliente. Sem parcelas, a venda volta a ser editável; o ID da venda não muda.
+- **Construído (apps/mobile):**
+  - `src/dados/recebimentoDesfeito.ts` (novo): motivos, `parcelaDesfazivel`, validação e montagem da auditoria.
+  - `src/dados/sqlite/schema.ts`: `VERSAO_SCHEMA` 3, tabela `recebimentos_desfeitos` (partição por conta/loja, id único) com gatilhos que recusam UPDATE e DELETE.
+  - `src/dados/sqlite/checkoutSqlite.ts`: `desfazerRecebimento` remove a parcela e grava a auditoria na mesma transação (conta, loja, venda em andamento, meio, valor, troco, provedor, confirmação, operador da identidade local, motivo, texto, instante); `listarRecebimentosDesfeitos`. Adaptador de navegador equivalente (`checkoutNavegador.ts`, não atômico como o resto do adaptador demonstrativo).
+  - `src/dados/carrinhoDuravel.ts` e `carrinho.ts`: persistir antes de publicar; falha não altera a tela.
+  - `src/telas/pagar/ParcelasRecebidas.tsx` (novo), `TelaCheckout.tsx` e `TelaDividir.tsx`: lista "Recebido até agora" com **Desfazer** por parcela manual e o diálogo.
+  - `docs/roteiro-piloto-android.md`: cenário P06C-09 e limitação atualizada.
+- **Validação local (08/12/2026):** trabalhador e conferência do orquestrador: mobile completo 96 arquivos/819 testes PASS (`--hookTimeout=120000`) e `tsc` limpo. Testes novos: `test/desfazerRecebimento.test.ts` (14: transação, falha com rollback, recusa de integrada, motivo, reabertura, imutabilidade, rascunho editável depois, conclusão com uma venda e uma mutação; navegador) e `test/desfazerRecebimentoTela.test.ts` (7). `fase1Interface` e `pagamentosManuaisTela` ganharam um mock de uma linha pelo novo `BottomSheet`.
+- **Limitações:** a auditoria fica só no aparelho; sincronizar exige entidade nova no contrato, tratamento na API e na outbox, e decidir o vínculo quando a venda nunca é concluída. Nada executado em Android.
+- **Plano e roadmap:** P0-06-C mantido `[ ]` com o avanço registrado em `docs/plano-implementacao-producao.md`. Roadmap sem alteração.
+- **Arquivos:** os de `apps/mobile` acima, `docs/roteiro-piloto-android.md`, `docs/plano-implementacao-producao.md` e este registro. Sem commit (junto com o CP 546).
+- **Próximo passo:** gerar a próxima build e executar P06C-01 a P06C-09 num Android físico.

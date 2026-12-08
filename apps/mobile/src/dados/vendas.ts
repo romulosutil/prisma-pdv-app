@@ -19,6 +19,16 @@ export function pagamentoAceitoNoApp(p: {
   return p.meio === 'tap' && p.provedor === 'infinitepay' && p.confirmacao === 'aparelho' && Boolean(p.identificadorExterno);
 }
 
+/**
+ * Troco só existe em dinheiro: inteiro, nunca negativo, e zero nos demais meios. Vale para parcelas novas
+ * (carrinho, gravação do checkout e registro de venda); vendas já gravadas não são revalidadas.
+ */
+export function validarTrocoDaParcela(p: { meio: MeioPagamento; trocoCentavos?: Centavos }): void {
+  const troco = p.trocoCentavos ?? 0;
+  if (!Number.isInteger(troco) || troco < 0) throw new RangeError('O troco precisa ser um valor inteiro, sem negativo.');
+  if (troco > 0 && p.meio !== 'dinheiro') throw new RangeError('Só o pagamento em dinheiro pode ter troco.');
+}
+
 export interface ItemNovaVenda {
   /** `null` para venda avulsa (valor digitado sem produto). */
   produtoId: string | null;
@@ -122,6 +132,7 @@ export class VendasRepo extends Persistido<EstadoVendas> {
     if (existente) return existente;
     if (!id) this.contexto.autorizarVenda?.();
     if (nova.pagamentos.some((p) => !pagamentoAceitoNoApp(p))) throw new Error('Pagamento integrado indisponível nesta fase.');
+    nova.pagamentos.forEach(validarTrocoDaParcela);
     if (nova.itens.length === 0) throw new ErroDeDominio('sem_itens', 'Adicione ao menos um item à venda.');
     const totalCentavos = totalDosItens(nova.itens);
     if (somar(...nova.pagamentos.map((p) => p.valorCentavos), nova.fiado?.valorCentavos ?? 0) !== totalCentavos) {

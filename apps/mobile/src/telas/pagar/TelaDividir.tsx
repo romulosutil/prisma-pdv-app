@@ -3,7 +3,6 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Chip } from '@/componentes/Chip';
-import { Dinheiro } from '@/componentes/Dinheiro';
 import { Icone, type NomeIcone } from '@/componentes/Icone';
 import { TelaBase } from '@/componentes/TelaBase';
 import { Texto } from '@/componentes/Texto';
@@ -11,10 +10,9 @@ import { metadeDoValor, useCarrinho } from '@/dados/carrinho';
 import { cores, raio, textoBotao } from '@/tema';
 import { useFoco } from '@/tema/useFoco';
 import { falarDinheiro } from '@/util/dinheiroFalado';
-import { iconeDoMeio } from '@/util/meios';
 import { CabecalhoPagamento } from './CabecalhoPagamento';
 import { FolhaValorParte } from './FolhaValorParte';
-import { rotuloDaParcela } from './rotulos';
+import { ParcelasRecebidas } from './ParcelasRecebidas';
 
 type Rota = '/pagar/pix' | '/pagar/cartao' | '/pagar/dinheiro';
 
@@ -57,30 +55,7 @@ export function TelaDividir() {
         </View>
       </View>
 
-      {parcelas.length > 0 ? (
-        <View style={estilos.secao}>
-          <Texto estilo="label" cor={cores.ink3} accessibilityRole="header">
-            Parcelas
-          </Texto>
-          {parcelas.map((p, i) => (
-            <View key={i} accessible accessibilityLabel={`${rotuloDaParcela(p)}, recebido, ${falarDinheiro(p.valorCentavos)}`} style={estilos.parcela}>
-              <View style={estilos.iconeParcela}>
-                <Icone nome={iconeDoMeio(p.meio)} />
-              </View>
-              <View style={estilos.textosParcela}>
-                <Texto estilo="corpoMedio">{rotuloDaParcela(p)}</Texto>
-                <View style={estilos.recebido}>
-                  <Icone nome="check" tamanho={14} cor={cores.folha} espessura={2.5} />
-                  <Texto estilo="legenda" cor={cores.folha}>
-                    Recebido
-                  </Texto>
-                </View>
-              </View>
-              <Dinheiro centavos={p.valorCentavos} estilo="corpoMedio" accessible={false} />
-            </View>
-          ))}
-        </View>
-      ) : null}
+      <ParcelasRecebidas titulo="Parcelas" />
 
       <View style={estilos.secao}>
         <Texto estilo="tituloL" numerico accessibilityRole="header">{`Falta ${formatarBRL(restanteCentavos)}`}</Texto>
@@ -142,10 +117,6 @@ const estilos = StyleSheet.create({
   linhaProgresso: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   trilho: { height: 10, borderRadius: 999, backgroundColor: cores.surface2, overflow: 'hidden' },
   progresso: { height: '100%', borderRadius: 999, backgroundColor: cores.anil },
-  parcela: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, borderRadius: raio.md, backgroundColor: cores.surface },
-  iconeParcela: { width: 40, height: 40, borderRadius: raio.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.bg },
-  textosParcela: { flex: 1, minWidth: 0, gap: 2 },
-  recebido: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   partes: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   opcao: { flexGrow: 1, flexBasis: '45%', minHeight: 96, alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: raio.md },

@@ -2,7 +2,8 @@ import { ConfirmacaoPagamentoSchema, MeioPagamentoSchema, MutacaoSchema, Provedo
 import { IdentidadeLocalSchema } from '../estadoConta';
 import { z } from 'zod';
 import type { PersistenciaCheckout, RegistroCheckout } from '../checkoutTipos';
-import { pagamentoAceitoNoApp, type EstadoVendas } from '../vendas';
+import { AuditoriaRecebimentoDesfeitoSchema, MOTIVO_PARCELA_INTEGRADA, montarAuditoria, normalizarMotivo, parcelaDesfazivel, type AuditoriaRecebimentoDesfeito, type PedidoDesfazerRecebimento } from '../recebimentoDesfeito';
+import { pagamentoAceitoNoApp, validarTrocoDaParcela, type EstadoVendas } from '../vendas';
 import type { ArmazenamentoSqlite } from './armazenamentoSqlite';
 import type { SqlExecutor } from './driver';
 import { lerFinanceiro, lojaLocal, type ParticaoLocal } from './financeiro';
@@ -113,12 +114,50 @@ export class CheckoutSqlite implements PersistenciaCheckout {
         if (!novo || !igual(anterior.estado.itens, novo.estado.itens) || !igual(anterior.estado.parcelas, novo.estado.parcelas.slice(0, anterior.estado.parcelas.length))) throw new Error('Checkout com pagamento recebido não pode ser alterado ou descartado.');
       }
       if (novo?.estado.parcelas.slice(anterior?.estado.parcelas.length ?? 0).some((p) => !pagamentoAceitoNoApp(p))) throw new Error('Pagamento integrado indisponível nesta fase.');
+      // Só parcelas novas: rascunhos já gravados continuam legíveis e não são reescritos por esta regra.
+      novo?.estado.parcelas.slice(anterior?.estado.parcelas.length ?? 0).forEach(validarTrocoDaParcela);
       if (!novo) {
         await tx.runAsync('DELETE FROM rascunhos WHERE conta_id = ? AND loja_id = ?', p.contaId, lojaLocal(p));
       } else {
         await tx.runAsync('INSERT INTO rascunhos VALUES (?, ?, ?, ?) ON CONFLICT(conta_id, loja_id, venda_id) DO UPDATE SET payload_json = excluded.payload_json', p.contaId, lojaLocal(p), novo.vendaId, JSON.stringify(novo));
       }
     });
+  }
+
+  async desfazerRecebimento(pedido: PedidoDesfazerRecebimento): Promise<RegistroCheckout> {
+    // Valida o motivo antes de abrir a transação.
+    normalizarMotivo(pedido.motivo, pedido.motivoTexto);
+    let resultado: RegistroCheckout | null = null;
+    await this.armazenamento.transacao(async (tx, p) => {
+      const conta = await this.armazenamento.obter<{ sessao?: unknown; identidade?: unknown }>('conta');
+      const sessao = IdentidadeLocalSchema.safeParse(conta?.identidade ?? conta?.sessao);
+      if (!sessao.success || sessao.data.contaId !== p.contaId || sessao.data.lojaId !== p.lojaId) throw new Error('Sessão alterada durante o checkout.');
+      const registro = await ler(tx, p);
+      if (!registro) throw new Error('Checkout não encontrado.');
+      if (registro.estado.concluidaId) throw new Error('Esta venda já foi concluída. Não há recebimento a desfazer.');
+      const parcela = registro.estado.parcelas[pedido.indice];
+      if (!parcela) throw new Error('Recebimento não encontrado.');
+      if (!parcelaDesfazivel(parcela)) throw new Error(MOTIVO_PARCELA_INTEGRADA);
+      const auditoria = montarAuditoria({ contaId: p.contaId, lojaId: p.lojaId, operadorId: sessao.data.operadorId, vendaId: registro.vendaId }, parcela, pedido);
+      const novo: RegistroCheckout = { ...registro, estado: { ...registro.estado, parcelas: registro.estado.parcelas.filter((_, i) => i !== pedido.indice) } };
+      await tx.runAsync('INSERT INTO recebimentos_desfeitos (conta_id, loja_id, id, venda_id, em, payload_json) VALUES (?, ?, ?, ?, ?, ?)', p.contaId, lojaLocal(p), auditoria.id, auditoria.vendaId, auditoria.em, JSON.stringify(auditoria));
+      await tx.runAsync('UPDATE rascunhos SET payload_json = ? WHERE conta_id = ? AND loja_id = ? AND venda_id = ?', JSON.stringify(validar(novo)), p.contaId, lojaLocal(p), novo.vendaId);
+      resultado = novo;
+    });
+    if (!resultado) throw new Error('Recebimento não desfeito.');
+    return resultado;
+  }
+
+  async listarRecebimentosDesfeitos(): Promise<AuditoriaRecebimentoDesfeito[]> {
+    let resultado: AuditoriaRecebimentoDesfeito[] = [];
+    await this.armazenamento.transacao(async (tx, p) => {
+      const linhas = await tx.getAllAsync<{ payload_json: string }>('SELECT payload_json FROM recebimentos_desfeitos WHERE conta_id = ? AND loja_id = ? ORDER BY sequencia', p.contaId, lojaLocal(p));
+      resultado = linhas.map((l) => {
+        try { return AuditoriaRecebimentoDesfeitoSchema.parse(JSON.parse(l.payload_json)); }
+        catch { throw new ErroArmazenamento('leitura_invalida', 'Auditoria local inválida. Preserve os dados para recuperação.'); }
+      });
+    });
+    return resultado;
   }
 
   async concluir(): Promise<Venda> {

@@ -10,6 +10,7 @@ import { TelaBase } from '@/componentes/TelaBase';
 import { Texto } from '@/componentes/Texto';
 import { useAssinatura, useCaixa, useConta, useResumoDoDia, useVendas } from '@/dados/hooks';
 import { avisoDeAssinatura } from '@/nucleo/avisosAssinatura';
+import { resolverCanalCobranca } from '@/servicos/canalCobranca';
 import { useAbrirVenda } from '@/nucleo/useAbrirVenda';
 import { cores, raio, textoBotao } from '@/tema';
 import { useFoco } from '@/tema/useFoco';
@@ -41,7 +42,8 @@ export default function Inicio() {
   const { assinatura, agora, offline, modo } = useAssinatura();
   const resumo = useResumoDoDia();
   const { vendas, numeroDe } = useVendas();
-  const aviso = avisoDeAssinatura(assinatura, agora);
+  const canalGooglePlay = resolverCanalCobranca({ config: null, modo, semCartao: !assinatura || assinatura.cartao === null }) === 'google_play';
+  const aviso = avisoDeAssinatura(assinatura, agora, { canalGooglePlay });
 
   const meios = [
     { nome: 'Dinheiro', valor: resumo.porMeio.dinheiro },

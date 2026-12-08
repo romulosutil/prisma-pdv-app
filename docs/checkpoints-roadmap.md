@@ -6514,3 +6514,21 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
 - **Plano e roadmap:** P0-06-C mantido `[ ]` com o avanço registrado em `docs/plano-implementacao-producao.md`. Roadmap sem alteração.
 - **Arquivos:** os de `apps/mobile` acima, `docs/roteiro-piloto-android.md`, `docs/plano-implementacao-producao.md` e este registro. Sem commit (junto com o CP 546).
 - **Próximo passo:** gerar a próxima build e executar P06C-01 a P06C-09 num Android físico.
+
+## CP 548 — P0-05-B: estados de falha da compra pela Google Play e cartão fora do fluxo Play
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** P0-05-B ([plano](plano-implementacao-producao.md)). A compra e a restauração pela Play já existiam nas telas; faltavam os estados de falha, a recuperação da confirmação e retirar o cartão do fluxo Play.
+- **Construído (apps/mobile):**
+  - `config/withPdvPlayBilling.js` (ponte Kotlin): `codigoErroBilling` único para conexão, consultas, abertura da compra e retorno: `E_BILLING_CANCELED`, `E_BILLING_UNAVAILABLE` (indisponível/desconectado/sem billing/rede), `E_BILLING_ALREADY_OWNED`, `E_PRODUCT_NOT_FOUND`, `E_BILLING_ERROR`. Compra PENDING deixa de ser descartada: `comprarAssinatura` e `consultarComprasAssinatura` devolvem `estado` (`comprada`/`pendente`) e `reconhecida`.
+  - `src/servicos/erroCompraPlay.ts`, `playBilling.ts` e `fluxoCompraPlay.ts` (novo): `classificarFalhaCompraPlay` em 10 tipos com mensagem e tom; `ErroCompraPlay` para a pendente; restauração prefere a compra concluída.
+  - `src/servicos/reconciliacaoPlay.ts` (novo) e `assinatura.ts`: ao fim de cada `sincronizar` (abertura e volta ao primeiro plano), com sessão e canal `google_play`, confirma no servidor as compras compradas e não reconhecidas e expõe `compraPendentePlay`. Não guarda token nem o registra em log; só o código do cupom, no escopo da conta, para o reenvio. Rede mantém para a próxima vez; 400/409 é registrado sem token. Execuções concorrentes compartilham a mesma promise e param se a conta mudar.
+  - `src/servicos/canalCobranca.ts` e `useCanalCobranca.ts` (novos): fonte única do canal. `app/(onboarding)/cartao.tsx` e `app/atualizar-cartao.tsx` redirecionam no canal Play; "Atualizar cartão" sai de assinatura e bloqueio; `avisosAssinatura.ts` leva à Google Play/Ajustes › Assinatura.
+  - Telas `planos.tsx`, `ajustes/assinatura.tsx`, `bloqueio.tsx`, `(tabs)/index.tsx` e `src/componentes/AvisoCompraPlay.tsx` (novo).
+  - `docs/roteiro-piloto-android.md`: seção P0-05-B com cenários P05B-01 a P05B-09.
+- **Conferido na API (sem alteração):** `POST /assinatura/google-play/confirmar` é idempotente para o mesmo token e a mesma conta (acknowledge só se pendente, upsert por hash do token). Compra de outra conta segue recusada com 409. O app filtra `estado`/`reconhecida` antes de enviar, porque o schema é `.strict()`.
+- **Validação local (08/12/2026):** conferência do orquestrador em `apps/mobile`: `tsc --noEmit` limpo e `vitest run --hookTimeout=120000` com 101 arquivos/885 testes PASS (eram 96/819). Testes novos: `compraPlayClassificacao`, `reconciliacaoPlay`, `assinaturaPlayServico`, `compraPlayTelas` e `cartaoCanalPlay`.
+- **Limitações:** o Kotlin gerado não foi compilado (sem projeto Android gerado aqui); os testes conferem o texto. Nada executado em Android: códigos reais da Billing, PENDING verdadeiro, `isAcknowledged`, restauração e layout dos avisos só se confirmam no aparelho. A heurística de canal em `planos.tsx` mudou: com a configuração carregada, `canal: 'mock'` usa o fluxo próprio. O cupom guardado se perde se o app morrer entre a compra e a falha da confirmação (janela pequena; o servidor exige o cupom de volta nesse caso).
+- **Plano e roadmap:** P0-05-B mantido `[ ]` com o avanço registrado em `docs/plano-implementacao-producao.md`. Roadmap sem alteração.
+- **Arquivos:** os de `apps/mobile` acima, `docs/roteiro-piloto-android.md`, `docs/plano-implementacao-producao.md` e este registro. Sem commit.
+- **Próximo passo:** gerar a próxima build (o `build-android.ps1` compila a ponte) e executar P05B-01 a P05B-09 com uma conta de teste de licença; em seguida, P0-05-F (textos e atendimento para compra não refletida).

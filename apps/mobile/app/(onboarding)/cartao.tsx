@@ -1,6 +1,6 @@
 import { aplicarDesconto, descricaoCobrancaPaywall, encontrarCupom, formatarBRL, PLANOS, TESTE_DIAS, type CupomAplicado } from '@pdv/shared';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { CabecalhoEtapa } from '@/componentes/CabecalhoEtapa';
 import { Botao } from '@/componentes/Botao';
@@ -11,11 +11,17 @@ import { TelaBase } from '@/componentes/TelaBase';
 import { Texto } from '@/componentes/Texto';
 import { useAssinatura, useConta, useDados } from '@/dados/hooks';
 import { useRascunho } from '@/nucleo/rascunho';
+import { useCanalCobranca } from '@/servicos/useCanalCobranca';
 import { cores, raio } from '@/tema';
 
 export default function Cartao() {
   const router = useRouter();
   const dados = useDados();
+  const { googlePlay, carregando: carregandoCanal } = useCanalCobranca();
+  // No canal Google Play a cobrança é da Play: o cartão não é coletado no app.
+  useEffect(() => {
+    if (googlePlay && !carregandoCanal) router.replace('/planos');
+  }, [googlePlay, carregandoCanal, router]);
   const { perfil } = useConta();
   const { servico } = useAssinatura();
   const { rascunho } = useRascunho();
@@ -25,6 +31,8 @@ export default function Cartao() {
   const plano = PLANOS[rascunho.planoId];
   const cobranca = descricaoCobrancaPaywall(plano.id, dados.relogio.agora(), cupom);
   const resumo = `Hoje: ${cobranca.hoje} · ${cobranca.texto} · Cancele quando quiser, sem multa.`;
+
+  if (googlePlay || carregandoCanal) return null;
 
   return (
     <TelaBase rolavel>

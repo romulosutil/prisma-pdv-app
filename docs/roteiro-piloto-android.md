@@ -204,3 +204,31 @@ Homologação no Android dos critérios AC-P0-06-2, AC-P0-06-3 e AC-P0-01-1/2/3 
 **Registrar por cenário:** ID, versão/SHA256 do app, versão da API (ou "sem API"), aparelho, instante (America/Sao_Paulo), valores/IDs esperados e observados (incluindo G0, número/ID da venda antes e depois da parada, contagem de pendências), evidência sanitizada (captura sem chave Pix real, OTP ou token), PASS/FAIL e pendência. Não marcar PASS por ausência de relato, não alterar ID/data/payload para sincronizar e preservar app e fila em qualquer falha ([procedimento](revisao-pendencias-sync.md)). Conclusão dos itens P0-06-C, AC-P0-06-2, AC-P0-06-3 e AC-P0-01-1/2/3 exige os nove cenários em PASS no aparelho físico, com checkpoint próprio; simulação, teste HTTP e emulador são evidências separadas.
 
 **Limitação:** "Desfazer recebimento" (P06C-09) vale só para parcelas manuais de venda ainda não concluída, e a auditoria fica no aparelho, sem sincronização com o servidor. Para parcela integrada ou venda já concluída, concluir e cancelar a venda com motivo (e estornar pelo provedor, se for o caso); nunca forçar parada, limpar dados ou apagar a fila para "desfazer".
+
+## P0-05-B — Compra e restauração pela Google Play
+
+Homologação no Android da tarefa P0-05-B e parte de AC-P0-05-1 ([plano, P0-05](plano-implementacao-producao.md)). Usar uma **conta de teste de licença** da Play (cartões de teste, sem cobrança real) e uma faixa de teste que receba a build. Não registrar tokens de compra, OTP ou dados de cartão.
+
+**Estado inicial: todos os cenários P05B-01 a P05B-09 PENDENTES.**
+
+| Campo | Valor |
+|---|---|
+| Versão mínima do app | a próxima build gerada a partir do código do CP 548 (ponte nativa alterada; Kotlin ainda não compilado). Versão/versionCode: ____ · SHA256 do AAB: ____ · faixa: ____ |
+| API de homologação | versão/commit: ____ · canal de `GET /assinatura/configuracao` = `google_play` |
+| Aparelho | modelo/Android: ____ (físico, com Play Store e a conta de teste de licença) |
+| Conta Prisma de teste | empresas descartáveis A e B: ____ |
+| Executor/data | ____ / ____ (America/Sao_Paulo) |
+
+| ID | Passos | Esperado | Resultado / evidência |
+|---|---|---|---|
+| P05B-01 | **Compra aprovada.** Conta A sem assinatura › **Planos** › assinar o Pro › na Play, cartão de teste "sempre aprova". | Pro liberado uma vez; Ajustes › Assinatura mostra o plano e "Gerenciar na Google Play"; nenhum formulário de cartão em nenhum ponto. | ____ |
+| P05B-02 | **Cancelada pelo usuário.** Abrir a compra e fechar a folha da Play (voltar). | Toast neutro "Compra cancelada. Nada foi cobrado."; sem licença; pode tentar de novo. | ____ |
+| P05B-03 | **Pendente aprovada.** Comprar com o cartão de teste que aprova depois de um tempo. Aguardar a aprovação; tocar **Verificar pagamento** (ou sair e voltar ao app). | Antes: aviso "Pagamento pendente na Google Play…" na tela, sem Pro, plano gratuito ainda disponível. Depois: Pro liberado sem nova compra; aviso some. | ____ |
+| P05B-04 | **Pendente recusada.** Cartão de teste que recusa depois de um tempo. Aguardar e verificar. | Aviso pendente some; sem Pro; nenhuma cobrança. | ____ |
+| P05B-05 | **Serviço indisponível.** Modo avião (ou Play Store desativada) e tocar assinar. | Banner de erro com orientação sobre a Play Store e **Tentar de novo**; sem licença; nada cobrado. Reativar a rede e tentar de novo funciona. | ____ |
+| P05B-06 | **Confirmação interrompida.** Comprar e forçar a parada do app logo após a Play confirmar; reabrir com rede. | Ao reabrir, o Pro é liberado sozinho (reconciliação), sem nova compra; no Console a compra aparece reconhecida. | ____ |
+| P05B-07 | **Restauração e já assinado.** Limpar dados/reinstalar, entrar na conta A › **Restaurar compra**. Depois tocar assinar de novo. | Restaurar libera o Pro. Assinar de novo não cobra: a Play responde "já assinado" e o app restaura sozinho. | ____ |
+| P05B-08 | **Outra conta Prisma.** Na mesma conta Google, entrar na conta B › **Restaurar compra**. | Recusado com mensagem; a conta B não recebe Pro; a conta A continua com Pro. | ____ |
+| P05B-09 | **Cartão fora do fluxo Play.** Percorrer Ajustes › Assinatura, tela de bloqueio (se possível com assinatura inadimplente/cancelada) e avisos do Início. | Nenhum "Atualizar cartão"; ações levam à Google Play ou a Ajustes › Assinatura. | ____ |
+
+**Limitação:** o código nativo da ponte (`withPdvPlayBilling.js`) não foi compilado localmente no CP 548; um erro de compilação aparece na build, antes desta matriz.

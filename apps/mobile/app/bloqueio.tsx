@@ -1,47 +1,37 @@
-import { formatarData, PLANOS, type ConfiguracaoCobrancaRes } from '@pdv/shared';
+import { formatarData, PLANOS } from '@pdv/shared';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { AvisoCompraPlay } from '@/componentes/AvisoCompraPlay';
 import { Banner } from '@/componentes/Banner';
 import { Botao } from '@/componentes/Botao';
 import { Ilustra } from '@/componentes/Ilustra';
 import { TelaBase } from '@/componentes/TelaBase';
 import { Texto } from '@/componentes/Texto';
-import { useAssinatura, useDados } from '@/dados/hooks';
+import { useAssinatura } from '@/dados/hooks';
 import { mensagemDeErro } from '@/servicos/backend';
-import { abrirGerenciamentoPlay, restaurarComprasPlay } from '@/servicos/playBilling';
+import type { FalhaCompraPlay } from '@/servicos/erroCompraPlay';
+import { respostaDaVerificacaoPlay, restaurarPelaPlay } from '@/servicos/fluxoCompraPlay';
+import { abrirGerenciamentoPlay } from '@/servicos/playBilling';
+import { useCanalCobranca } from '@/servicos/useCanalCobranca';
 import { cores } from '@/tema';
 
 /** Assinatura suspensa (ou cancelada e vencida): orienta regularização ou volta ao Free sem perder dados. */
 export default function Bloqueio() {
   const router = useRouter();
-  const dados = useDados();
-  const { assinatura, servico } = useAssinatura();
-  const [configPlay, setConfigPlay] = useState<ConfiguracaoCobrancaRes | null>(null);
+  const { assinatura, servico, compraPendentePlay } = useAssinatura();
+  const { googlePlay: modoGooglePlay, packageName, sku } = useCanalCobranca();
   const [reativando, setReativando] = useState(false);
+  const [verificando, setVerificando] = useState(false);
+  const [falhaPlay, setFalhaPlay] = useState<FalhaCompraPlay | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [info, setInfo] = useState<{ texto: string; tipo: 'info' | 'erro' } | null>(null);
   const cancelada = assinatura?.status === 'cancelada';
-
-  useEffect(() => {
-    let ativo = true;
-    dados.backend
-      .obterConfiguracaoCobranca?.()
-      .then((cfg) => {
-        if (ativo) setConfigPlay(cfg);
-      })
-      .catch(() => undefined);
-    return () => {
-      ativo = false;
-    };
-  }, [dados.backend]);
-
-  const modoGooglePlay = configPlay?.canal === 'google_play' || assinatura?.cartao === null;
-  const packageName = configPlay?.packageName ?? 'br.com.pdv.mobile';
-  const sku = configPlay?.skuProMensal ?? 'prisma_pro_mensal';
 
   const reativar = async () => {
     if (!assinatura) return;
     setErro(null);
+    setInfo(null);
     setReativando(true);
     try {
       await servico.reativar(assinatura.planoId);
@@ -54,24 +44,39 @@ export default function Bloqueio() {
 
   const restaurarPlay = async () => {
     setErro(null);
+    setInfo(null);
+    setFalhaPlay(null);
     setReativando(true);
     try {
-      const compra = await restaurarComprasPlay({ packageName, sku });
-      if (!compra) {
-        setErro('Nenhuma assinatura ativa foi encontrada na sua conta Google Play.');
-        return;
+      const resultado = await restaurarPelaPlay(servico, { packageName, sku });
+      if (resultado.ativada) {
+        router.replace('/');
+      } else if (resultado.falha.tipo === 'indisponivel') {
+        setFalhaPlay(resultado.falha);
+      } else if (resultado.falha.tipo !== 'pendente') {
+        setErro(resultado.falha.mensagem);
       }
-      await servico.restaurarCompraGooglePlay(compra);
-      router.replace('/');
-    } catch (e) {
-      setErro(e instanceof Error ? e.message : mensagemDeErro(e));
     } finally {
       setReativando(false);
     }
   };
 
+  const verificarPagamento = async () => {
+    setErro(null);
+    setInfo(null);
+    setVerificando(true);
+    try {
+      const resposta = respostaDaVerificacaoPlay(await servico.reconciliarComprasPlay());
+      if (resposta.ativada) router.replace('/');
+      else setInfo({ texto: resposta.mensagem, tipo: resposta.tom === 'erro' ? 'erro' : 'info' });
+    } finally {
+      setVerificando(false);
+    }
+  };
+
   const usarPlanoGratuito = async () => {
     setErro(null);
+    setInfo(null);
     setReativando(true);
     try {
       await servico.ativarPlanoGratuito();
@@ -136,6 +141,22 @@ export default function Bloqueio() {
           Seus registros permanecem preservados. Consulte o suporte para exportação e pedidos de exclusão.
         </Texto>
         <Botao rotulo="Suporte, privacidade e exportação" variante="terciario" onPress={() => router.push('/suporte')} />
+        {modoGooglePlay ? (
+          <View style={estilos.aviso}>
+            <AvisoCompraPlay
+              pendente={Boolean(compraPendentePlay)}
+              falha={falhaPlay}
+              verificando={verificando}
+              aoVerificar={() => void verificarPagamento()}
+              aoTentarDeNovo={() => void restaurarPlay()}
+            />
+          </View>
+        ) : null}
+        {info ? (
+          <View style={estilos.aviso}>
+            <Banner tipo={info.tipo} texto={info.texto} />
+          </View>
+        ) : null}
         {erro ? (
           <View style={estilos.aviso}>
             <Banner tipo="erro" texto={erro} />

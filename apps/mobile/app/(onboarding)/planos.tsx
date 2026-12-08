@@ -1,7 +1,8 @@
-import { aplicarDesconto, basePlanPlayDoCupom, formatarBRL, PLANOS, PLANOS_DISPONIVEIS, TESTE_DIAS, type ConfiguracaoCobrancaRes, type Plano } from '@pdv/shared';
+import { aplicarDesconto, basePlanPlayDoCupom, formatarBRL, PLANOS, PLANOS_DISPONIVEIS, TESTE_DIAS, type Plano } from '@pdv/shared';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { AvisoCompraPlay } from '@/componentes/AvisoCompraPlay';
 import { Banner } from '@/componentes/Banner';
 import { Botao } from '@/componentes/Botao';
 import { CabecalhoEtapa } from '@/componentes/CabecalhoEtapa';
@@ -13,13 +14,14 @@ import { useToast } from '@/componentes/Toast';
 import { useAssinatura, useConta, useDados } from '@/dados/hooks';
 import { useRascunho } from '@/nucleo/rascunho';
 import { mensagemDeErro } from '@/servicos/backend';
-import { mensagemErroCompraPlay } from '@/servicos/erroCompraPlay';
+import type { FalhaCompraPlay } from '@/servicos/erroCompraPlay';
+import { assinarPelaPlay, respostaDaVerificacaoPlay } from '@/servicos/fluxoCompraPlay';
 import {
   consultarOfertaPlay,
   descreverOfertaPlay,
-  iniciarAssinaturaPlay,
   type OfertaAssinaturaPlay,
 } from '@/servicos/playBilling';
+import { useCanalCobranca } from '@/servicos/useCanalCobranca';
 import { cores } from '@/tema';
 
 const PLANOS_LOCAIS: Plano[] = PLANOS_DISPONIVEIS.map((id) => PLANOS[id]);
@@ -29,12 +31,14 @@ export default function Planos() {
   const toast = useToast();
   const dados = useDados();
   const { identidade } = useConta();
-  const { servico } = useAssinatura();
+  const { servico, compraPendentePlay } = useAssinatura();
   const { rascunho, alterar } = useRascunho();
+  const { googlePlay: canalGooglePlay, packageName, sku: skuPlay } = useCanalCobranca();
   const [planos, setPlanos] = useState(PLANOS_LOCAIS);
-  const [configPlay, setConfigPlay] = useState<ConfiguracaoCobrancaRes | null>(null);
   const [ofertaPlay, setOfertaPlay] = useState<OfertaAssinaturaPlay | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [verificando, setVerificando] = useState(false);
+  const [falhaPlay, setFalhaPlay] = useState<FalhaCompraPlay | null>(null);
 
   useEffect(() => {
     let ativo = true;
@@ -44,20 +48,12 @@ export default function Planos() {
         if (ativo && lista.length > 0) setPlanos(lista);
       })
       .catch(() => undefined);
-    dados.backend
-      .obterConfiguracaoCobranca?.()
-      .then((cfg) => {
-        if (ativo) setConfigPlay(cfg);
-      })
-      .catch(() => undefined);
     return () => {
       ativo = false;
     };
   }, [dados]);
 
   const escolhido = planos.find((p) => p.id === rascunho.planoId) ?? planos.find((p) => p.id === 'free') ?? planos[0];
-  const canalGooglePlay = configPlay?.canal === 'google_play' || dados.backend.modo === 'http';
-  const skuPlay = configPlay?.skuProMensal ?? 'prisma_pro_mensal';
   const cupomEstado = useCupom({ exigirPlay: true });
   const cupom = cupomEstado.cupom;
   const basePlanCupom = cupom ? basePlanPlayDoCupom(cupom.codigo) ?? undefined : undefined;
@@ -100,17 +96,22 @@ export default function Planos() {
     if (canalGooglePlay) {
       if (!cupomEstado.podeContinuar()) return;
       setOcupado(true);
+      setFalhaPlay(null);
       try {
-        const compra = await iniciarAssinaturaPlay({
-          packageName: configPlay?.packageName ?? 'br.com.pdv.mobile',
+        const resultado = await assinarPelaPlay(servico, {
+          packageName,
           sku: skuPlay,
           contaId: identidade?.contaId,
           ...(basePlanCupom ? { basePlanId: basePlanCupom } : {}),
+          ...(cupom ? { codigoCupom: cupom.codigo } : {}),
         });
-        await servico.confirmarCompraGooglePlay(cupom ? { ...compra, codigoCupom: cupom.codigo } : compra);
-        router.replace('/pagamentos');
-      } catch (erro) {
-        toast.mostrar(mensagemErroCompraPlay(erro), { tipo: 'erro' });
+        if (resultado.ativada) {
+          router.replace('/pagamentos');
+        } else {
+          // Pendente fica no aviso da tela (compraPendentePlay) e o plano gratuito segue disponível.
+          setFalhaPlay(resultado.falha);
+          if (resultado.falha.tipo !== 'indisponivel') toast.mostrar(resultado.falha.mensagem, { tipo: resultado.falha.tom });
+        }
       } finally {
         setOcupado(false);
       }
@@ -118,6 +119,17 @@ export default function Planos() {
     }
 
     router.push('/cartao');
+  };
+
+  const verificarPagamento = async () => {
+    setVerificando(true);
+    try {
+      const resposta = respostaDaVerificacaoPlay(await servico.reconciliarComprasPlay());
+      if (resposta.ativada) router.replace('/pagamentos');
+      else toast.mostrar(resposta.mensagem, { tipo: resposta.tom });
+    } finally {
+      setVerificando(false);
+    }
   };
 
   return (
@@ -168,6 +180,15 @@ export default function Planos() {
         </View>
         {canalGooglePlay ? (
           <Banner tipo="info" texto="A cobrança do plano Pro é processada com segurança pela Google Play Store." />
+        ) : null}
+        {canalGooglePlay ? (
+          <AvisoCompraPlay
+            pendente={Boolean(compraPendentePlay)}
+            falha={falhaPlay}
+            verificando={verificando}
+            aoVerificar={() => void verificarPagamento()}
+            aoTentarDeNovo={() => void continuar()}
+          />
         ) : null}
         <View accessibilityRole="radiogroup" accessibilityLabel="Planos" style={estilos.lista}>
           {planos.map((plano) => {

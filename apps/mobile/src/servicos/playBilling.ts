@@ -1,10 +1,15 @@
 import { formatarBRL } from '@pdv/shared';
 import * as RN from 'react-native';
+import { ErroCompraPlay } from './erroCompraPlay';
 
 export interface CompraPlayNativa {
   purchaseToken: string;
   productId: string;
   packageName: string;
+  /** Ausente em pontes antigas: vale `comprada`. */
+  estado?: 'comprada' | 'pendente';
+  /** `isAcknowledged` da Play. Ausente em pontes antigas. */
+  reconhecida?: boolean;
 }
 
 export interface OfertaAssinaturaPlay {
@@ -74,7 +79,26 @@ export async function iniciarAssinaturaPlay(
   if (!ponte) {
     throw new Error('Assinatura via Google Play disponível na versão publicada pela Play Store em aparelho Android.');
   }
-  return ponte.comprarAssinatura(opcoes.sku, opcoes.contaId, opcoes.basePlanId ?? null);
+  const compra = await ponte.comprarAssinatura(opcoes.sku, opcoes.contaId, opcoes.basePlanId ?? null);
+  if (compra.estado === 'pendente') throw new ErroCompraPlay('pendente', compra);
+  return compra;
+}
+
+/** Só os campos que a API aceita: estado e reconhecimento são da ponte e não vão ao servidor. */
+export function reqConfirmacaoDaCompra(compra: CompraPlayNativa): { productId: string; purchaseToken: string; packageName: string } {
+  return { productId: compra.productId, purchaseToken: compra.purchaseToken, packageName: compra.packageName };
+}
+
+/** Lista as compras da assinatura na Play (comprada ou pendente). Lança se não houver ponte nativa. */
+export async function consultarComprasPlay(
+  opcoes: { sku: string },
+  injetada?: PontePlayBillingNativa | null,
+): Promise<CompraPlayNativa[]> {
+  const ponte = ponteNativa(injetada);
+  if (!ponte) {
+    throw new Error('Consulta de compras disponível na versão publicada pela Play Store em aparelho Android.');
+  }
+  return ponte.consultarComprasAssinatura(opcoes.sku);
 }
 
 export async function restaurarComprasPlay(
@@ -86,7 +110,13 @@ export async function restaurarComprasPlay(
     throw new Error('Restauração via Google Play disponível na versão publicada pela Play Store em aparelho Android.');
   }
   const lista = await ponte.consultarComprasAssinatura(opcoes.sku);
-  return lista.find((c) => c.productId === opcoes.sku) ?? lista[0] ?? null;
+  const doProduto = (c: CompraPlayNativa) => c.productId === opcoes.sku;
+  const compradas = lista.filter((c) => c.estado !== 'pendente');
+  const comprada = compradas.find(doProduto) ?? compradas[0];
+  if (comprada) return comprada;
+  const pendente = lista.find(doProduto) ?? lista[0];
+  if (pendente) throw new ErroCompraPlay('pendente', pendente);
+  return null;
 }
 
 export async function consultarOfertaPlay(

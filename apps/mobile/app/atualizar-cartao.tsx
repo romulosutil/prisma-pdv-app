@@ -1,5 +1,6 @@
 import { formatarBRL, PLANOS } from '@pdv/shared';
 import { useRouter } from 'expo-router';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { BotaoIcone } from '@/componentes/BotaoIcone';
 import { FormularioCartao } from '@/componentes/FormularioCartao';
@@ -8,6 +9,7 @@ import { TelaBase } from '@/componentes/TelaBase';
 import { Texto } from '@/componentes/Texto';
 import { useToast } from '@/componentes/Toast';
 import { useAssinatura, useConta, useDados } from '@/dados/hooks';
+import { useCanalCobranca } from '@/servicos/useCanalCobranca';
 import { cores, raio } from '@/tema';
 
 export default function AtualizarCartao() {
@@ -16,11 +18,18 @@ export default function AtualizarCartao() {
   const dados = useDados();
   const { perfil } = useConta();
   const { assinatura, servico } = useAssinatura();
+  const { googlePlay, carregando: carregandoCanal } = useCanalCobranca();
+  // No canal Google Play a forma de pagamento é gerenciada na Play, nunca por cartão digitado no app.
+  useEffect(() => {
+    if (googlePlay && !carregandoCanal) router.replace('/ajustes/assinatura');
+  }, [googlePlay, carregandoCanal, router]);
   const emAtraso = assinatura?.status === 'inadimplente' || assinatura?.status === 'suspensa';
   const valor = assinatura ? PLANOS[assinatura.planoAgendado ?? assinatura.planoId].precoMensalCentavos : 0;
   const aviso = emAtraso ? `Vamos cobrar ${formatarBRL(valor)} agora neste cartão para liberar o acesso.` : 'O novo cartão vale para as próximas cobranças.';
 
   const sair = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+  if (googlePlay || carregandoCanal) return null;
 
   return (
     <TelaBase rolavel>

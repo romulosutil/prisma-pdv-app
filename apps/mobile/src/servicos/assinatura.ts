@@ -19,6 +19,20 @@ import { ErroAlteracaoBloqueada } from '@/dados/armazenamentoEscopo';
 import { Observavel } from '@/dados/observavel';
 import { registrar } from '@/diagnostico/registro';
 import { ErroBackend, type Backend } from './backend';
+import type { PontePlayBillingNativa } from './playBilling';
+import { ReconciliadorPlay, type ResultadoReconciliacaoPlay } from './reconciliacaoPlay';
+
+/** Só os campos que a API aceita (o schema é estrito): a compra da ponte traz também estado e reconhecimento. */
+function reqDaCompra(req: ConfirmarCompraPlayReq): ConfirmarCompraPlayReq {
+  const { productId, purchaseToken, packageName, planoId, codigoCupom } = req;
+  return {
+    productId,
+    purchaseToken,
+    ...(packageName !== undefined ? { packageName } : {}),
+    ...(planoId !== undefined ? { planoId } : {}),
+    ...(codigoCupom !== undefined ? { codigoCupom } : {}),
+  };
+}
 
 export interface EstadoAssinatura {
   assinatura: Assinatura | null;
@@ -28,6 +42,8 @@ export interface EstadoAssinatura {
   agora: Date;
   /** true quando a última tentativa de falar com o servidor falhou e o app segue com o cache. */
   offline: boolean;
+  /** Há compra da Google Play com pagamento pendente: o Pro libera quando a Google confirmar. */
+  compraPendentePlay: boolean;
 }
 
 export interface PreviaTroca {
@@ -40,6 +56,8 @@ export interface PreviaTroca {
 }
 
 const CHAVE = 'assinatura';
+/** Só o código do cupom da compra em curso na Play, para reenviar se a confirmação falhar. Nunca o token. */
+const CHAVE_CUPOM_PLAY = 'cupomCompraPlay';
 
 /**
  * Assinatura e licença neste aparelho. Delega ao `Backend` (API ou `BackendLocal`) e guarda o
@@ -53,9 +71,22 @@ export class AssinaturaServico extends Observavel<EstadoAssinatura> {
     private readonly backend: Backend,
     private readonly temSessao: () => boolean,
     private readonly obterContaId?: () => string | null,
+    /** Ponte nativa da Play injetada (testes). `undefined` usa o módulo real. */
+    ponteGooglePlay?: PontePlayBillingNativa | null,
   ) {
-    super({ assinatura: null, licenca: null, agora: relogio.agora(), offline: false });
+    super({ assinatura: null, licenca: null, agora: relogio.agora(), offline: false, compraPendentePlay: false });
+    this.reconciliador = new ReconciliadorPlay({
+      temSessao,
+      vinculo: () => this.vinculo(),
+      obterConfiguracao: async () => (this.backend.obterConfiguracaoCobranca ? await this.backend.obterConfiguracaoCobranca() : null),
+      obterCupom: () => this.armazenamento.obter<string>(CHAVE_CUPOM_PLAY),
+      confirmar: (req) => this.confirmarCompraGooglePlay(req),
+      aoMudarPendente: (pendente) => this.marcarCompraPendentePlay(pendente),
+      ponte: ponteGooglePlay,
+    });
   }
+
+  private readonly reconciliador: ReconciliadorPlay;
 
   async carregar(): Promise<void> {
     const escopo = this.armazenamento.obterEscopo?.();
@@ -83,6 +114,21 @@ export class AssinaturaServico extends Observavel<EstadoAssinatura> {
       if (offline !== this.obter().offline) registrar('assinatura', offline ? 'sem conexão: usando a licença em cache' : 'sincronização falhou', { codigo: erro.codigo });
       this.definir({ ...this.obter(), agora: this.relogio.agora(), offline });
     }
+    // Sem bloquear a interface: confirma na API compras da Play que ficaram sem acknowledge.
+    void this.reconciliarComprasPlay();
+  }
+
+  /**
+   * Consulta a Google Play e confirma no servidor as compras pagas e ainda não reconhecidas, e
+   * atualiza `compraPendentePlay`. Nunca lança; execuções simultâneas compartilham o mesmo resultado.
+   */
+  reconciliarComprasPlay(): Promise<ResultadoReconciliacaoPlay> {
+    return this.reconciliador.reconciliar();
+  }
+
+  marcarCompraPendentePlay(pendente: boolean): void {
+    if (this.obter().compraPendentePlay === pendente) return;
+    this.definir({ ...this.obter(), compraPendentePlay: pendente });
   }
 
   /** Cria a assinatura com 7 dias grátis. `tokenCartao` vem de `tokenizarCartaoMock` (ou do SDK do gateway). */
@@ -110,14 +156,35 @@ export class AssinaturaServico extends Observavel<EstadoAssinatura> {
     if (!this.backend.confirmarCompraGooglePlay) {
       throw new ErroBackend('conflito', 'Compra pela Google Play indisponível neste modo.');
     }
-    await this.alterar(() => this.backend.confirmarCompraGooglePlay!(req));
+    const corpo = reqDaCompra(req);
+    try {
+      await this.alterar(() => this.backend.confirmarCompraGooglePlay!(corpo));
+    } catch (erro) {
+      await this.guardarCupomDaCompra(corpo.codigoCupom, erro);
+      throw erro;
+    }
+    await this.armazenamento.remover(CHAVE_CUPOM_PLAY).catch(() => undefined);
   }
 
   async restaurarCompraGooglePlay(req: RestaurarCompraPlayReq): Promise<void> {
     if (!this.backend.restaurarCompraGooglePlay) {
       throw new ErroBackend('conflito', 'Restauração pela Google Play indisponível neste modo.');
     }
-    await this.alterar(() => this.backend.restaurarCompraGooglePlay!(req));
+    await this.alterar(() => this.backend.restaurarCompraGooglePlay!(reqDaCompra(req)));
+  }
+
+  /**
+   * Se a confirmação de uma compra com cupom falhar sem recusa definitiva (rede, servidor fora),
+   * guarda só o código do cupom para o reconciliador reenviar. Recusa definitiva descarta.
+   */
+  private async guardarCupomDaCompra(codigoCupom: string | undefined, erro: unknown): Promise<void> {
+    try {
+      const definitiva = erro instanceof ErroBackend && (erro.status === 409 || erro.status === 400);
+      if (definitiva) await this.armazenamento.remover(CHAVE_CUPOM_PLAY);
+      else if (codigoCupom) await this.armazenamento.gravar(CHAVE_CUPOM_PLAY, codigoCupom);
+    } catch {
+      // O cupom é só um reforço da recuperação; a falha original é a que importa.
+    }
   }
 
   async ativarPlanoGratuito(): Promise<void> {
@@ -147,7 +214,7 @@ export class AssinaturaServico extends Observavel<EstadoAssinatura> {
     this.limparMemoria();
   }
 
-  limparMemoria(): void { this.definir({ assinatura: null, licenca: null, agora: this.relogio.agora(), offline: false }); }
+  limparMemoria(): void { this.definir({ assinatura: null, licenca: null, agora: this.relogio.agora(), offline: false, compraPendentePlay: false }); }
 
   private vinculo(): string { return JSON.stringify([this.armazenamento.obterEscopo?.(), this.obterContaId?.()]); }
   private exigirVinculo(esperado: string): void { if (esperado !== this.vinculo()) throw new ErroBackend('conflito', 'A conta mudou durante a operação.'); }
@@ -179,6 +246,7 @@ export class AssinaturaServico extends Observavel<EstadoAssinatura> {
       licenca: desserializarLicenca(res.licenca),
       agora: this.relogio.agora(),
       offline: false,
+      compraPendentePlay: this.obter().compraPendentePlay,
     });
     if (anterior?.status !== nova.status || anterior?.planoId !== nova.planoId) {
       registrar('assinatura', 'assinatura mudou', {

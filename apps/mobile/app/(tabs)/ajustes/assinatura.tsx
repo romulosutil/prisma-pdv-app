@@ -1,7 +1,8 @@
-import { aplicarDesconto, basePlanPlayDoCupom, formatarBRL, formatarData, formatarDataCurta, PLANOS, PLANOS_DISPONIVEIS, valorMensalAssinatura, type ConfiguracaoCobrancaRes, type PlanoId } from '@pdv/shared';
+import { aplicarDesconto, basePlanPlayDoCupom, formatarBRL, formatarData, formatarDataCurta, PLANOS, PLANOS_DISPONIVEIS, valorMensalAssinatura, type PlanoId } from '@pdv/shared';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
+import { AvisoCompraPlay } from '@/componentes/AvisoCompraPlay';
 import { Banner } from '@/componentes/Banner';
 import { Botao } from '@/componentes/Botao';
 import { BotaoIcone } from '@/componentes/BotaoIcone';
@@ -16,15 +17,15 @@ import { useToast } from '@/componentes/Toast';
 import { useAssinatura, useDados } from '@/dados/hooks';
 import { useObservavel } from '@/dados/observavel';
 import { mensagemDeErro } from '@/servicos/backend';
-import { MENSAGEM_OFERTA_CUPOM_INDISPONIVEL } from '@/servicos/erroCompraPlay';
+import type { FalhaCompraPlay } from '@/servicos/erroCompraPlay';
+import { assinarPelaPlay, respostaDaVerificacaoPlay, restaurarPelaPlay, type ResultadoFluxoPlay } from '@/servicos/fluxoCompraPlay';
 import {
   abrirGerenciamentoPlay,
   consultarOfertaPlay,
   descreverOfertaPlay,
-  iniciarAssinaturaPlay,
-  restaurarComprasPlay,
   type OfertaAssinaturaPlay,
 } from '@/servicos/playBilling';
+import { useCanalCobranca } from '@/servicos/useCanalCobranca';
 import { cores, raio } from '@/tema';
 import { useFoco } from '@/tema/useFoco';
 import { rotuloBandeira } from '@/util/cartao';
@@ -37,29 +38,20 @@ export default function Assinatura() {
   const router = useRouter();
   const toast = useToast();
   const dados = useDados();
-  const { assinatura, agora, servico, modo } = useAssinatura();
+  const { assinatura, agora, servico, modo, compraPendentePlay } = useAssinatura();
   const desvioDeDias = useObservavel(dados.relogio);
   const [folha, setFolha] = useState<Folha>(null);
   const [planoEscolhido, setPlanoEscolhido] = useState<PlanoId | null>(null);
-  const [configPlay, setConfigPlay] = useState<ConfiguracaoCobrancaRes | null>(null);
+  const canal = useCanalCobranca();
   const [ofertaPlay, setOfertaPlay] = useState<OfertaAssinaturaPlay | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [verificando, setVerificando] = useState(false);
+  const [falhaPlay, setFalhaPlay] = useState<FalhaCompraPlay | null>(null);
+  const repetirPlay = useRef<(() => Promise<void>) | null>(null);
   const cupomEstado = useCupom({ exigirPlay: true });
 
-  useEffect(() => {
-    let ativo = true;
-    dados.backend?.obterConfiguracaoCobranca?.()
-      .then((cfg) => { if (ativo) setConfigPlay(cfg); })
-      .catch(() => undefined);
-    return () => { ativo = false; };
-  }, [dados.backend]);
-
-  const modoPlayAtivo = Boolean(
-    assinatura &&
-    assinatura.status !== 'liberada' &&
-    (configPlay?.canal === 'google_play' || (modo === 'http' && assinatura.cartao === null)),
-  );
-  const skuConfig = configPlay?.skuProMensal ?? 'prisma_pro_mensal';
+  const modoPlayAtivo = Boolean(assinatura && assinatura.status !== 'liberada' && canal.googlePlay);
+  const skuConfig = canal.sku;
   // Cupom digitado nesta tela (upgrade) ou o da assinatura atual: a Play cobra o plano base do cupom.
   const cupomDaOferta = cupomEstado.cupom ?? assinatura?.cupom ?? null;
   const basePlanOferta = cupomDaOferta ? basePlanPlayDoCupom(cupomDaOferta.codigo) ?? undefined : undefined;
@@ -105,9 +97,9 @@ export default function Assinatura() {
     );
   }
 
-  const modoGooglePlay = configPlay?.canal === 'google_play' || (modo === 'http' && assinatura.cartao === null);
-  const packageName = configPlay?.packageName ?? 'br.com.pdv.mobile';
-  const sku = configPlay?.skuProMensal ?? 'prisma_pro_mensal';
+  const modoGooglePlay = canal.googlePlay;
+  const packageName = canal.packageName;
+  const sku = canal.sku;
   const plano = PLANOS[assinatura.planoId];
   const status = STATUS_VISUAL[assinatura.status];
   const precoDaProxima = valorMensalAssinatura(assinatura);
@@ -124,23 +116,48 @@ export default function Assinatura() {
     if (!cupomEstado.podeContinuar()) return;
     const cupomCompra = cupomEstado.cupom;
     const basePlanCompra = cupomCompra ? basePlanPlayDoCupom(cupomCompra.codigo) ?? undefined : undefined;
-    return executar(async () => {
-      const compra = await iniciarAssinaturaPlay({
-        packageName,
-        sku,
-        contaId: assinatura.contaId,
-        ...(basePlanCompra ? { basePlanId: basePlanCompra } : {}),
-      });
-      await servico.confirmarCompraGooglePlay(cupomCompra ? { ...compra, codigoCupom: cupomCompra.codigo } : compra);
-    }, 'Assinatura Pro ativada pela Google Play.');
+    return executarPlay(
+      () =>
+        assinarPelaPlay(servico, {
+          packageName,
+          sku,
+          contaId: assinatura.contaId,
+          ...(basePlanCompra ? { basePlanId: basePlanCompra } : {}),
+          ...(cupomCompra ? { codigoCupom: cupomCompra.codigo } : {}),
+        }),
+      'Assinatura Pro ativada pela Google Play.',
+    );
   };
 
-  const restaurarPlay = () =>
-    executar(async () => {
-      const compra = await restaurarComprasPlay({ packageName, sku });
-      if (!compra) throw new Error('Nenhuma assinatura ativa foi encontrada na sua conta Google Play.');
-      await servico.restaurarCompraGooglePlay(compra);
-    }, 'Assinatura restaurada.');
+  const restaurarPlay = () => executarPlay(() => restaurarPelaPlay(servico, { packageName, sku }), 'Assinatura restaurada.');
+
+  const verificarPagamento = async () => {
+    setVerificando(true);
+    try {
+      const resposta = respostaDaVerificacaoPlay(await servico.reconciliarComprasPlay());
+      toast.mostrar(resposta.mensagem, { tipo: resposta.tom });
+    } finally {
+      setVerificando(false);
+    }
+  };
+
+  /** Compra e restauração da Play: nunca lançam; cancelada é aviso neutro e pendente/indisponível ficam na tela. */
+  const executarPlay = async (acao: () => Promise<ResultadoFluxoPlay>, sucesso: string) => {
+    repetirPlay.current = () => executarPlay(acao, sucesso);
+    setOcupado(true);
+    setFalhaPlay(null);
+    try {
+      const resultado = await acao();
+      if (resultado.ativada) {
+        toast.mostrar(sucesso, { tipo: 'sucesso' });
+      } else {
+        setFalhaPlay(resultado.falha);
+        if (resultado.falha.tipo !== 'indisponivel') toast.mostrar(resultado.falha.mensagem, { tipo: resultado.falha.tom });
+      }
+    } finally {
+      setOcupado(false);
+    }
+  };
 
   const executar = async (acao: () => Promise<void>, sucesso: string) => {
     setOcupado(true);
@@ -149,8 +166,7 @@ export default function Assinatura() {
       setFolha(null);
       toast.mostrar(sucesso, { tipo: 'sucesso' });
     } catch (erro) {
-      const ofertaCupomIndisponivel = (erro as { code?: unknown } | null)?.code === 'oferta_cupom_indisponivel';
-      toast.mostrar(ofertaCupomIndisponivel ? MENSAGEM_OFERTA_CUPOM_INDISPONIVEL : mensagemDeErro(erro), { tipo: 'erro' });
+      toast.mostrar(mensagemDeErro(erro), { tipo: 'erro' });
     } finally {
       setOcupado(false);
     }
@@ -231,6 +247,16 @@ export default function Assinatura() {
           </Texto>
         ) : null}
       </View>
+
+      {modoGooglePlay ? (
+        <AvisoCompraPlay
+          pendente={Boolean(compraPendentePlay)}
+          falha={falhaPlay}
+          verificando={verificando}
+          aoVerificar={() => void verificarPagamento()}
+          aoTentarDeNovo={() => void repetirPlay.current?.()}
+        />
+      ) : null}
 
       {assinatura.status === 'inadimplente' ? (
         <Banner

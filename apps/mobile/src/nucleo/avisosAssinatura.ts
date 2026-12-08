@@ -15,7 +15,7 @@ export interface AvisoAssinatura {
 }
 
 /** Banner da tela Início: fim do teste (D-2), cobrança que falhou ou cancelamento com acesso restante. */
-export function avisoDeAssinatura(assinatura: Assinatura | null, agora: Date): AvisoAssinatura | null {
+export function avisoDeAssinatura(assinatura: Assinatura | null, agora: Date, opcoes: { canalGooglePlay?: boolean } = {}): AvisoAssinatura | null {
   if (!assinatura) return null;
 
   if (deveLembrarFimTeste(assinatura, agora)) {
@@ -29,6 +29,14 @@ export function avisoDeAssinatura(assinatura: Assinatura | null, agora: Date): A
   }
 
   if (assinatura.status === 'inadimplente') {
+    // Na Google Play a forma de pagamento é da Play: o app não coleta cartão, leva à tela da assinatura.
+    if (opcoes.canalGooglePlay) {
+      return {
+        tipo: 'erro',
+        texto: 'Houve uma falha no pagamento pela Google Play. Regularize sua forma de pagamento na Play Store para continuar vendendo.',
+        acao: { rotulo: 'Gerenciar na Google Play', destino: '/ajustes/assinatura' },
+      };
+    }
     return {
       tipo: 'erro',
       texto: 'Não conseguimos cobrar seu cartão. Atualize para continuar vendendo.',

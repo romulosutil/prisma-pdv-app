@@ -123,7 +123,8 @@ class PdvPlayBillingModule(
             val msg = billingResult.debugMessage.ifBlank {
               "Google Play Billing indisponível (código \${billingResult.responseCode})."
             }
-            for ((_, erro) in pendentes) erro("E_BILLING_UNAVAILABLE", msg)
+            val codigo = codigoErroBilling(billingResult.responseCode)
+            for ((_, erro) in pendentes) erro(codigo, msg)
           }
         }
 
@@ -136,7 +137,7 @@ class PdvPlayBillingModule(
             aguardandoConexao.clear()
           }
           for ((_, erro) in pendentes) {
-            erro("E_BILLING_DISCONNECTED", "Conexão com a Google Play Store encerrada.")
+            erro(codigoErroBilling(BillingClient.BillingResponseCode.SERVICE_DISCONNECTED), "Conexão com a Google Play Store encerrada.")
           }
         }
       })
@@ -149,6 +150,29 @@ class PdvPlayBillingModule(
       }
       val msg = e.message?.ifBlank { null } ?: "Falha ao conectar com a Google Play Billing."
       for ((_, erro) in pendentes) erro("E_BILLING_UNAVAILABLE", msg)
+    }
+  }
+
+  // Mapeamento único de BillingResponseCode para os códigos estáveis lidos pelo JS.
+  private fun codigoErroBilling(responseCode: Int): String {
+    return when (responseCode) {
+      BillingClient.BillingResponseCode.USER_CANCELED -> "E_BILLING_CANCELED"
+      BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE,
+      BillingClient.BillingResponseCode.SERVICE_DISCONNECTED,
+      BillingClient.BillingResponseCode.BILLING_UNAVAILABLE,
+      BillingClient.BillingResponseCode.NETWORK_ERROR -> "E_BILLING_UNAVAILABLE"
+      BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> "E_BILLING_ALREADY_OWNED"
+      BillingClient.BillingResponseCode.ITEM_UNAVAILABLE -> "E_PRODUCT_NOT_FOUND"
+      else -> "E_BILLING_ERROR"
+    }
+  }
+
+  // "comprada" (PURCHASED) ou "pendente" (PENDING); UNSPECIFIED fica de fora (null).
+  private fun estadoCompra(compra: Purchase): String? {
+    return when (compra.purchaseState) {
+      Purchase.PurchaseState.PURCHASED -> "comprada"
+      Purchase.PurchaseState.PENDING -> "pendente"
+      else -> null
     }
   }
 
@@ -205,7 +229,7 @@ class PdvPlayBillingModule(
             val msg = billingResult.debugMessage.ifBlank {
               "Não foi possível consultar o plano na Google Play (código \${billingResult.responseCode})."
             }
-            promise.reject("E_BILLING_ERROR", msg)
+            promise.reject(codigoErroBilling(billingResult.responseCode), msg)
             return@queryProductDetailsAsync
           }
           val productDetailsList = queryProductDetailsResult.productDetailsList
@@ -298,7 +322,7 @@ class PdvPlayBillingModule(
             val msg = billingResult.debugMessage.ifBlank {
               "Não foi possível consultar o plano na Google Play (código \${billingResult.responseCode})."
             }
-            limparCompraERejeitar("E_BILLING_ERROR", msg)
+            limparCompraERejeitar(codigoErroBilling(billingResult.responseCode), msg)
             return@queryProductDetailsAsync
           }
           val productDetailsList = queryProductDetailsResult.productDetailsList
@@ -341,12 +365,7 @@ class PdvPlayBillingModule(
                 val msg = launchResult.debugMessage.ifBlank {
                   "Não foi possível abrir o pagamento da Google Play (código \${launchResult.responseCode})."
                 }
-                val codigoErro = if (launchResult.responseCode == BillingClient.BillingResponseCode.USER_CANCELED) {
-                  "E_BILLING_CANCELED"
-                } else {
-                  "E_BILLING_ERROR"
-                }
-                limparCompraERejeitar(codigoErro, msg)
+                limparCompraERejeitar(codigoErroBilling(launchResult.responseCode), msg)
               }
             } catch (e: Throwable) {
               limparCompraERejeitar("E_BILLING_ERROR", e.message?.ifBlank { null } ?: "Falha ao abrir o pagamento da Google Play.")
@@ -373,13 +392,13 @@ class PdvPlayBillingModule(
             val msg = billingResult.debugMessage.ifBlank {
               "Não foi possível consultar assinaturas na Google Play (código \${billingResult.responseCode})."
             }
-            promise.reject("E_BILLING_ERROR", msg)
+            promise.reject(codigoErroBilling(billingResult.responseCode), msg)
             return@queryPurchasesAsync
           }
           val lista = Arguments.createArray()
           val packageName = reactApplicationContext.packageName
           for (compra in purchases) {
-            if (compra.purchaseState != Purchase.PurchaseState.PURCHASED) continue
+            val estado = estadoCompra(compra) ?: continue
             if (filtroSku.isNotEmpty() && !compra.products.contains(filtroSku)) continue
             val productId = if (filtroSku.isNotEmpty() && compra.products.contains(filtroSku)) {
               filtroSku
@@ -391,6 +410,8 @@ class PdvPlayBillingModule(
               putString("purchaseToken", compra.purchaseToken)
               putString("productId", productId)
               putString("packageName", packageName)
+              putString("estado", estado)
+              putBoolean("reconhecida", compra.isAcknowledged)
             }
             lista.pushMap(mapa)
           }
@@ -424,27 +445,24 @@ class PdvPlayBillingModule(
           promise.reject("E_BILLING_ERROR", "A Google Play não retornou os dados da assinatura.")
           return
         }
-        when (compra.purchaseState) {
-          Purchase.PurchaseState.PURCHASED -> {
-            val productId = if (skuEsperado != null && compra.products.contains(skuEsperado)) {
-              skuEsperado
-            } else {
-              compra.products.firstOrNull() ?: skuEsperado ?: ""
-            }
-            val mapa = Arguments.createMap().apply {
-              putString("purchaseToken", compra.purchaseToken)
-              putString("productId", productId)
-              putString("packageName", reactApplicationContext.packageName)
-            }
-            promise.resolve(mapa)
-          }
-          Purchase.PurchaseState.PENDING -> {
-            promise.reject("E_BILLING_PENDING", "Pagamento pendente de confirmação na Google Play.")
-          }
-          else -> {
-            promise.reject("E_BILLING_ERROR", "Assinatura ainda não confirmada pela Google Play.")
-          }
+        val estado = estadoCompra(compra)
+        if (estado == null) {
+          promise.reject("E_BILLING_ERROR", "Assinatura ainda não confirmada pela Google Play.")
+          return
         }
+        val productId = if (skuEsperado != null && compra.products.contains(skuEsperado)) {
+          skuEsperado
+        } else {
+          compra.products.firstOrNull() ?: skuEsperado ?: ""
+        }
+        val mapa = Arguments.createMap().apply {
+          putString("purchaseToken", compra.purchaseToken)
+          putString("productId", productId)
+          putString("packageName", reactApplicationContext.packageName)
+          putString("estado", estado)
+          putBoolean("reconhecida", compra.isAcknowledged)
+        }
+        promise.resolve(mapa)
       }
       BillingClient.BillingResponseCode.USER_CANCELED -> {
         promise.reject("E_BILLING_CANCELED", "Assinatura cancelada na Google Play.")
@@ -453,7 +471,7 @@ class PdvPlayBillingModule(
         val msg = billingResult.debugMessage.ifBlank {
           "Erro na Google Play Billing (código \${billingResult.responseCode})."
         }
-        promise.reject("E_BILLING_ERROR", msg)
+        promise.reject(codigoErroBilling(billingResult.responseCode), msg)
       }
     }
   }

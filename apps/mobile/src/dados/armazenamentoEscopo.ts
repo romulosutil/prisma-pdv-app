@@ -64,7 +64,10 @@ export class ArmazenamentoEscopo implements Armazenamento {
     if (alvo?.chave !== this.endereco(chave)?.chave) throw new Error('O perfil mudou antes da gravação.');
     if (!alvo) throw new Error('Identifique a conta antes de guardar dados da loja.');
     await this.base.gravar(alvo.chave, valor);
-    await this.base.gravar(`${alvo.chave}:migrada`, true);
+    // O valor é o que confirma a gravação. O marcador é só reforço: com o valor presente, `obter` o devolve antes
+    // de olhar o legado, e `remover` grava o marcador antes de apagar. Se este marcador falhar, a operação não
+    // pode rejeitar (o valor novo já está no disco e a interface mostraria o antigo); o legado não ressuscita.
+    try { await this.base.gravar(`${alvo.chave}:migrada`, true); } catch { /* marcador adiado */ }
   }
 
   async remover(chave: string): Promise<void> {

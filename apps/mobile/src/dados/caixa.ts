@@ -119,7 +119,9 @@ export class CaixaRepo extends Persistido<Caixa[]> {
         const caixa = await this.contexto.reservar(intencao.id, intencao.troco);
         if (origem !== JSON.stringify(this.contexto.sessao())) throw new Error('O perfil mudou durante a abertura. Retome o perfil original para recuperar o turno.');
         await this.modificar(lista => [...lista.filter(c => c.id !== caixa.id), caixa]);
-        await this.amb.armazenamento.remover('aberturaCaixaPendente');
+        // O caixa já está gravado: falha ao limpar a intenção não pode virar erro de abertura. A intenção
+        // restante é inofensiva (nova abertura é recusada com o caixa aberto e o fechamento a remove acima).
+        try { await this.amb.armazenamento.remover('aberturaCaixaPendente'); } catch { /* limpeza adiada */ }
         return caixa;
       } finally { this.abrindo = false; }
     }

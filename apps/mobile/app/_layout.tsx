@@ -16,6 +16,7 @@ import { useConclusaoLogin } from '@/nucleo/useConclusaoLogin';
 import { cores, FONTES_PARA_CARREGAR } from '@/tema';
 import { useCarrinho } from '@/dados/carrinho';
 import { escopoDoPerfil } from '@/dados/estadoConta';
+import { mensagemDeArmazenamento } from '@/dados/erros';
 import { registrarPiloto } from '@/telemetria/registro';
 
 const piloto = process.env.EXPO_PUBLIC_AMBIENTE === 'homologacao' ? require('@/telemetria/captura') as typeof import('@/telemetria/captura') : null;
@@ -53,7 +54,7 @@ function abrirDados(): Promise<void> {
 export default function LayoutRaiz() {
   const [fontesProntas, erroDeFonte] = useFonts(FONTES_PARA_CARREGAR);
   const [dadosProntos, setDadosProntos] = useState(false);
-  const [erroDeDados, setErroDeDados] = useState(false);
+  const [erroDeDados, setErroDeDados] = useState<false | { mensagem?: string }>(false);
   const [carregandoDados, setCarregandoDados] = useState(false);
 
   const carregarDados = useCallback(async () => {
@@ -63,9 +64,9 @@ export default function LayoutRaiz() {
       registrarPiloto('app', { etapa: 'pronto' });
       setErroDeDados(false);
       setDadosProntos(true);
-    } catch {
+    } catch (erro) {
       registrarPiloto('app', { etapa: 'falha' });
-      setErroDeDados(true);
+      setErroDeDados({ mensagem: mensagemDeArmazenamento(erro) });
       await SplashScreen.hideAsync().catch(() => undefined);
     } finally { setCarregandoDados(false); }
   }, []);
@@ -77,7 +78,7 @@ export default function LayoutRaiz() {
       <SafeAreaView style={{ flex: 1, backgroundColor: cores.bg }}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 32, gap: 24, backgroundColor: cores.bg }}>
         <Texto accessibilityRole="header" estilo="tituloL">Não foi possível abrir seus dados</Texto>
-        <Texto accessibilityRole="alert">O acesso foi interrompido para proteger seus registros. Libere espaço se o aparelho estiver cheio e tente novamente. Se continuar, procure o suporte antes de limpar os dados ou reinstalar o app.</Texto>
+        <Texto accessibilityRole="alert">{erroDeDados.mensagem ? `${erroDeDados.mensagem} O acesso foi interrompido para proteger seus registros.` : 'O acesso foi interrompido para proteger seus registros. Libere espaço se o aparelho estiver cheio e tente novamente. Se continuar, procure o suporte antes de limpar os dados ou reinstalar o app.'}</Texto>
         <Botao rotulo="Tentar novamente" carregando={carregandoDados} onPress={() => { void carregarDados(); }} />
         {piloto ? <Botao rotulo="Copiar histórico do teste" variante="terciario" onPress={() => { void piloto.copiarHistoricoPiloto().catch(() => undefined); }} /> : null}
       </ScrollView>

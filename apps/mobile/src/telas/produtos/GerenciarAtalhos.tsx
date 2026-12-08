@@ -7,6 +7,7 @@ import { Ilustra } from '@/componentes/Ilustra';
 import { TelaBase } from '@/componentes/TelaBase';
 import { Texto } from '@/componentes/Texto';
 import { useToast } from '@/componentes/Toast';
+import { mensagemDeArmazenamento } from '@/dados/erros';
 import { useProdutos } from '@/dados/hooks';
 import { cores, legendaForte, raio } from '@/tema';
 import { falarDinheiro } from '@/util/dinheiroFalado';
@@ -36,10 +37,13 @@ export function GerenciarAtalhos() {
     try {
       await editar(produto.id, { atalho: false });
       toast.mostrar(`${produto.nome} saiu dos atalhos`, {
-        acao: { rotulo: 'Desfazer', aoPressionar: () => void editar(produto.id, { atalho: true }) },
+        acao: { rotulo: 'Desfazer', aoPressionar: async () => {
+          try { await editar(produto.id, { atalho: true }); }
+          catch (erro) { toast.mostrar(mensagemDeArmazenamento(erro) ?? 'Não foi possível desfazer. Tente de novo.', { tipo: 'erro' }); }
+        } },
       });
-    } catch {
-      toast.mostrar('Não foi possível remover. Tente de novo.', { tipo: 'erro' });
+    } catch (erro) {
+      toast.mostrar(mensagemDeArmazenamento(erro) ?? 'Não foi possível remover. Tente de novo.', { tipo: 'erro' });
     }
   };
 

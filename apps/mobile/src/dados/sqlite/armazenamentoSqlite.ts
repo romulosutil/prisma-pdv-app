@@ -4,6 +4,7 @@ import type { BancoSqlite, SqlExecutor } from './driver';
 import { ehFinanceira, escreverFinanceiro, lerFinanceiro, validarFinanceiro, lojaLocal, type ChaveFinanceira, type ParticaoLocal } from './financeiro';
 import { inicializarSchema } from './schema';
 import { alterar, vazioSync } from '../syncAplicacao';
+import { ErroArmazenamento } from '../erros';
 
 const CHAVES = ['produtos', 'caixas', 'vendas'] as const;
 const PROPRIETARIO_LEGADO = 'proprietario_legado_v1';
@@ -42,7 +43,7 @@ export class ArmazenamentoSqlite implements Armazenamento {
     const identidade = conta?.identidade ?? conta?.sessao;
     if (!identidade) return null;
     const sessao = IdentidadeLocalSchema.safeParse(identidade);
-    if (!sessao.success) throw new Error('Identidade local inválida. Recupere o acesso sem apagar os dados.');
+    if (!sessao.success) throw new ErroArmazenamento('leitura_invalida', 'Identidade local inválida. Recupere o acesso sem apagar os dados.');
     return { contaId: sessao.data.contaId, lojaId: sessao.data.lojaId, ...(perfilFinanceiro(sessao.data) ? { perfilId: perfilFinanceiro(sessao.data) } : {}) };
   }
 

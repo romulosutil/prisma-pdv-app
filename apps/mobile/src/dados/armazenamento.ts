@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { classificarErroArmazenamento, ErroArmazenamento } from './erros';
 
 /**
  * Armazenamento chave → JSON. Na versão de testes é o AsyncStorage (funciona no Expo Go e no
@@ -19,26 +20,45 @@ export interface Armazenamento {
 
 const PREFIXO = 'pdv:';
 
+/** Qualquer rejeição do AsyncStorage é falha do armazenamento: disco cheio quando o texto indica, senão o tipo padrão. */
+function falhaDoAsyncStorage(erro: unknown, padrao: 'falha_escrita' | 'leitura_invalida'): unknown {
+  const classificado = classificarErroArmazenamento(erro, padrao);
+  return classificado === erro && !(erro instanceof ErroArmazenamento) ? new ErroArmazenamento(padrao, undefined, erro) : classificado;
+}
+
 export class ArmazenamentoAsync implements Armazenamento {
   async obter<T>(chave: string): Promise<T | null> {
-    const bruto = await AsyncStorage.getItem(PREFIXO + chave);
+    let bruto: string | null;
+    try {
+      bruto = await AsyncStorage.getItem(PREFIXO + chave);
+    } catch (erro) {
+      throw falhaDoAsyncStorage(erro, 'leitura_invalida');
+    }
     if (bruto === null) return null;
     let valor: unknown;
     try {
       valor = JSON.parse(bruto);
     } catch {
-      throw new Error('Dados armazenados contêm JSON inválido.');
+      throw new ErroArmazenamento('leitura_invalida', 'Dados armazenados contêm JSON inválido.');
     }
-    if (valor === null) throw new Error('Dados armazenados não podem conter null como valor raiz.');
+    if (valor === null) throw new ErroArmazenamento('leitura_invalida', 'Dados armazenados não podem conter null como valor raiz.');
     return valor as T;
   }
 
   async gravar<T>(chave: string, valor: T): Promise<void> {
-    await AsyncStorage.setItem(PREFIXO + chave, JSON.stringify(valor));
+    try {
+      await AsyncStorage.setItem(PREFIXO + chave, JSON.stringify(valor));
+    } catch (erro) {
+      throw falhaDoAsyncStorage(erro, 'falha_escrita');
+    }
   }
 
   async remover(chave: string): Promise<void> {
-    await AsyncStorage.removeItem(PREFIXO + chave);
+    try {
+      await AsyncStorage.removeItem(PREFIXO + chave);
+    } catch (erro) {
+      throw falhaDoAsyncStorage(erro, 'falha_escrita');
+    }
   }
 
   async limpar(): Promise<void> {

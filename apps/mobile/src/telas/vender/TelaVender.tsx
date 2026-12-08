@@ -13,6 +13,7 @@ import { Scanner } from '@/componentes/Scanner';
 import { Texto } from '@/componentes/Texto';
 import { useToast } from '@/componentes/Toast';
 import { useCarrinho, type ItemCarrinho } from '@/dados/carrinho';
+import { mensagemDeFalhaLocal } from '@/dados/erros';
 import { mensagemDeBloqueio, useLicenca, usePreferencias, useProdutos } from '@/dados/hooks';
 import { registrar } from '@/diagnostico/registro';
 import { cores, margemTela, raio, sombras } from '@/tema';
@@ -113,7 +114,7 @@ export function TelaVender() {
 
   const tentar = async (operacao: Promise<void>): Promise<boolean> => {
     try { await operacao; return true; }
-    catch (erro) { toast.mostrar(erro instanceof Error ? erro.message : 'Não foi possível guardar a alteração.', { tipo: 'erro' }); return false; }
+    catch (erro) { toast.mostrar(mensagemDeFalhaLocal(erro, 'Não foi possível guardar a alteração.'), { tipo: 'erro' }); return false; }
   };
 
   const aoRemover = async (item: ItemCarrinho) => {

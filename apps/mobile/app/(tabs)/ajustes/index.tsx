@@ -11,6 +11,9 @@ import { Segmentado } from '@/componentes/Segmentado';
 import { StatusPill } from '@/componentes/StatusPill';
 import { TelaBase } from '@/componentes/TelaBase';
 import { Texto } from '@/componentes/Texto';
+import { useToast } from '@/componentes/Toast';
+import { mensagemDeFalhaLocal } from '@/dados/erros';
+import type { Preferencias } from '@/dados/preferencias';
 import { TilePagamento } from '@/componentes/TilePagamento';
 import { useAssinatura, useConta, useDados, usePreferencias } from '@/dados/hooks';
 import { registrar, salvarAgora } from '@/diagnostico/registro';
@@ -40,6 +43,9 @@ export default function Ajustes() {
   const dono = !identidade?.papel || identidade.papel === 'dono';
   const { assinatura } = useAssinatura();
   const { preferencias, alterar } = usePreferencias();
+  const toast = useToast();
+  // O estado só muda depois de gravar: em falha o interruptor permanece no valor persistido e o usuário é avisado.
+  const salvar = (parcial: Partial<Preferencias>) => { alterar(parcial).catch((erro: unknown) => toast.mostrar(mensagemDeFalhaLocal(erro, 'Não foi possível salvar a preferência.'), { tipo: 'erro' })); };
   const status = assinatura ? STATUS_VISUAL[assinatura.status] : null;
 
   return (
@@ -94,16 +100,16 @@ export default function Ajustes() {
 
       <Secao titulo="Leitor">
         <View style={estilos.interruptores}>
-          <Interruptor rotulo="Bipe sonoro" ligado={preferencias.bipe} onChange={(bipe) => alterar({ bipe })} />
-          <Interruptor rotulo="Vibrar ao ler" ligado={preferencias.vibrar} onChange={(vibrar) => alterar({ vibrar })} divisor />
-          <Interruptor rotulo="Lanterna ao abrir a câmera" ligado={preferencias.lanterna} onChange={(lanterna) => alterar({ lanterna })} divisor />
+          <Interruptor rotulo="Bipe sonoro" ligado={preferencias.bipe} onChange={(bipe) => salvar({ bipe })} />
+          <Interruptor rotulo="Vibrar ao ler" ligado={preferencias.vibrar} onChange={(vibrar) => salvar({ vibrar })} divisor />
+          <Interruptor rotulo="Lanterna ao abrir a câmera" ligado={preferencias.lanterna} onChange={(lanterna) => salvar({ lanterna })} divisor />
         </View>
         <View style={estilos.opcao}>
           <Texto estilo="label">Ignorar o mesmo código por</Texto>
           <Segmentado
             rotuloGrupo="Ignorar o mesmo código por"
             valor={preferencias.ignorarMesmoCodigoMs}
-            onChange={(ignorarMesmoCodigoMs) => alterar({ ignorarMesmoCodigoMs })}
+            onChange={(ignorarMesmoCodigoMs) => salvar({ ignorarMesmoCodigoMs })}
             opcoes={[
               { valor: 1000, rotulo: '1 s' },
               { valor: 1500, rotulo: '1,5 s' },
@@ -116,7 +122,7 @@ export default function Ajustes() {
           <Segmentado
             rotuloGrupo="Pausar a câmera parada após"
             valor={preferencias.pausarCameraSeg}
-            onChange={(pausarCameraSeg) => alterar({ pausarCameraSeg })}
+            onChange={(pausarCameraSeg) => salvar({ pausarCameraSeg })}
             opcoes={[
               { valor: 10, rotulo: '10 s' },
               { valor: 15, rotulo: '15 s' },

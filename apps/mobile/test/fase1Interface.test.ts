@@ -46,6 +46,7 @@ vi.mock('@/componentes/Secao', () => ({ Secao: 'Secao' }));
 vi.mock('@/componentes/Segmentado', () => ({ Segmentado: 'Segmentado' }));
 vi.mock('@/componentes/StatusPill', () => ({ StatusPill: 'StatusPill' }));
 vi.mock('@/componentes/TilePagamento', () => ({ TilePagamento: 'TilePagamento' }));
+vi.mock('@/componentes/Toast', () => ({ useToast: () => ({ mostrar: vi.fn() }) }));
 vi.mock('@/dados/hooks', () => ({
   useAssinatura: () => ({ assinatura: null }),
   useConta: () => ({ perfil: null, primeiroNome: 'Ana' }),

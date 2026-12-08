@@ -1,6 +1,6 @@
 import { formatarData } from '@pdv/shared';
 import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Botao } from '@/componentes/Botao';
 import { Dinheiro } from '@/componentes/Dinheiro';
@@ -9,6 +9,7 @@ import { TelaBase } from '@/componentes/TelaBase';
 import { Texto } from '@/componentes/Texto';
 import { useToast } from '@/componentes/Toast';
 import { useCaixa, useDados, useProdutos, useVendas } from '@/dados/hooks';
+import { mensagemDeArmazenamento } from '@/dados/erros';
 import { mensagemDeErro } from '@/servicos/backend';
 import { DICA_ESTORNO_MANUAL, executarEstornos, mensagemDoEstorno, planejarEstornos, temEstornoManual, temEstornoPelaApi } from '@/util/estornoVenda';
 import { cores, raio } from '@/tema';
@@ -31,6 +32,8 @@ export function DetalheVenda() {
   const [confirmando, setConfirmando] = useState(false);
   const [cancelando, setCancelando] = useState(false);
   const [confirmandoEstorno, setConfirmandoEstorno] = useState(false);
+  // Estorno já feito no provedor cujo cancelamento local falhou: a nova tentativa não estorna outra vez.
+  const estornoFeito = useRef<{ vendaId: string; estorno: Awaited<ReturnType<typeof executarEstornos>>['estorno'] } | null>(null);
   const dados = useDados();
 
   const venda = vendas.find((v) => v.id === id);
@@ -59,14 +62,29 @@ export function DetalheVenda() {
   const estornarECancelar = async () => {
     setCancelando(true);
     try {
-      const res = await executarEstornos(acoesEfetivas, (id) => dados.backend.estornarCobranca!(id));
-      if (res.abortar) {
-        toast.mostrar('Não foi possível estornar agora. A venda não foi cancelada. Tente de novo.', { tipo: 'erro' });
-        return;
+      let estorno = estornoFeito.current?.vendaId === venda.id ? estornoFeito.current.estorno : null;
+      if (estorno === null) {
+        const res = await executarEstornos(acoesEfetivas, (id) => dados.backend.estornarCobranca!(id));
+        if (res.abortar) {
+          toast.mostrar('Não foi possível estornar agora. A venda não foi cancelada. Tente de novo.', { tipo: 'erro' });
+          return;
+        }
+        estorno = res.estorno;
+        // Guardado já: se o cancelamento local falhar, a nova tentativa reaproveita este estorno.
+        estornoFeito.current = { vendaId: venda.id, estorno };
       }
-      await cancelar(venda.id, res.estorno);
+      try {
+        await cancelar(venda.id, estorno);
+      } catch (e) {
+        if (estorno !== 'nao_realizado' && estorno !== 'manual') {
+          toast.mostrar('O estorno foi feito, mas o cancelamento não foi salvo. Toque em cancelar de novo; o valor não será estornado outra vez.', { tipo: 'erro' });
+          return;
+        }
+        throw e;
+      }
+      estornoFeito.current = null;
       setConfirmandoEstorno(false);
-      toast.mostrar(mensagemDoEstorno(res.estorno), { tipo: res.estorno === 'recusado' ? 'erro' : 'sucesso' });
+      toast.mostrar(mensagemDoEstorno(estorno), { tipo: estorno === 'recusado' ? 'erro' : 'sucesso' });
     } catch (e) {
       toast.mostrar(mensagemDeErro(e), { tipo: 'erro' });
     } finally {
@@ -80,8 +98,8 @@ export function DetalheVenda() {
       await cancelar(venda.id);
       setConfirmando(false);
       toast.mostrar(`Venda ${numero} cancelada`);
-    } catch {
-      toast.mostrar('Não foi possível cancelar. Tente de novo.', { tipo: 'erro' });
+    } catch (e) {
+      toast.mostrar(mensagemDeArmazenamento(e) ?? 'Não foi possível cancelar. Tente de novo.', { tipo: 'erro' });
     } finally {
       setCancelando(false);
     }

@@ -1,5 +1,5 @@
 import { formatarBRL, formatarDataCurta, MS_POR_DIA, type Centavos, type Venda } from '@pdv/shared';
-import { ErroDeDominio } from '@/dados/erros';
+import { ErroDeDominio, mensagemDeArmazenamento } from '@/dados/erros';
 import { ErroBackend, mensagemDeErro } from '@/servicos/backend';
 import type { MeioPagamento, Unidade } from '@/dados/tipos';
 import { rotuloDoMeio } from '@/util/meios';
@@ -138,6 +138,8 @@ export function rotuloDoDia(dia: Date, agora: Date): string {
  * perfil já lançam mensagens em português para o usuário; só o erro sem mensagem cai no texto genérico.
  */
 export function mensagemDaFalhaAoFechar(erro: unknown): string {
+  const armazenamento = mensagemDeArmazenamento(erro);
+  if (armazenamento) return armazenamento;
   if (erro instanceof ErroDeDominio) return erro.message;
   if (erro instanceof ErroBackend) return mensagemDeErro(erro);
   if (erro instanceof Error && erro.message.trim()) return erro.message;

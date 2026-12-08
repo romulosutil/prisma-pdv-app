@@ -14,6 +14,7 @@ import { StatusPill } from '@/componentes/StatusPill';
 import { TelaBase } from '@/componentes/TelaBase';
 import { Texto } from '@/componentes/Texto';
 import { useToast } from '@/componentes/Toast';
+import { mensagemDeFalhaLocal } from '@/dados/erros';
 import { useConta, useDados, usePreferencias } from '@/dados/hooks';
 import { mensagemDeErro } from '@/servicos/backend';
 import { SecaoOutrosProvedoresPix } from '@/telas/ajustes/SecaoOutrosProvedoresPix';
@@ -320,7 +321,7 @@ export default function Maquininhas() {
         <Segmentado
           rotuloGrupo="Provedor padrão do Pix automático"
           valor={preferencias.pixPadrao}
-          onChange={(pixPadrao) => void alterar({ pixPadrao })}
+          onChange={(pixPadrao) => { alterar({ pixPadrao }).catch((erro: unknown) => toast.mostrar(mensagemDeFalhaLocal(erro, 'Não foi possível salvar a preferência.'), { tipo: 'erro' })); }}
           opcoes={[
             { valor: 'infinitepay', rotulo: 'InfinitePay' },
             { valor: 'mercadopago', rotulo: 'Mercado Pago' },

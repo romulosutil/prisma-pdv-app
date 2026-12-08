@@ -1,6 +1,7 @@
 import type { Produto, Venda } from '@pdv/shared';
 import { Carrinho, type EstadoCarrinho, type Parcela } from './carrinho';
 import type { PersistenciaCheckout, RegistroCheckout } from './checkoutTipos';
+import { registrar } from '@/diagnostico/registro';
 import { Observavel } from './observavel';
 import { pagamentoAceitoNoApp } from './vendas';
 
@@ -101,7 +102,9 @@ export class CarrinhoDuravel extends Observavel<EstadoCarrinho> {
     this.exigirDisponivel();
     if (!this.obter().concluidaId && this.obter().parcelas.some((p) => !pagamentoAceitoNoApp(p))) throw new Error('Pagamento integrado indisponível nesta fase. Preserve o checkout para recuperação.');
     const venda = await this.persistencia.concluir();
-    await this.contexto?.aposConcluir?.();
+    // A venda já está confirmada no disco: a releitura pós-commit não pode transformar sucesso em falha.
+    try { await this.contexto?.aposConcluir?.(); }
+    catch (erro) { registrar('venda', 'releitura após concluir a venda falhou', { mensagem: erro instanceof Error ? erro.message : String(erro) }); }
     // Não há segunda gravação: o serviço já confirmou venda/outbox/rascunho no mesmo commit.
     if (this.registro) this.registro = { ...this.registro, estado: { ...this.obter(), concluidaId: venda.id } };
     this.definir({ ...this.obter(), concluidaId: venda.id });

@@ -6,6 +6,7 @@ import { pagamentoAceitoNoApp, type EstadoVendas } from '../vendas';
 import type { ArmazenamentoSqlite } from './armazenamentoSqlite';
 import type { SqlExecutor } from './driver';
 import { lerFinanceiro, lojaLocal, type ParticaoLocal } from './financeiro';
+import { ErroArmazenamento } from '../erros';
 
 const inteiro = z.number().int().safe();
 const itemSchema = z.object({
@@ -29,25 +30,25 @@ const registroSchema = z.object({
 
 function validar(valor: unknown): RegistroCheckout {
   const parsed = registroSchema.safeParse(valor);
-  if (!parsed.success) throw new Error('Checkout local inválido. Preserve os dados para recuperação.');
+  if (!parsed.success) throw new ErroArmazenamento('leitura_invalida', 'Checkout local inválido. Preserve os dados para recuperação.');
   const r = parsed.data;
-  if (r.estado.concluidaId && r.estado.concluidaId !== r.vendaId) throw new Error('Identidade da conclusão divergente.');
-  if (new Set(r.estado.itens.map((i) => i.chave)).size !== r.estado.itens.length) throw new Error('Itens do checkout duplicados.');
+  if (r.estado.concluidaId && r.estado.concluidaId !== r.vendaId) throw new ErroArmazenamento('leitura_invalida', 'Identidade da conclusão divergente.');
+  if (new Set(r.estado.itens.map((i) => i.chave)).size !== r.estado.itens.length) throw new ErroArmazenamento('leitura_invalida', 'Itens do checkout duplicados.');
   const total = somar(...r.estado.itens.map((i) => multiplicarPreco(i.precoUnitarioCentavos, i.quantidadeMilesimos)));
   const pago = somar(...r.estado.parcelas.map((p) => p.valorCentavos));
-  if (pago > total || (r.estado.parcelas.length > 0 && r.estado.itens.length === 0)) throw new Error('Parcelas do checkout inválidas.');
+  if (pago > total || (r.estado.parcelas.length > 0 && r.estado.itens.length === 0)) throw new ErroArmazenamento('leitura_invalida', 'Parcelas do checkout inválidas.');
   return r;
 }
 
 async function ler(tx: SqlExecutor, p: ParticaoLocal): Promise<RegistroCheckout | null> {
   const linhas = await tx.getAllAsync<{ venda_id: string; payload_json: string }>('SELECT venda_id, payload_json FROM rascunhos WHERE conta_id = ? AND loja_id = ?', p.contaId, lojaLocal(p));
-  if (linhas.length > 1) throw new Error('Mais de um checkout local. Preserve os dados para recuperação.');
+  if (linhas.length > 1) throw new ErroArmazenamento('leitura_invalida', 'Mais de um checkout local. Preserve os dados para recuperação.');
   const linha = linhas[0];
   if (!linha) return null;
   let valor: unknown;
-  try { valor = JSON.parse(linha.payload_json); } catch { throw new Error('Checkout local inválido. Preserve os dados para recuperação.'); }
+  try { valor = JSON.parse(linha.payload_json); } catch { throw new ErroArmazenamento('leitura_invalida', 'Checkout local inválido. Preserve os dados para recuperação.'); }
   const r = validar(valor);
-  if (r.vendaId !== linha.venda_id) throw new Error('Identidade do checkout divergente.');
+  if (r.vendaId !== linha.venda_id) throw new ErroArmazenamento('leitura_invalida', 'Identidade do checkout divergente.');
   return r;
 }
 
@@ -70,7 +71,7 @@ async function vendaConcluida(tx: SqlExecutor, p: ParticaoLocal, registro: Regis
   const pagamentosVenda = venda?.pagamentos.map(({ id: _id, ...pagamento }) => pagamento);
   // Cancelamento comercial posterior é legítimo; sua auditoria pertence a P0-04.
   if (!venda || venda.criadaEm !== registro.criadaEm || (venda.caixaId ?? null) !== registro.caixaId || venda.totalCentavos !== somar(...itens.map((i) => i.totalCentavos)) || !igual(itensVenda, itens) || !igual(pagamentosVenda, pagamentos)) {
-    throw new Error('Venda concluída divergente ou ausente. Preserve os dados para recuperação.');
+    throw new ErroArmazenamento('leitura_invalida', 'Venda concluída divergente ou ausente. Preserve os dados para recuperação.');
   }
   return venda;
 }

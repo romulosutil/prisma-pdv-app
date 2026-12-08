@@ -1,4 +1,5 @@
 import type { BancoSqlite, SqlExecutor } from './driver';
+import { classificarErroArmazenamento } from '../erros';
 
 /** Conexão privada do armazenamento. O chamador serializa leituras e transações.
  * Usa a mesma conexão para que PRAGMA foreign_keys também valha dentro da transação.
@@ -18,7 +19,7 @@ export function conectarTransacoes(conexao: SqlExecutor): BancoSqlite {
       } catch (erro) {
         // Disco cheio pode ter revertido a transação automaticamente. Preservar o erro original.
         try { await conexao.execAsync('ROLLBACK'); } catch { /* já revertida pelo SQLite */ }
-        throw erro;
+        throw classificarErroArmazenamento(erro, 'falha_escrita');
       }
     },
   };

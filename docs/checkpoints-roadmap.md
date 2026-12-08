@@ -6175,3 +6175,33 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
   - Cupom continua público (quem conhece o código tem o desconto); não há limite de uso por conta além de uma assinatura.
 - **Arquivos:** `packages/shared/src/{cupons,contrato}.ts`, `packages/shared/test/cupons.test.ts`, `apps/api/src/pagamentos/googlePlayBilling.ts`, `apps/api/src/servicos/assinaturaPlay.ts`, `apps/api/test/assinaturaGooglePlay.test.ts`, `apps/mobile/config/withPdvPlayBilling.js`, `apps/mobile/src/servicos/{playBilling,erroCompraPlay,backend,backendHttp}.ts`, `apps/mobile/src/componentes/CampoCupom.tsx`, `apps/mobile/app/(onboarding)/planos.tsx`, `apps/mobile/app/(tabs)/ajustes/assinatura.tsx`, testes do mobile, docs. Sem commit.
 - **Próximo passo:** usuário cria o plano base no Play Console; depois, build Android e validação com testador.
+
+<a id="cp-531-p001c-falhas-de-armazenamento"></a>
+
+## CP 531 — P0-01-C: falhas de armazenamento tratadas e sucesso só após persistência
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** P0-01-C ([plano de produção](plano-implementacao-producao.md), linha 56); R3, item do roteiro físico de disco cheio (avanço local).
+- **Situação antes:** já estavam entregues a transação única de agregado, filhos e outbox (ArmazenamentoSqlite e CheckoutSqlite), a publicação do estado só depois da gravação (`Persistido.modificar`, 23ac272) e o checkout durável (e82d1b8). Um levantamento somente leitura achou as lacunas que faltavam. Não havia classificação de disco cheio. Telas mostravam texto genérico ou erro cru do SQLite em inglês. A releitura depois do commit podia apresentar como falha uma venda ou abertura de caixa já gravada. O marcador `:migrada` podia rejeitar uma gravação já feita. Havia escritas de ajustes disparadas sem aguardar. Um cancelamento que falhasse depois do estorno podia levar a estornar duas vezes.
+- **Construído (apps/mobile):**
+  - `src/dados/erros.ts`: `ErroArmazenamento` (`disco_cheio`, `falha_escrita`, `leitura_invalida`), `classificarErroArmazenamento`, `mensagemDeArmazenamento` e `mensagemDeFalhaLocal`. Erros de regra de negócio passam inalterados.
+  - Classificação aplicada à transação SQLite (`sqlite/conexao.ts`, inclusive falha do COMMIT) e ao `ArmazenamentoAsync`. As leituras inválidas de `financeiro.ts`, `checkoutSqlite.ts` e `armazenamentoSqlite.ts` usam o tipo `leitura_invalida` e mantêm os textos.
+  - `mensagemDeErro` reconhece erros de armazenamento, de domínio e de bloqueio. Cobrança, venda, fechamento de caixa, produto, cancelamento e tela de abertura do app mostram a mensagem específica, por exemplo: "Sem espaço no aparelho. Nada foi salvo; libere espaço e tente de novo."
+  - `carrinhoDuravel.concluir` e `caixa.abrir`: uma falha depois do commit (releitura ou limpeza da intenção) gera registro de diagnóstico e não vira erro.
+  - `armazenamentoEscopo.gravar`: o marcador `:migrada` passa a ser best-effort. O valor particionado tem precedência na leitura e `remover` grava o marcador antes de apagar, então o legado não volta.
+  - `GerenciarAtalhos` (Desfazer), Ajustes (preferências) e Maquininhas (`pixPadrao`) aguardam a escrita e avisam em caso de falha.
+  - `DetalheVenda`: se o estorno foi feito e o cancelamento local falhou, a nova tentativa não estorna de novo, e a mensagem diz isso. A trava fica só na memória da tela.
+- **Validação local:**
+  - Testes novos: `test/erroArmazenamento.test.ts` (20) e `test/discoCheioTela.test.ts` (1). Cobrem classificação, mensagens e COMMIT com disco cheio em SQLite real sem nenhuma linha gravada. Cobrem também AsyncStorage com cota esgotada e JSON inválido, conclusão com releitura falhando, abertura de caixa com limpeza falhando, marcador falhando, e `MovimentoDeCaixa` com disco cheio exibindo a mensagem sem navegar.
+  - `fase1Interface.test.ts` recebeu só um mock de Toast.
+  - Mobile: `tsc --noEmit` sem erros. `vitest` completo: 88/90 arquivos, 728 testes PASS e 22 skipped, nas duas execuções.
+  - Os dois arquivos que falham (`equipeApiIntegracao` e `gestaoIntegracao`) dão "Hook timed out in 10000ms" ao abrir o PGlite com a suíte inteira. Passam isolados (43/43, junto com os novos). Falham igualmente na base HEAD sem estas mudanças (86/88 arquivos, 707 testes), então não são regressão desta entrega. O CP 530 registrou esses arquivos passando, o que indica dependência de carga da máquina.
+- **Limitações:** só Node, com telas e AsyncStorage simulados. Nenhum teste em Android nem com disco realmente cheio; disco cheio físico segue no backlog por decisão do usuário (CP 149). Não há teste de tela para Ajustes, GerenciarAtalhos e DetalheVenda (cobertos só pelo typecheck). Erro de SQLite sem sinal reconhecível continua passando sem classificação.
+- **Pendências:**
+  - Tornar durável a intenção de estorno (hoje se perde ao sair da tela), junto com P0-04 e pagamentos.
+  - O agregado inteiro é regravado a cada operação (DELETE+INSERT das vendas). O custo e a exposição a disco cheio crescem com o histórico.
+  - AC-P0-01-3 continua aberto até o teste em Android.
+  - Aumentar o tempo do `beforeAll` dos testes PGlite ou rodá-los em série.
+- **Plano e roadmap:** P0-01-C marcado `[x]` como concluído localmente, com evidência na tabela do plano. No R3, avanço local anotado sem marcar o roteiro físico.
+- **Arquivos:** `apps/mobile/src/dados/{erros,armazenamento,armazenamentoEscopo,caixa,carrinhoDuravel}.ts`, `apps/mobile/src/dados/sqlite/{conexao,financeiro,checkoutSqlite,armazenamentoSqlite}.ts`, `apps/mobile/src/servicos/backend.ts`, `apps/mobile/src/telas/{caixa/DetalheVenda.tsx,caixa/logica.ts,pagar/useCobranca.ts,produtos/FormularioProduto.tsx,produtos/GerenciarAtalhos.tsx,vender/TelaVender.tsx}`, `apps/mobile/app/{_layout.tsx,(tabs)/ajustes/index.tsx,ajustes/maquininhas.tsx}`, testes novos e o mock em `fase1Interface.test.ts`, além de docs. Sem commit.
+- **Próximo passo:** P0-01-D/E e AC-P0-01-1/2/3 no Android, no roteiro de queda e reinício. Opcionalmente, tornar durável a intenção de estorno.

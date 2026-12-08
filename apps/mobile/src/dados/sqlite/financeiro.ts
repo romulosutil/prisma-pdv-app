@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { EstadoVendas } from '../vendas';
 import { esperadoNaGaveta } from '../caixa';
 import type { SqlExecutor } from './driver';
+import { ErroArmazenamento } from '../erros';
 
 export interface ParticaoLocal { contaId: string; lojaId: string; perfilId?: string }
 /** Chave opaca de cache no SQLite; o contrato mantém o ID real da loja no payload. */
@@ -15,11 +16,11 @@ const schemas = { produtos: z.array(ProdutoSchema), caixas: z.array(CaixaSchema)
 /** Erros não incluem o payload: ele pode conter dados pessoais. A origem nunca é apagada. */
 export function validarFinanceiro(chave: ChaveFinanceira, valor: unknown, particao: ParticaoLocal): Produto[] | Caixa[] | EstadoVendas {
   const resultado = schemas[chave].safeParse(valor);
-  if (!resultado.success) throw new Error(`Dados locais inválidos em ${chave}. Preserve os dados e solicite recuperação.`);
+  if (!resultado.success) throw new ErroArmazenamento('leitura_invalida', `Dados locais inválidos em ${chave}. Preserve os dados e solicite recuperação.`);
   const dados = resultado.data;
   const entidades = Array.isArray(dados) ? dados : dados.vendas;
   if (entidades.some((e) => e.lojaId !== particao.lojaId) || new Set(entidades.map((e) => e.id)).size !== entidades.length) {
-    throw new Error(`Partição ou IDs inválidos em ${chave}. Preserve os dados e solicite recuperação.`);
+    throw new ErroArmazenamento('leitura_invalida', `Partição ou IDs inválidos em ${chave}. Preserve os dados e solicite recuperação.`);
   }
   return dados;
 }
@@ -36,12 +37,12 @@ export async function lerFinanceiro(tx: SqlExecutor, chave: ChaveFinanceira, p: 
   );
   let valor: unknown;
   try { valor = linhas.map((l) => JSON.parse(l.payload_json)); }
-  catch { throw new Error(`Dados SQLite inválidos em ${chave}. Preserve o banco para recuperação.`); }
+  catch { throw new ErroArmazenamento('leitura_invalida', `Dados SQLite inválidos em ${chave}. Preserve o banco para recuperação.`); }
   if (chave === 'vendas') {
     for (const [i, linha] of linhas.entries()) {
       const venda = (valor as Record<string, unknown>[])[i];
-      if (!venda || typeof venda !== 'object' || Array.isArray(venda)) throw new Error('Venda SQLite inválida. Preserve o banco para recuperação.');
-      if (venda.caixaId !== undefined && (venda.caixaId ?? null) !== linha.caixa_id) throw new Error('Vínculo SQLite divergente. Preserve o banco para recuperação.');
+      if (!venda || typeof venda !== 'object' || Array.isArray(venda)) throw new ErroArmazenamento('leitura_invalida', 'Venda SQLite inválida. Preserve o banco para recuperação.');
+      if (venda.caixaId !== undefined && (venda.caixaId ?? null) !== linha.caixa_id) throw new ErroArmazenamento('leitura_invalida', 'Vínculo SQLite divergente. Preserve o banco para recuperação.');
       if (venda.caixaId === undefined && linha.caixa_id) {
         venda.caixaId = linha.caixa_id;
         // Recupera somente vínculo já registrado na coluna, sem inferir por data.
@@ -50,12 +51,12 @@ export async function lerFinanceiro(tx: SqlExecutor, chave: ChaveFinanceira, p: 
         const mutacoes = await tx.getAllAsync<{ id: string; payload_json: string }>('SELECT id, payload_json FROM outbox WHERE conta_id = ? AND loja_id = ?', p.contaId, lojaLocal(p));
         for (const m of mutacoes) {
           let mutacao: unknown;
-          try { mutacao = JSON.parse(m.payload_json); } catch { throw new Error('Outbox inválida. Preserve o banco para recuperação.'); }
+          try { mutacao = JSON.parse(m.payload_json); } catch { throw new ErroArmazenamento('leitura_invalida', 'Outbox inválida. Preserve o banco para recuperação.'); }
           const parsed = MutacaoSchema.safeParse(mutacao);
-          if (!parsed.success) throw new Error('Outbox inválida. Preserve o banco para recuperação.');
+          if (!parsed.success) throw new ErroArmazenamento('leitura_invalida', 'Outbox inválida. Preserve o banco para recuperação.');
           if (parsed.data.entidade === 'venda' && parsed.data.operacao === 'upsert' && parsed.data.dados.id === linha.id) {
             const dados = parsed.data.dados;
-            if (dados.caixaId !== undefined && dados.caixaId !== linha.caixa_id) throw new Error('Vínculo da outbox divergente. Preserve o banco para recuperação.');
+            if (dados.caixaId !== undefined && dados.caixaId !== linha.caixa_id) throw new ErroArmazenamento('leitura_invalida', 'Vínculo da outbox divergente. Preserve o banco para recuperação.');
             await tx.runAsync('UPDATE outbox SET payload_json = ? WHERE conta_id = ? AND loja_id = ? AND id = ?', JSON.stringify({ ...parsed.data, dados: { ...dados, caixaId: linha.caixa_id } }), p.contaId, lojaLocal(p), m.id);
           }
         }
@@ -63,11 +64,11 @@ export async function lerFinanceiro(tx: SqlExecutor, chave: ChaveFinanceira, p: 
     }
     const base = await tx.getFirstAsync<{ valor_json: string }>('SELECT valor_json FROM estado_local WHERE chave = ?', chaveNumeroBase(p));
     try { valor = { vendas: valor, numeroBase: base ? JSON.parse(base.valor_json) : 0 }; }
-    catch { throw new Error('Numeração local inválida. Preserve o banco para recuperação.'); }
+    catch { throw new ErroArmazenamento('leitura_invalida', 'Numeração local inválida. Preserve o banco para recuperação.'); }
   }
   const validado = validarFinanceiro(chave, valor, p);
   const entidades = Array.isArray(validado) ? validado : validado.vendas;
-  if (entidades.some((e, i) => e.id !== linhas[i]?.id)) throw new Error(`IDs SQLite divergentes em ${chave}. Preserve o banco para recuperação.`);
+  if (entidades.some((e, i) => e.id !== linhas[i]?.id)) throw new ErroArmazenamento('leitura_invalida', `IDs SQLite divergentes em ${chave}. Preserve o banco para recuperação.`);
   if (chave === 'vendas') {
     for (const venda of (validado as EstadoVendas).vendas) {
       for (const [tabelaFilhos, esperados] of [['itens_venda', venda.itens], ['pagamentos_venda', venda.pagamentos]] as const) {
@@ -78,7 +79,7 @@ export async function lerFinanceiro(tx: SqlExecutor, chave: ChaveFinanceira, p: 
         try {
           conferem = conferem && filhos.every((f, i) => f.posicao === i && f.id === esperados[i]?.id && iguais(JSON.parse(f.payload_json), esperados[i]));
         } catch { conferem = false; }
-        if (!conferem) throw new Error('Migração ou leitura com itens/pagamentos divergentes. Preserve a origem e o banco para recuperação.');
+        if (!conferem) throw new ErroArmazenamento('leitura_invalida', 'Migração ou leitura com itens/pagamentos divergentes. Preserve a origem e o banco para recuperação.');
       }
     }
   }
@@ -108,8 +109,8 @@ export async function escreverFinanceiro(tx: SqlExecutor, chave: ChaveFinanceira
       const rascunhos = await tx.getAllAsync<{ payload_json: string }>('SELECT payload_json FROM rascunhos WHERE conta_id = ? AND loja_id = ?', p.contaId, lojaLocal(p));
       for (const linha of rascunhos) {
         let r: { caixaId?: unknown; estado?: { concluidaId?: unknown; itens?: unknown[]; parcelas?: unknown[] } };
-        try { r = JSON.parse(linha.payload_json); } catch { throw new Error('Checkout inválido. Preserve o banco para recuperação.'); }
-        if (!r.estado || !Array.isArray(r.estado.itens) || !Array.isArray(r.estado.parcelas)) throw new Error('Checkout inválido. Preserve o banco para recuperação.');
+        try { r = JSON.parse(linha.payload_json); } catch { throw new ErroArmazenamento('leitura_invalida', 'Checkout inválido. Preserve o banco para recuperação.'); }
+        if (!r.estado || !Array.isArray(r.estado.itens) || !Array.isArray(r.estado.parcelas)) throw new ErroArmazenamento('leitura_invalida', 'Checkout inválido. Preserve o banco para recuperação.');
         if (fechando.some((c) => c.id === r.caixaId) && !r.estado.concluidaId && (r.estado.itens.length || r.estado.parcelas.length)) throw new Error('Conclua a venda em andamento antes de fechar o caixa.');
       }
     }

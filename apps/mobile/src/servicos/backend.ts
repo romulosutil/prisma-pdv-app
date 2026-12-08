@@ -1,6 +1,7 @@
 import type { OpcoesRelatorio, ComandoGestao, FiltrosRelatorio, Relatorio, FiadoRes, EstoqueResSchema, LojaSchema } from '@pdv/shared';
 import type { z } from 'zod';
 import type { PerfilResSchema, AparelhosResSchema } from '@pdv/shared';
+import { ErroDeDominio, mensagemDeArmazenamento } from '../dados/erros';
 import type {
   AssinaturaRes,
   Caixa,
@@ -109,6 +110,10 @@ const MENSAGENS: Record<CodigoErroBackend, string> = {
 /** Mensagem pt-BR para mostrar ao usuário; a do servidor só entra quando já vem pronta para ele. */
 export function mensagemDeErro(erro: unknown): string {
   if (erro instanceof ErroBackend) return erro.codigo === 'conflito' && erro.message ? erro.message : MENSAGENS[erro.codigo];
+  const armazenamento = mensagemDeArmazenamento(erro);
+  if (armazenamento) return armazenamento;
+  // ErroAlteracaoBloqueada é detectado pelo nome para não importar armazenamentoEscopo (ciclo).
+  if (erro instanceof ErroDeDominio || (erro instanceof Error && erro.name === 'ErroAlteracaoBloqueada')) return erro.message;
   return MENSAGENS.desconhecido;
 }
 

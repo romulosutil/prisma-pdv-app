@@ -14,7 +14,7 @@ import { StatusPill } from '@/componentes/StatusPill';
 import { TelaBase } from '@/componentes/TelaBase';
 import { Texto } from '@/componentes/Texto';
 import { useToast } from '@/componentes/Toast';
-import { ehErroDeDominio } from '@/dados/erros';
+import { ehErroDeDominio, mensagemDeArmazenamento } from '@/dados/erros';
 import { useDados, useLicenca, useProdutos } from '@/dados/hooks';
 import type { NovoProduto } from '@/dados/produtos';
 import type { Unidade } from '@/dados/tipos';
@@ -133,7 +133,7 @@ export function FormularioProduto({ produto, sugestao, atalhoInicial = false, da
       } else if (ehErroDeDominio(erro, 'valor_invalido')) {
         setErros({ nome: erro.message });
       } else {
-        toast.mostrar('Não foi possível salvar. Tente de novo.', { tipo: 'erro' });
+        toast.mostrar(mensagemDeArmazenamento(erro) ?? 'Não foi possível salvar. Tente de novo.', { tipo: 'erro' });
       }
     } finally {
       setSalvando(false);
@@ -148,8 +148,8 @@ export function FormularioProduto({ produto, sugestao, atalhoInicial = false, da
       setConfirmarExclusao(false);
       toast.mostrar(`${produto.nome} excluído`);
       voltar();
-    } catch {
-      toast.mostrar('Não foi possível excluir. Tente de novo.', { tipo: 'erro' });
+    } catch (erro) {
+      toast.mostrar(mensagemDeArmazenamento(erro) ?? 'Não foi possível excluir. Tente de novo.', { tipo: 'erro' });
     } finally {
       setSalvando(false);
     }

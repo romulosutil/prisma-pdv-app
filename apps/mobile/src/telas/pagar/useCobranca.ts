@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { useToast } from '@/componentes/Toast';
+import { mensagemDeFalhaLocal } from '@/dados/erros';
 import { totalDoCarrinho, useCarrinho, valorRestante, type Parcela } from '@/dados/carrinho';
 import { useDados } from '@/dados/hooks';
 import type { ProvedorPagamento, ProvedorPix } from '@/dados/tipos';
@@ -54,7 +55,7 @@ export function useCobranca() {
       router.replace({ pathname: '/pagar/sucesso', params: { venda: venda.id } });
     } catch (erro) {
       registrarDiagnostico('pagamento', 'falha ao registrar a venda', { mensagem: erro instanceof Error ? erro.message : String(erro) });
-      toast.mostrar(erro instanceof Error ? erro.message : 'Não foi possível registrar a venda.', { tipo: 'erro' });
+      toast.mostrar(mensagemDeFalhaLocal(erro, 'Não foi possível registrar a venda.'), { tipo: 'erro' });
     } finally { emAndamento.current = false; setOcupado(false); }
   }, [carrinho, router, toast]);
 

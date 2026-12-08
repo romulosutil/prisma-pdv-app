@@ -18,6 +18,7 @@ import {
 import type { Db } from '../db/conexao';
 import { assinaturas, faturas } from '../db/schema';
 import { carregarDaLinha, registrarEvento, salvarAssinatura } from './assinatura';
+import { ehClienteRefPlay } from './assinaturaPlay';
 
 export type TipoFatura = 'primeira' | 'renovacao' | 'retentativa' | 'prorata';
 
@@ -36,6 +37,8 @@ export interface ResumoCobranca {
   suspensas: number;
   lembretes: number;
   erros: number;
+  /** Assinaturas da Google Play puladas na cobrança própria (a Play cobra). */
+  gerenciadasPelaPlay: number;
 }
 
 export const descricaoDaFatura = (a: Assinatura): string => `Assinatura ${PLANOS[a.planoAgendado ?? a.planoId].nome}`;
@@ -123,7 +126,7 @@ export async function processarCobrancas(
   registrar: (mensagem: string) => void = console.log,
 ): Promise<ResumoCobranca> {
   const agora = relogio.agora();
-  const resumo: ResumoCobranca = { cobrancas: 0, aprovadas: 0, recusadas: 0, suspensas: 0, lembretes: 0, erros: 0 };
+  const resumo: ResumoCobranca = { cobrancas: 0, aprovadas: 0, recusadas: 0, suspensas: 0, lembretes: 0, erros: 0, gerenciadasPelaPlay: 0 };
   const linhas = await db
     .select()
     .from(assinaturas)
@@ -137,6 +140,13 @@ export async function processarCobrancas(
         await salvarAssinatura(db, avaliada, agora);
         await registrarEvento(db, assinatura, 'suspensa', { inadimplenteDesde: assinatura.inadimplenteDesde }, agora);
         resumo.suspensas += 1;
+        continue;
+      }
+
+      // Assinatura da Google Play: quem cobra é a Play (renovação chega por RTDN). O job só espelha
+      // a carência acima; nunca cobra no gateway próprio nem avisa "cobraremos".
+      if (ehClienteRefPlay(clienteRef)) {
+        resumo.gerenciadasPelaPlay += 1;
         continue;
       }
 

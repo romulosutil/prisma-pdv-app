@@ -405,6 +405,8 @@ const MENSAGENS_PAGAMENTO_CONFLITO = new Set([
   'estorno_indisponivel',
   'estorno_indisponivel_infinitepay',
   'mercadopago_reautorizar',
+  'gerenciado_pela_google_play',
+  'assinatura_cartao_ativa',
 ]);
 
 function erroDaResposta(status: number, corpo: unknown): ErroBackend {

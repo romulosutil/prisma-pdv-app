@@ -107,7 +107,18 @@ Hoje o job de cobranças (`processarCobrancas`, em `apps/api/src/servicos/cobran
 - `inadimplenteDesde` registra quando a API soube da carência (confirmação ou RTDN), não o início exato da carência na Play. Com carência de 7 dias no Console, a suspensão local (`avaliar`) pode ocorrer um pouco depois da Play; a próxima RTDN (ON_HOLD) acerta o estado.
 - Limite do risco: o job só é agendado quando `BILLING_PROVIDER=mock` (`iniciarApi.ts`), e produção recusa `mock` (`configuracao.ts`). Com `google_play` o job não roda hoje. O risco aparece em ambiente de homologação/dev com `mock`, e voltaria se um gateway próprio (Asaas) for habilitado junto com a Play.
 
-Correção em **P0-05-E**: o job ignora assinaturas Play (por exemplo, pela existência de registro em `assinaturas_play` ou pelo prefixo `play:` do `clienteRef`). Fora do escopo do P0-05-A.
+**Corrigido no P0-05-E (CP 543).** A assinatura é da Play quando `assinaturas.cliente_ref` começa com `play:` (`ehClienteRefPlay`), o que vale por assinatura, mesmo com gateway mock:
+
+| Ponto | Comportamento |
+| --- | --- |
+| Job de cobranças | Aplica `avaliar` (suspensão pela carência) e pula a assinatura: sem lembrete "cobraremos", sem fatura, sem chamada ao gateway. Conta em `gerenciadasPelaPlay`. |
+| `trocar-plano`, `cartao`, `cancelar`, `reativar` | 409 `gerenciado_pela_google_play`. Cancelar e trocar são feitos na Play. |
+| `POST /assinatura` (cartão) | Bloqueado durante o acesso Play; permitido depois que a assinatura Play terminou (`cancelada` sem acesso), reaproveitando a linha da conta. |
+| `POST /assinatura/gratuito` | 409 enquanto a Play estiver em teste, ativa, em carência ou suspensa (a Play continuaria cobrando). Depois, ativa o Free e limpa o vínculo `play:`. |
+| RTDN | Só altera a assinatura se o token for o vigente da conta; de token substituído (nova compra, cartão ou Free) atualiza apenas `assinaturas_play` e registra `play_rtdn_ignorada`. |
+| Confirmar/restaurar compra Play | 409 `assinatura_cartao_ativa` se houver assinatura por cartão em teste, ativa, em carência ou suspensa: sem acknowledge, a Play estorna e não há cobrança dupla. |
+
+Limites conhecidos: sem RTDN de renovação, a assinatura fica `ativa` com período vencido e a licença expira 7 dias depois do fim do período; não há reconciliação ativa com a Play. Contas que ativaram o Free antes do CP 543 mantêm o vínculo `play:` antigo.
 
 ## Pendências
 
@@ -118,5 +129,5 @@ Correção em **P0-05-E**: o job ignora assinaturas Play (por exemplo, pela exis
 | P0-05-B: compra e restauração no Android; troca do formulário de cartão mock no fluxo Play | Implementação | Compra pendente, cancelada pelo usuário, serviço indisponível |
 | P0-05-C: validação no backend, vínculo exclusivo à conta e confirmação no provedor | Implementação / homologação | O catálogo da seção 1 e os 409 `produto_play_desconhecido`, `plano_base_play_desconhecido` e `plano_play_divergente` já estão no código (CP 541); falta conferir o restante do item e homologar com a Play |
 | P0-05-D: RTDN autenticado, idempotente e tolerante a eventos fora de ordem | Implementação / homologação | A tabela da seção 3, com EXPIRED → `cancelada`, já está no código (CP 541); falta conferir a autenticação do endpoint e homologar |
-| P0-05-E: separar assinatura Play do job de cobranças próprias (seção 9) | Implementação | |
+| Reconciliação ativa: reconsultar na Play assinaturas `ativa` com período vencido sem RTDN | Implementação (P0-05-D) | Seção 9; P0-05-E concluído localmente no CP 543 |
 | P0-05-F: textos, testes com contas de teste da Play e fluxo de atendimento para compra não refletida no acesso | Implementação | |

@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import {
   adicionarMeses,
   aplicarCompraPlay,
+  avaliar,
   criarAssinaturaGratuita,
   encontrarCupom,
   estadoPlayLiberaCompra,
@@ -57,6 +58,19 @@ export function ambienteGooglePlay(
 export function hashPurchaseToken(token: string): string {
   return createHash('sha256').update(token, 'utf8').digest('hex');
 }
+
+export const PREFIXO_CLIENTE_PLAY = 'play:';
+
+/** `assinaturas.cliente_ref` de uma assinatura gerenciada pela Google Play. */
+export function clienteRefPlay(tokenHash: string): string {
+  return `${PREFIXO_CLIENTE_PLAY}${tokenHash.slice(0, 16)}`;
+}
+
+export function ehClienteRefPlay(ref: string | null | undefined): boolean {
+  return typeof ref === 'string' && ref.startsWith(PREFIXO_CLIENTE_PLAY);
+}
+
+const STATUS_COM_COBRANCA_VIVA: readonly string[] = ['em_teste', 'ativa', 'inadimplente', 'suspensa'];
 
 function respostaAssinatura(a: Assinatura, agora: Date): AssinaturaRes {
   return {
@@ -139,6 +153,19 @@ export async function confirmarCompraGooglePlay(
     }
   }
 
+  // Assinatura paga por cartão em vigor: confirmar a compra da Play geraria cobrança dupla. Sem a
+  // confirmação, a Play estorna sozinha. Leitura simples, antes do acknowledge.
+  {
+    const { assinatura: vigente, clienteRef: refVigente } = await carregarAssinatura(amb.db, contaId, agora);
+    if (refVigente && !ehClienteRefPlay(refVigente) && STATUS_COM_COBRANCA_VIVA.includes(avaliar(vigente, agora).status)) {
+      throw new ErroApi(
+        409,
+        'assinatura_cartao_ativa',
+        'Esta conta já tem uma assinatura paga por cartão. Cancele-a antes de assinar pela Google Play; a compra não foi confirmada e será estornada pela Google Play.',
+      );
+    }
+  }
+
   // Confirma a compra na Google Play imediatamente (regra: confirmar em até 3 dias).
   let acknowledgedAgora = false;
   if (estadoComprado(compra.subscriptionState) && compra.acknowledgementState !== 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED') {
@@ -167,7 +194,7 @@ export async function confirmarCompraGooglePlay(
       : atual;
 
     const nova = aplicarCompraPlay(baseAtual, compra, produto, agora);
-    await salvarAssinatura(tx, nova, agora, `play:${tokenHash.slice(0, 16)}`);
+    await salvarAssinatura(tx, nova, agora, clienteRefPlay(tokenHash));
 
     const acknowledgedEm = acknowledgedAgora || compra.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED'
       ? (existentePlay?.acknowledgedEm ?? agora)
@@ -225,7 +252,15 @@ export async function ativarPlanoGratuito(db: Db, contaId: string, relogio: Relo
   }
   const agora = relogio.agora();
   return db.transaction(async (tx) => {
-    const { assinatura: atual } = await carregarAssinatura(tx, contaId, agora);
+    const { assinatura: bruta, clienteRef } = await carregarAssinatura(tx, contaId, agora);
+    const atual = avaliar(bruta, agora);
+    if (ehClienteRefPlay(clienteRef) && STATUS_COM_COBRANCA_VIVA.includes(atual.status)) {
+      throw new ErroApi(
+        409,
+        'gerenciado_pela_google_play',
+        'Esta assinatura é gerenciada pela Google Play. Cancele-a na Google Play antes de mudar para o plano Free, senão a cobrança continua.',
+      );
+    }
     const id = atual.status === 'sem_assinatura' ? gerarId() : atual.id;
     const nova: Assinatura = {
       ...criarAssinaturaGratuita({ id, contaId, agora }),
@@ -234,7 +269,8 @@ export async function ativarPlanoGratuito(db: Db, contaId: string, relogio: Relo
       // Cupom é vitalício: passar pelo Free não pode apagá-lo (docs/assinatura-unica-e-cupons.md).
       cupom: atual.cupom ?? null,
     };
-    await salvarAssinatura(tx, nova, agora);
+    // Limpa o vínculo com a Play/cartão: uma RTDN do token antigo não pode mais alterar o Free.
+    await salvarAssinatura(tx, nova, agora, null);
     await registrarEvento(tx, nova, 'plano_free_ativado', {}, agora);
     return respostaAssinatura(nova, agora);
   });
@@ -277,9 +313,12 @@ export async function processarRtdnGooglePlay(
       return { processado: false, motivo: 'evento_fora_de_ordem' };
     }
 
-    const { assinatura } = await carregarAssinatura(tx, atualPlay.contaId, agora);
-    const nova = aplicarCompraPlay(assinatura, compra, produto, agora);
-    await salvarAssinatura(tx, nova, agora);
+    const { assinatura, clienteRef } = await carregarAssinatura(tx, atualPlay.contaId, agora);
+    // Se a assinatura da conta foi substituída (outro token Play, cartão ou Free), este token
+    // não governa mais a licença: só a linha de auditoria da Play é atualizada.
+    const vigente = clienteRef === clienteRefPlay(tokenHash);
+    const nova = vigente ? aplicarCompraPlay(assinatura, compra, produto, agora) : assinatura;
+    if (vigente) await salvarAssinatura(tx, nova, agora);
 
     const novaOrdem = Math.max(atualPlay.ultimoEventoOrdem, notif.eventTimeMillis);
     await tx.update(assinaturasPlay).set({
@@ -300,6 +339,15 @@ export async function processarRtdnGooglePlay(
     const chaveUnica = notif.eventTimeMillis > 0
       ? `rtdn:${tokenHash.slice(0, 16)}:${notif.eventTimeMillis}:${notif.notificationType ?? 0}:${compra.subscriptionState}`
       : undefined;
+    if (!vigente) {
+      await registrarEvento(tx, nova, 'play_rtdn_ignorada', {
+        motivo: 'assinatura_substituida',
+        notificationType: notif.notificationType,
+        estadoPlay: compra.subscriptionState,
+        eventTimeMillis: notif.eventTimeMillis,
+      }, agora, chaveUnica);
+      return { processado: false, motivo: 'assinatura_substituida' };
+    }
     await registrarEvento(tx, nova, 'play_rtdn', {
       notificationType: notif.notificationType,
       estadoPlay: compra.subscriptionState,

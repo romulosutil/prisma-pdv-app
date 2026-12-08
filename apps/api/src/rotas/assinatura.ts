@@ -24,6 +24,7 @@ import {
   registrarCobrancaAprovada,
   serializarAssinatura,
   serializarLicenca,
+  temAcesso,
   trocarPlano,
   type Assinatura,
   type AssinaturaRes,
@@ -40,6 +41,7 @@ import {
   ativarPlanoGratuito,
   configuracaoCobrancaAtual,
   confirmarCompraGooglePlay,
+  ehClienteRefPlay,
   processarRtdnGooglePlay,
 } from '../servicos/assinaturaPlay';
 import { chaveAvulsa, cobrarFatura, descricaoDaFatura, type TipoFatura } from '../servicos/cobranca';
@@ -107,15 +109,23 @@ export function rotasAssinaturaPublicas(app: FastifyInstance, deps: Deps): void 
 export function rotasAssinatura(app: FastifyInstance, deps: Deps): void {
   const { db, relogio, billing, cobrancaDesativada } = deps;
   const dono = { preHandler: exigirDono(db, relogio) };
-  const permitirCobranca = [exigirDono(db, relogio), async (request: import('fastify').FastifyRequest) => {
-    const { assinatura } = await carregarAssinatura(db, request.sessao.contaId, relogio.agora());
+  const gerenciadoPelaPlay = () =>
+    new ErroApi(409, 'gerenciado_pela_google_play', 'A gestão da assinatura é feita diretamente pela Google Play Store.');
+  const guardaCobranca = (permitirAposFimDaPlay: boolean) => [exigirDono(db, relogio), async (request: import('fastify').FastifyRequest) => {
+    const agora = relogio.agora();
+    const { assinatura, clienteRef } = await carregarAssinatura(db, request.sessao.contaId, agora);
     if (cobrancaDesativada || assinatura.status === 'liberada') {
       throw new ErroApi(409, 'cobranca_desativada', 'O acesso está liberado sem cobrança de assinatura.');
     }
-    if (deps.billingProvider === 'google_play') {
-      throw new ErroApi(409, 'gerenciado_pela_google_play', 'A gestão da assinatura é feita diretamente pela Google Play Store.');
+    if (deps.billingProvider === 'google_play') throw gerenciadoPelaPlay();
+    // Assinatura da Play (mesmo com o gateway mock): a Play cobra e cancela, nunca o gateway próprio.
+    if (ehClienteRefPlay(clienteRef) && assinatura.status !== 'sem_assinatura') {
+      const terminou = assinatura.status === 'cancelada' && !temAcesso(assinatura, agora);
+      if (!(permitirAposFimDaPlay && terminou)) throw gerenciadoPelaPlay();
     }
   }];
+  const permitirCobranca = guardaCobranca(false);
+  const permitirNovaAssinatura = guardaCobranca(true);
   async function verificarCartao(token: string): Promise<CartaoVerificado> {
     const verificacao = await billing.verificarCartao(token);
     if (!verificacao.ok) {
@@ -139,7 +149,7 @@ export function rotasAssinatura(app: FastifyInstance, deps: Deps): void {
     return res;
   });
 
-  app.post('/assinatura', { preHandler: permitirCobranca }, async (request, reply) => {
+  app.post('/assinatura', { preHandler: permitirNovaAssinatura }, async (request, reply) => {
     const req = CriarAssinaturaReqSchema.parse(request.body);
     if (req.codigoCupom && !encontrarCupom(req.codigoCupom)) {
       throw new ErroApi(400, 'cupom_invalido', 'Cupom inválido. Confira o código e tente novamente.');
@@ -172,7 +182,8 @@ export function rotasAssinatura(app: FastifyInstance, deps: Deps): void {
         .values({ id: gerarId(), contaId, documento: conta.documento, fingerprint: cartao.fingerprint, criadoEm: agora });
 
       const teste = iniciarTeste({
-        id: gerarId(),
+        // Conta com assinatura encerrada (cancelada) reaproveita a linha: há um único registro por conta.
+        id: assinatura.status === 'sem_assinatura' ? gerarId() : assinatura.id,
         contaId,
         planoId: req.planoId,
         ...(req.codigoCupom ? { codigoCupom: req.codigoCupom } : {}),

@@ -6426,3 +6426,21 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
 - **Registrado em:** `docs/google-play-licenca.md` (seção 4; linha retirada das pendências) e `docs/plano-implementacao-producao.md` (P0-05-A). Sem código alterado, sem commit.
 - **Continuam pendentes:** a revisão jurídica do arrependimento de 7 dias via reembolso da Play e a conferência no Play Console da carência de 7 dias, do account hold padrão e da pausa desativada.
 - **Próximo passo:** P0-05-E (tirar assinaturas Play do job de cobranças próprias).
+
+## CP 543 — P0-05-E: cobrança da Google Play separada da cobrança própria
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** P0-05-E, logo após o [CP 542](#cp-542--p0-05-a-elegibilidade-do-teste-grátis-na-play-aceita-pelo-usuário) e o commit `78b581c`. O item estava `[ ]`.
+- **Problema:** a API só reconhecia a cobrança da Play quando o servidor inteiro estava com `BILLING_PROVIDER=google_play`. Com o gateway mock (homologação/dev): o job cobrava no gateway próprio uma assinatura Play vencida e a punha em `inadimplente`; as rotas de cartão cancelavam ou trocavam só no nosso banco enquanto a Play continuava cobrando; o Free podia ser ativado com a Play viva; uma RTDN de token antigo sobrescrevia a assinatura vigente (novo token, cartão ou Free).
+- **Construído:**
+  - `apps/api/src/servicos/assinaturaPlay.ts`: `PREFIXO_CLIENTE_PLAY`, `clienteRefPlay` e `ehClienteRefPlay`. O Free responde 409 `gerenciado_pela_google_play` com a Play em teste, ativa, em carência ou suspensa; nos demais casos ativa e limpa o `cliente_ref`. A RTDN só altera a assinatura se o token for o vigente; senão atualiza `assinaturas_play`, registra `play_rtdn_ignorada` e devolve `assinatura_substituida` (o acknowledge da compra é mantido, por ser obrigação com a Play). A confirmação de compra Play com assinatura por cartão viva responde 409 `assinatura_cartao_ativa` antes do acknowledge.
+  - `apps/api/src/servicos/cobranca.ts`: o job aplica `avaliar` e pula as assinaturas Play (sem lembrete, fatura ou gateway), contadas em `gerenciadasPelaPlay`.
+  - `apps/api/src/rotas/assinatura.ts`: guarda por assinatura; `trocar-plano`, `cartao`, `cancelar` e `reativar` → 409; `POST /assinatura` só depois do fim da Play. Corrigido um defeito prévio: nova assinatura sobre uma `cancelada` gerava `id` novo e dava 500 pelo `conta_id` único; agora reaproveita a linha.
+  - `apps/api/src/servicos/assinatura.ts`: `salvarAssinatura` aceita `clienteRef` `null` para limpar.
+  - `apps/mobile/src/servicos/backendHttp.ts`: `gerenciado_pela_google_play` e `assinatura_cartao_ativa` repassam a mensagem do servidor.
+  - `docs/google-play-licenca.md`: seção 9 reescrita com a tabela do comportamento e os limites.
+- **Validação local (08/12/2026):** trabalhador: API 71 arquivos/967 testes e shared 23/226 PASS, `tsc --noEmit` limpo em API, shared e mobile. Conferência do orquestrador: API 71 arquivos/967 testes PASS e `tsc` da API limpo. Testes novos em `apps/api/test/assinaturaPlaySeparacao.test.ts` (9): job, rotas com gateway mock, Free, RTDN de token substituído e compra Play com cartão ativo. `dev.test.ts` ajustado ao campo novo do resumo.
+- **Limitações:** sem RTDN de renovação, a assinatura Play fica `ativa` com período vencido e a licença expira 7 dias após o fim do período; não há reconciliação ativa com a Play (fica no P0-05-D). Contas que ativaram o Free antes deste CP mantêm o vínculo `play:` antigo e continuam sujeitas à RTDN do token anterior (só homologação). Sem teste com a Play real ou Android.
+- **Plano e roadmap:** P0-05-E marcado `[x]` em `docs/plano-implementacao-producao.md`. Roadmap sem alteração.
+- **Arquivos:** os cinco de código acima, `apps/api/test/{assinaturaPlaySeparacao,dev}.test.ts`, `docs/google-play-licenca.md`, `docs/plano-implementacao-producao.md` e este registro. Sem commit.
+- **Próximo passo:** P0-05-D: conferir a autenticação do webhook e acrescentar a reconciliação ativa de renovações sem RTDN. Depois o P0-05-C (vínculo exclusivo) e a homologação com contas de teste da Play.

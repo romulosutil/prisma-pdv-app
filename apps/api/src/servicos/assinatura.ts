@@ -69,8 +69,8 @@ export async function carregarAssinatura(db: Db, contaId: string, agora: Date): 
   return linha ? carregarDaLinha(linha) : { assinatura: semAssinatura(contaId, agora), clienteRef: null };
 }
 
-/** Grava (insere ou atualiza) a assinatura. `clienteRef` só muda quando informado. */
-export async function salvarAssinatura(db: Db, a: Assinatura, agora: Date, clienteRef?: string): Promise<void> {
+/** Grava (insere ou atualiza) a assinatura. `clienteRef` só muda quando informado (`null` limpa). */
+export async function salvarAssinatura(db: Db, a: Assinatura, agora: Date, clienteRef?: string | null): Promise<void> {
   const campos = {
     planoId: a.planoId,
     status: a.status,

@@ -34,7 +34,7 @@ describe('rotas /dev', () => {
     expect(relogio.agora().toISOString()).toBe('2026-03-17T12:00:00.000Z');
 
     const job = await app.inject({ method: 'POST', url: '/dev/jobs/cobranca' });
-    expect(job.json()).toEqual({ cobrancas: 0, aprovadas: 0, recusadas: 0, suspensas: 0, lembretes: 0, erros: 0 });
+    expect(job.json()).toEqual({ cobrancas: 0, aprovadas: 0, recusadas: 0, suspensas: 0, lembretes: 0, erros: 0, gerenciadasPelaPlay: 0 });
 
     const invalido = await app.inject({ method: 'POST', url: '/dev/relogio/avancar', payload: { dias: -1 } });
     expect(invalido.statusCode).toBe(400);

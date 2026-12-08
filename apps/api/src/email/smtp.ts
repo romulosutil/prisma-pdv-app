@@ -46,6 +46,7 @@ function classificarErro(erro: unknown): 'temporario' | 'permanente' {
   if (typeof erro !== 'object' || erro === null) return 'temporario';
   const dados = erro as { code?: unknown; responseCode?: unknown; message?: unknown };
   const codigo = typeof dados.code === 'string' ? dados.code : '';
+  if (typeof dados.responseCode === 'number' && dados.responseCode >= 400 && dados.responseCode < 500) return 'temporario';
   if (codigo === 'EAUTH' || /CERT|TLS|SSL|SELF_SIGNED|UNABLE_TO_VERIFY|UNABLE_TO_GET_ISSUER/.test(codigo)) return 'permanente';
   if (typeof dados.responseCode === 'number') {
     if (dados.responseCode >= 500) return 'permanente';

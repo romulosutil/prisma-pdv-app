@@ -37,6 +37,9 @@ import { agendarRetencaoSuporte, limparSuporteConcluido } from './servicos/reten
 export async function iniciarApi(): Promise<{ app: FastifyInstance; parar: () => Promise<void> }> {
   const configuracao = validarConfiguracao(process.env);
   const entrega = lerConfiguracaoEntregaCodigo(process.env);
+  if (configuracao.ambiente === 'production' && entrega.modo === 'smtp' && process.env.JOBS === 'off') {
+    throw new Error('JOBS=off em produção deixaria os códigos de acesso sem envio.');
+  }
   // Sem PDV_PAGAMENTOS_CHAVE a API sobe normalmente e as rotas de pagamento respondem 503.
   const configPagamentos = lerConfiguracaoPagamentos(process.env);
   const { sandboxTokenSha256 } = configPagamentos;

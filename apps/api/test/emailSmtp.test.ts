@@ -82,9 +82,20 @@ describe('SMTP AC4–8', () => {
     await expect(canal.enviar(mensagem)).rejects.toMatchObject({ tipo: 'permanente' });
     expect(autenticacoes).toBe(0); expect(dados).toBe(0);
   });
+  it('classifica EAUTH com resposta 4xx como temporário e sem responseCode como permanente', async () => {
+    for (const [extra, tipo] of [[{ responseCode: 454 }, 'temporario'], [{}, 'permanente']] as const) {
+      const spy = vi.spyOn(nodemailer, 'createTransport').mockReturnValueOnce({
+        sendMail: async () => { throw Object.assign(new Error('senha secreta'), { code: 'EAUTH', ...extra }); },
+      } as unknown as ReturnType<typeof nodemailer.createTransport>);
+      try {
+        const canal = criarCanalSmtp({ ...config(2525), modo: 'starttls', usuario: 'user', senha: 'senha' });
+        await expect(canal.enviar(mensagem)).rejects.toMatchObject({ tipo });
+      } finally { spy.mockRestore(); }
+    }
+  });
   it('classifica falha de autenticação como permanente', async () => {
     const spy = vi.spyOn(nodemailer, 'createTransport').mockReturnValueOnce({
-      sendMail: async () => { throw Object.assign(new Error('senha secreta'), { code: 'EAUTH', responseCode: 454 }); },
+      sendMail: async () => { throw Object.assign(new Error('senha secreta'), { code: 'EAUTH', responseCode: 535 }); },
     } as unknown as ReturnType<typeof nodemailer.createTransport>);
     try {
       const canal = criarCanalSmtp({ ...config(2525), modo: 'starttls', usuario: 'user', senha: 'senha' });

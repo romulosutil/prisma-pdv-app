@@ -71,14 +71,23 @@ it('worker entrega desafio sem conta pelo canal de teste, preservando validaçõ
 });
 
 
-it('recusa email existente na emissão, sem novos desafios ou entregas', async () => {
+it('emissão não revela email existente: mesma resposta e entrega, e o 409 só vem após a prova do código', async () => {
   const existente = dados();
   expect((await criar(await cadastroComProva(app, banco.db, existente))).statusCode).toBe(201);
   const antesCodigos = await banco.db.$count(codigosLogin), antesEntregas = await banco.db.$count(entregasCodigo);
   relogio.avancarDias(1);
-  const resposta = await app.inject({ method: 'POST', url: '/auth/cadastro/codigo', payload: { email: existente.email, aparelhoId: gerarId() } });
-  expect([resposta.statusCode, resposta.json().erro]).toEqual([409, 'email_ja_cadastrado']);
-  expect(await banco.db.$count(codigosLogin)).toBe(antesCodigos); expect(await banco.db.$count(entregasCodigo)).toBe(antesEntregas);
+  const pedir = (email: string) => app.inject({ method: 'POST', url: '/auth/cadastro/codigo', payload: { email, aparelhoId: gerarId() } });
+  const [conhecido, desconhecido] = [await pedir(existente.email), await pedir('nunca-cadastrado@example.com')];
+  for (const r of [conhecido, desconhecido]) { expect(r.statusCode).toBe(200); expect(Object.keys(r.json())).toEqual(['desafioId']); }
+  expect(await banco.db.$count(codigosLogin)).toBe(antesCodigos + 2); expect(await banco.db.$count(entregasCodigo)).toBe(antesEntregas + 2);
+  relogio.avancarDias(1);
+  const prova = await cadastroComProva(app, banco.db, { ...existente, aparelhoId: gerarId() });
+  const semProva = await conferir({ ...prova, codigoCadastro: prova.codigoCadastro === '000000' ? '111111' : '000000' });
+  expect([semProva.statusCode, semProva.json().erro]).toEqual([400, 'codigo_invalido']);
+  const verificada = await conferir(prova);
+  expect([verificada.statusCode, verificada.json().erro]).toEqual([409, 'email_ja_cadastrado']);
+  const criada = await criar(prova);
+  expect([criada.statusCode, criada.json().erro]).toEqual([409, 'email_ja_cadastrado']);
   expect(await banco.db.$count(contas)).toBe(1); expect(await banco.db.$count(sessoes)).toBe(1);
 });
 const conferir = (payload: unknown) => app.inject({ method: 'POST', url: '/auth/cadastro/verificar', payload: payload as any });

@@ -32,6 +32,23 @@ export interface ConfigApp extends Deps {
   habilitarRotasDev?: boolean;
 }
 
+/** Campos sensíveis nunca chegam ao log, mesmo que um serializador passe a incluí-los. */
+export const CAMINHOS_LOG_REDIGIDOS = [
+  'req.headers.authorization',
+  'req.headers.cookie',
+  'req.body.codigo',
+  'req.body.codigoCadastro',
+  'req.body.email',
+  'req.body.senha',
+  'res.headers["set-cookie"]',
+];
+
+function opcoesLogger(logger: ConfigApp['logger']) {
+  if (!logger) return false;
+  const base = logger === true ? {} : logger;
+  return { ...base, redact: { paths: CAMINHOS_LOG_REDIGIDOS } };
+}
+
 function descreverErroZod(erro: z.ZodError): string {
   const primeiro = erro.issues[0];
   if (!primeiro) return 'Requisição inválida.';
@@ -58,7 +75,7 @@ export async function criarApp(config: ConfigApp): Promise<FastifyInstance> {
     revisorPlay: config.revisorPlay ?? null,
     pagamentos: config.pagamentos,
   };
-  const app = Fastify({ logger: config.logger ?? false });
+  const app = Fastify({ logger: opcoesLogger(config.logger) });
   // Referência precisa para novas operações do aparelho; não depende do Date HTTP arredondado.
   app.addHook('onSend', async (_request, reply, payload) => {
     reply.header('x-pdv-agora', deps.relogio.agora().toISOString());

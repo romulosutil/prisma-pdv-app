@@ -34,8 +34,8 @@ export function rotasCadastro(app: FastifyInstance, { db, relogio, emissaoCodigo
     const email = normalizarEmail(req.email);
     const resultado = await db.transaction(async tx => {
       if (!await limitarAuth(tx, 'cadastro_ip', request.ip, relogio) || !await limitarAuth(tx, 'cadastro_email', email, relogio)) return limiteAuth();
-      const [existente] = await tx.select({ id: usuarios.id }).from(usuarios).where(eq(usuarios.email, email));
-      if (existente) return new ErroApi(409, 'email_ja_cadastrado', 'Este e-mail já tem acesso. Entre com seu código pessoal.');
+      // Não revela se o e-mail já tem acesso: emite e envia o código do mesmo jeito. O 409 só vem em
+      // /auth/cadastro/verificar ou POST /contas, depois que o código prova que a pessoa controla a caixa postal.
       const agora = relogio.agora(), id = gerarId(), codigo = String(randomInt(0, 1_000_000)).padStart(6, '0');
       const anteriores = await tx.select({ id: codigosLogin.id }).from(codigosLogin).where(and(eq(codigosLogin.email, email), eq(codigosLogin.finalidade, 'cadastro'), isNull(codigosLogin.usadoEm)));
       for (const anterior of anteriores) {

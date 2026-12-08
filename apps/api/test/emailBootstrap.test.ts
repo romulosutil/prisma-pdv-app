@@ -48,6 +48,11 @@ describe('bootstrap de entrega', () => {
     expect(m.agendar).not.toHaveBeenCalled(); expect(m.processar).not.toHaveBeenCalled(); expect(m.cobranca).not.toHaveBeenCalled();
     await parar();
   });
+  it('recusa JOBS off em produção com e-mail antes de abrir banco, canal ou app', async () => {
+    env({ ...smtp, NODE_ENV: 'production', SMTP_MODE: 'starttls', SMTP_USER: 'u', SMTP_PASSWORD: 'p', DATABASE_URL: 'postgres://localhost/test', PORT: '3333', JOBS: 'off' });
+    await expect(iniciarApi()).rejects.toThrow('JOBS=off em produção deixaria os códigos de acesso sem envio.');
+    expect(m.abrir).not.toHaveBeenCalled(); expect(m.canal).not.toHaveBeenCalled(); expect(m.criar).not.toHaveBeenCalled();
+  });
   it('compõe canal e domínio, agenda após listen e aguarda drain antes do banco', async () => {
     env({ ...smtp, BILLING_PROVIDER: 'mock' }); let liberar!: () => void;
     m.agendar.mockImplementation((processar: () => Promise<unknown>) => { m.ordem.push('email'); void processar(); return () => new Promise<void>(resolve => { liberar = resolve; m.ordem.push('email.stop'); }); });

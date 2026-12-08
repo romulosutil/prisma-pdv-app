@@ -44,6 +44,15 @@ it('recusa email na primeira etapa sem avançar para a loja e oferece entrada di
   expect(m.push).not.toHaveBeenCalled(); expect(m.criar).not.toHaveBeenCalled();
   await clicar('Já tenho conta'); expect(m.replace).toHaveBeenCalledWith('/entrar');
 });
+it('email existente só é revelado após o OTP: erro no campo de e-mail e entrada direta', async () => {
+  m.verificar.mockRejectedValue(new ErroBackend('email_ja_cadastrado', '', 409));
+  await preparar(); await clicar('Continuar e enviar código');
+  expect(m.push).not.toHaveBeenCalled(); await confirmar();
+  expect(m.verificar).toHaveBeenCalledWith('ana@example.com', '52998224725', 'desafio', '123456');
+  expect(campo('E-mail').props.erro).toMatch(/já/);
+  expect(m.push).not.toHaveBeenCalled(); expect(m.criar).not.toHaveBeenCalled();
+  await clicar('Já tenho conta'); expect(m.replace).toHaveBeenCalledWith('/entrar');
+});
 it('recusa CPF na primeira etapa após OTP, sem pedir dados de loja ou criar conta', async () => {
   m.verificar.mockRejectedValue(new ErroBackend('documento_ja_cadastrado', '', 409));
   await preparar(); await clicar('Continuar e enviar código');

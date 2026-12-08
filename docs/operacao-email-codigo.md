@@ -39,7 +39,7 @@ A lease dura 60 segundos. Há até cinco tentativas, com intervalos de 5, 30, 12
 
 Uma chave ausente, payload inválido ou canal de domínio incompatível bloqueia sem enviar nem consumir tentativa adicional. O material permanece cifrado para correção ou expiração. A ordem da fila é renovada sem adiar sua disponibilidade, para que outro worker compatível possa prosseguir.
 
-`JOBS=off` desliga o agendamento; não é uma confirmação de entrega. Reiniciar o agendamento deve retomar pendências, sem gerar outro código. A parada do serviço deve desarmar o scheduler e aguardar sua passada ativa antes de fechar o banco. Falhas do banco depois da aceitação SMTP podem deixar uma lease recuperável.
+`JOBS=off` desliga o agendamento fora de produção; em produção é recusado na inicialização ("JOBS=off em produção deixaria os códigos de acesso sem envio."). Não é uma confirmação de entrega. Reiniciar o agendamento deve retomar pendências, sem gerar outro código. A parada do serviço deve desarmar o scheduler e aguardar sua passada ativa antes de fechar o banco. Falhas do banco depois da aceitação SMTP podem deixar uma lease recuperável.
 
 ## Trocar chaves ou remetente
 

@@ -6288,3 +6288,47 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
 - **Plano e roadmap:** a pendência do P0-01-E foi atualizada no plano; o item continua `[x]` concluído localmente. AC-P0-01-1/2/3 seguem abertos até o roteiro Android.
 - **Arquivos:** `apps/mobile/src/dados/{syncAplicacao,syncNavegador}.ts`, `apps/mobile/src/dados/sqlite/{syncSqlite,checkoutSqlite}.ts`, `apps/mobile/test/checkoutSqlite.test.ts`, `docs/plano-implementacao-producao.md`, `docs/roadmap-app-completo.md` e este registro. Sem commit.
 - **Próximo passo:** decidir se o servidor deve tratar a venda que chega para um caixa já fechado (por exemplo, registrar como ajuste posterior ao fechamento, conforme P0-04-E). Depois, roteiro Android de queda durante parcela e conclusão para fechar AC-P0-01-1/2/3.
+
+## CP 535 — P0-03-A: lacunas locais de entrega de código por e-mail corrigidas
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** P0-03-A ([plano](plano-implementacao-producao.md#p0-03--login-real-identidade-do-aparelho-e-sessões)). O item continua aberto: o provedor (Resend via SMTP), a fila cifrada com retentativa e a resposta 204 sem código já existiam; faltam os cenários externos.
+- **Auditoria do código atual (somente leitura):** confirmou o provedor e a configuração obrigatória em produção, a retentativa com cinco tentativas (5 s, 30 s, 2 min, 5 min), lease/fencing, falha temporária × permanente, a resposta 204 sem código em modo e-mail e as rotas `/dev` ausentes em produção. Também achou as lacunas abaixo.
+- **Construído:**
+  - `apps/api/src/iniciarApi.ts`: em produção com entrega SMTP, `JOBS=off` é recusado na inicialização, antes de abrir banco ou canal, com a mensagem "JOBS=off em produção deixaria os códigos de acesso sem envio.". Antes a API subia e os códigos ficavam na fila sem envio. Fora de produção nada mudou.
+  - `apps/api/src/email/smtp.ts`: resposta SMTP 4xx é temporária mesmo com `EAUTH` (ex.: 454), e o worker volta a tentar. `EAUTH` com 5xx ou sem código de resposta continua permanente.
+  - `apps/api/src/servidor.ts`: o logger do Fastify passa a ter `redact` para `authorization`, `cookie`, `set-cookie` e os campos `codigo`, `codigoCadastro`, `email` e `senha` do corpo. É uma segunda barreira, porque o serializador padrão já omite cabeçalhos e corpo.
+  - Docs: `operacao-configuracao.md` e `operacao-email-codigo.md` registram a recusa de `JOBS=off` em produção.
+- **Validação local:**
+  - Teste novo `apps/api/test/emailProducaoSemVazamento.test.ts`: com `NODE_ENV=production`, modo e-mail e logger real do Fastify, conta existente e e-mail inexistente recebem 204 com corpo vazio e mesmo `content-length`. O código decifrado da fila, os e-mails, o token e os valores sondados não aparecem no log, e `/dev/relogio/avancar` responde 404.
+  - Testes novos em `emailBootstrap.test.ts` (recusa de `JOBS=off` em produção) e `emailSmtp.test.ts` (4xx temporário, `EAUTH` sem código permanente). O teste antigo que esperava `EAUTH` 454 permanente passou a usar 535.
+  - Lote repetido pelo supervisor: `emailSmtp`, `emailBootstrap`, `emailEmissaoCodigo`, `emailConfiguracaoEntrega`, `jobsEmail`, `emailProducaoSemVazamento` e `homologacaoEmail`, com 7 arquivos e 126 testes PASS. Lote do trabalhador: `emailEntregaIntegracao`, `emailFilaCodigo`, `conta`, `limitesAuthRotas` e `bootstrapSemCobranca`, com 5 arquivos e 64 testes PASS. `tsc --noEmit` da API sem erros. Suíte completa não executada.
+- **Limitações e riscos que continuam:**
+  - O cadastro (`POST /auth/cadastro/codigo`, `/auth/cadastro/verificar`, `POST /contas`) responde 409 `email_ja_cadastrado` e permite descobrir se um e-mail tem conta. É a UX aprovada no CP 078, mas contradiz o texto literal do P0-03-A ("não revelar se a conta existe"). Precisa de decisão do usuário.
+  - `POST /auth/codigo` só faz a cifra e as gravações quando a conta existe. Uma diferença de tempo e um 503 numa pane de cifra ou fila podem revelar a existência. O limite por IP e por e-mail atenua o risco; o tempo não foi medido.
+  - Falha final da entrega não gera alerta, que fica no backlog por decisão de 01/11/2026.
+  - Nenhum cenário externo foi rodado: falha temporária e retomada do worker no Resend, uso único, expiração e bloqueio pelo serviço real, e recuperação de aparelho no Android ([roteiro Resend](operacao-email-resend.md), passos 6 e 7).
+- **Plano e roadmap:** P0-03-A segue `[ ]` com esta pendência registrada. Os itens de e-mail do roadmap não mudaram.
+- **Arquivos:** `apps/api/src/{iniciarApi,servidor}.ts`, `apps/api/src/email/smtp.ts`, `apps/api/test/{emailBootstrap,emailSmtp,emailProducaoSemVazamento}.test.ts`, `docs/{operacao-configuracao,operacao-email-codigo,plano-implementacao-producao}.md` e este registro. Sem commit.
+- **Próximo passo:** o usuário decide se o cadastro deixa de revelar e-mail já cadastrado. Depois, rodar os passos 6 e 7 do roteiro Resend na homologação para fechar P0-03-A.
+
+## CP 536 — P0-03-A: cadastro deixa de revelar e-mail já cadastrado
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** P0-03-A, pendência aberta no [CP 535](#cp-535--p0-03-a-lacunas-locais-de-entrega-de-código-por-e-mail-corrigidas). Decisão do usuário em 08/12/2026: "Sim, esconder". Substitui a UX do CP 078, em que o 409 vinha já no pedido do código.
+- **Construído:**
+  - `apps/api/src/rotas/cadastro.ts`: `POST /auth/cadastro/codigo` não consulta mais se o e-mail tem acesso. Ele emite e envia o código do mesmo jeito e responde 200 com `{ desafioId }` para qualquer e-mail, com o mesmo trabalho e as mesmas gravações. O 409 `email_ja_cadastrado` só aparece em `/auth/cadastro/verificar` e `POST /contas`, depois que o código prova que a pessoa controla a caixa postal. Assim, só o dono do e-mail descobre que ele já tem acesso.
+  - App sem alteração de código: `criar-conta.tsx` já tratava `email_ja_cadastrado` no passo de verificação (erro no campo de e-mail e botão "Já tenho conta"). APKs já instalados continuam compatíveis.
+- **Validação local:**
+  - `apps/api/test/cadastroVerificado.test.ts`: o teste que esperava 409 na emissão foi substituído. O novo cobre resposta e chaves iguais para e-mail existente e desconhecido, um código e uma entrega a mais para cada um, código errado com 400 e o 409 só depois da prova, tanto em `verificar` quanto em `POST /contas`, sem conta nem sessão novas.
+  - `apps/mobile/test/cadastroInicialTela.test.ts`: teste novo do 409 após o OTP, com erro no campo de e-mail e entrada direta.
+  - API: `cadastroVerificado`, `conta`, `revisorPlay`, `limitesAuthRotas` e `emailProducaoSemVazamento`, com 5 arquivos e 47 testes PASS. Mobile: `cadastroInicialTela`, 10 testes PASS. `tsc --noEmit` da API e do mobile sem erros. Suíte completa não executada.
+- **Limitações:**
+  - Quem já tem conta e tenta se cadastrar recebe um e-mail de código ("Seu código de acesso Prisma PDV") e só depois vê o aviso. Não há modelo de e-mail próprio para esse caso.
+  - Um pedido de cadastro para um e-mail com conta gasta uma mensagem da cota do Resend, como qualquer outro pedido. Os limites por IP e por e-mail continuam valendo.
+  - CPF/CNPJ repetido continua sendo informado (`documento_ja_cadastrado`) depois da prova do e-mail. Isso está fora do texto do P0-03-A.
+  - Continuam os riscos do CP 535 no login (`POST /auth/codigo`): diferença de tempo e 503 numa pane só no caminho da conta existente.
+  - Não testado em Android nem com o Resend real.
+- **Plano e roadmap:** P0-03-A segue `[ ]`. Falta só a homologação externa (passos 6 e 7 do [roteiro Resend](operacao-email-resend.md)).
+- **Arquivos:** `apps/api/src/rotas/cadastro.ts`, `apps/api/test/cadastroVerificado.test.ts`, `apps/mobile/test/cadastroInicialTela.test.ts`, `docs/plano-implementacao-producao.md` e este registro. Sem commit.
+- **Próximo passo:** publicar a API na homologação e rodar os passos 6 e 7 do roteiro Resend, incluindo o cadastro com um e-mail que já tem conta, para fechar P0-03-A.

@@ -29,8 +29,10 @@ it.each(['/privacidade', '/exclusao-de-conta', '/termos'])('%s é público, HTML
 
 it('conteúdo reaproveita as políticas de produção, com escape de HTML', async () => {
   const texto = (t: string) => POLITICAS.find(p => p.titulo === t)!.texto.replace(/'/g, '&#39;');
-  expect((await pegar('/privacidade')).body).toContain(texto('Privacidade'));
-  expect((await pegar('/privacidade')).body).toContain(texto('Retenção e exclusão'));
+  const privacidade = (await pegar('/privacidade')).body;
+  for (const titulo of ['Privacidade', 'Leitura de códigos de barras', 'Assinatura pela Google Play', 'Retenção e exclusão']) {
+    expect(privacidade).toContain(texto(titulo));
+  }
   expect((await pegar('/termos')).body).toContain(texto('Termos de uso'));
   expect((await pegar('/exclusao-de-conta')).body).toContain(texto('Retenção e exclusão'));
 });

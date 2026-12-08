@@ -25,15 +25,18 @@ if ($Aab -and $Emulador) { throw '-Aab não pode ser combinado com -Emulador.' }
 if ($PlayBilling -and $Perfil -ne 'homologacao') { throw '-PlayBilling exige o perfil homologacao.' }
 $aabPlayHomologacaoPdv = $Aab -and $PlayBilling
 if ($AabSemAssinatura -and !$aabPlayHomologacaoPdv) { throw '-AabSemAssinatura exige -Aab -PlayBilling -Perfil homologacao.' }
-if ($PSBoundParameters.ContainsKey('CodigoVersao') -and !$aabPlayHomologacaoPdv) { throw '-CodigoVersao está reservado ao AAB de homologação da Play.' }
+$codigoExplicitoPdv = $PSBoundParameters.ContainsKey('CodigoVersao')
+if ($codigoExplicitoPdv -and !$aabPlayHomologacaoPdv -and !($Perfil -eq 'homologacao' -and !$Aab -and !$PlayBilling)) {
+  throw '-CodigoVersao exige o AAB de homologação da Play ou o APK de homologação com pacote separado.'
+}
 $assinarAabPdv = $Aab -and !$AabSemAssinatura
 $repoPdv = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $configPdv = Get-Content -LiteralPath "$repoPdv/apps/mobile/app.json" -Raw | ConvertFrom-Json
 $codigoBasePdv = [int]$configPdv.expo.android.versionCode
-if ($aabPlayHomologacaoPdv -and ($CodigoVersao -le $codigoBasePdv -or $CodigoVersao -gt 2100000000)) {
-  throw "Informe -CodigoVersao maior que $codigoBasePdv e dentro do limite da Play para o AAB de homologação."
+if (($aabPlayHomologacaoPdv -or $codigoExplicitoPdv) -and ($CodigoVersao -le $codigoBasePdv -or $CodigoVersao -gt 2100000000)) {
+  throw "Informe -CodigoVersao maior que $codigoBasePdv e dentro do limite da Play."
 }
-$codigoEsperadoPdv = if ($aabPlayHomologacaoPdv) { $CodigoVersao } else { $codigoBasePdv }
+$codigoEsperadoPdv = if ($codigoExplicitoPdv) { $CodigoVersao } else { $codigoBasePdv }
 $copiaPdv = [IO.Path]::GetFullPath('C:/p')
 if ($copiaPdv -ne 'C:\p' -or $repoPdv -eq $copiaPdv) { throw 'Caminho de compilação inválido.' }
 if (!(Test-Path -LiteralPath "$copiaPdv/node_modules/expo/package.json")) { throw 'Prepare a cópia curta C:/p e suas dependências conforme README.md.' }
@@ -117,7 +120,7 @@ foreach ($pastaPdv in @('apps/mobile/app', 'apps/mobile/src', 'apps/mobile/asset
 $versaoPdv = $configPdv.expo.version
 $baseNomePdv = "pdv-$Perfil-$versaoPdv"
 if ($PlayBilling) { $baseNomePdv += '-play-billing' }
-if ($aabPlayHomologacaoPdv) { $baseNomePdv += "-vc$CodigoVersao" }
+if ($codigoExplicitoPdv) { $baseNomePdv += "-vc$CodigoVersao" }
 $arquiteturasPdv = 'arm64-v8a,armeabi-v7a'
 if ($Emulador) {
   $baseNomePdv += '-emulador'
@@ -158,7 +161,7 @@ try {
   # Remove injeção anterior (o prebuild não usa --clean) e reaplica só quando -Aab.
   $appGradlePdv = [regex]::Replace($appGradlePdv, '(?s)\s*// pdv-upload-begin.*?// pdv-upload-end', '')
   $appGradlePdv = [regex]::Replace($appGradlePdv, '(?s)(release \{.*?)signingConfig signingConfigs\.upload', '$1signingConfig signingConfigs.debug')
-  if ($aabPlayHomologacaoPdv) {
+  if ($codigoExplicitoPdv) {
     $linhaCodigoPdv = '(?m)^([ \t]*versionCode[ \t]+)\d+[ \t]*(\r?)$'
     if ([regex]::Matches($appGradlePdv, $linhaCodigoPdv).Count -ne 1) { throw 'versionCode do Gradle não está inequívoco.' }
     $appGradlePdv = [regex]::Replace($appGradlePdv, $linhaCodigoPdv, ('${1}' + $codigoEsperadoPdv + '${2}'))
@@ -257,6 +260,8 @@ if ($Aab) {
   $badgingApkPdv | Set-Content "$destinoPdv/$baseNomePdv-metadados.txt"
   $pacoteApkPdv = [regex]::Match(($badgingApkPdv -join "`n"), "(?m)^package: name='([^']+)'").Groups[1].Value
   if ($pacoteApkPdv -ne $pacoteEsperadoPdv) { throw "Pacote do APK ($pacoteApkPdv) diverge do perfil ($pacoteEsperadoPdv)." }
+  $codigoApkPdv = [regex]::Match(($badgingApkPdv -join "`n"), "(?m)^package: [^\r\n]*\bversionCode='(\d+)'").Groups[1].Value
+  if (!$codigoApkPdv -or [int]$codigoApkPdv -ne $codigoEsperadoPdv) { throw 'versionCode do APK diverge do valor esperado.' }
   $hashPdv = (Get-FileHash -LiteralPath $apkPdv -Algorithm SHA256).Hash.ToLowerInvariant()
   "$hashPdv  $baseNomePdv.apk" | Set-Content "$apkPdv.sha256"
 }
@@ -330,5 +335,5 @@ if ($Aab) {
 }
 Write-Output "APK verificado: $apkPdv"
 Write-Output "SHA256: $hashPdv"
-[ordered]@{ versao = $versaoPdv; versionCode = $configPdv.expo.android.versionCode; pacote = $pacoteApkPdv; perfil = $Perfil; playBilling = [bool]$PlayBilling; arquiteturas = $arquiteturasPdv; emulador = [bool]$Emulador; sha256 = $hashPdv; api = $env:EXPO_PUBLIC_API_URL; rotaSuportePresente = $apiCompativelPdv; assinatura = 'teste local; não é assinatura de distribuição'; androidFisico = 'pendente'; aceiteHumano = 'pendente' } | ConvertTo-Json | Set-Content "$destinoPdv/$baseNomePdv-manifesto.json"
+[ordered]@{ versao = $versaoPdv; versionCode = [int]$codigoApkPdv; pacote = $pacoteApkPdv; perfil = $Perfil; playBilling = [bool]$PlayBilling; arquiteturas = $arquiteturasPdv; emulador = [bool]$Emulador; sha256 = $hashPdv; api = $env:EXPO_PUBLIC_API_URL; rotaSuportePresente = $apiCompativelPdv; assinatura = 'teste local; não é assinatura de distribuição'; androidFisico = 'pendente'; aceiteHumano = 'pendente' } | ConvertTo-Json | Set-Content "$destinoPdv/$baseNomePdv-manifesto.json"
 if ($Perfil -ne 'demo' -and !$apiCompativelPdv) { Write-Warning 'APK preparado, mas a API ainda não expõe o suporte R5. Não iniciar operação comercial antes do deploy e da homologação completa.' }

@@ -62,30 +62,32 @@ Preencha antes de publicar o teste fechado:
 - **Anúncios:** *Não, meu app não contém anúncios.*
 - **Classificação de conteúdo:** questionário na categoria *Utilitário, produtividade, comunicação ou outro*; responder **Não** para violência, conteúdo sexual, linguagem imprópria, drogas, jogos de azar e interação livre entre usuários; marcar **Sim** em compra de artigos digitais (assinatura Pro pela Play Billing) e **Não** para itens aleatórios pagos.
 - **Público-alvo:** `18 anos ou mais`.
-- **Recursos financeiros:** marcar que o app **não** oferece serviços financeiros, crédito, carteira, empréstimos ou intermediação bancária (apenas registro comercial de PDV; pagamentos integrados posteriores usam credenciais próprias do lojista diretamente para a conta dele).
+- **Recursos financeiros:** o CP 176 registrou “Não oferece” para a versão daquela data. Conferir quais fluxos estão acessíveis nas faixas distribuídas. Um lançamento que inicia pagamentos Pix ou cartão em um provedor exige reavaliar a opção “Pagamentos por dispositivos móveis e carteiras digitais”. Registrar separadamente lançamento manual de uma venda, cobrança iniciada pelo app e assinatura digital do próprio PDV. [Declaração de recursos financeiros](https://support.google.com/googleplay/android-developer/answer/13849271)
 - **Apps governamentais / Notícias / Saúde:** *Não*.
 - **Segurança dos dados:**
-  - Coleta dados? **Sim.** Compartilha com terceiros? **Não** (o envio de códigos por e-mail ocorre por operador contratado apenas para entrega técnica).
+  - O app coleta dados. Para responder sobre compartilhamento, comparar os destinatários da versão distribuída, o papel de cada provedor e as exceções do formulário. O envio técnico de e-mail é um dos fluxos. A ficha de segurança é única para o pacote e abrange os fluxos nas faixas fechadas ativas. [Formulário de Segurança dos dados](https://support.google.com/googleplay/android-developer/answer/10787469)
   - Criptografia em trânsito: **Sim (HTTPS)**.
   - Exclusão pelo usuário: **Sim** (URL `/exclusao-de-conta` e caminho no app).
-  - Tipos marcados (obrigatórios/funcionais, exceto suporte opcional):
+  - Declarações anteriores e pontos de conferência para a atualização:
     - **Informações pessoais:** Nome, Endereço de e-mail, Outras informações (CPF/CNPJ da loja para identificação única) — Funcionalidade do app e gerenciamento da conta.
     - **Informações financeiras:** Outras informações financeiras (registros de vendas, itens, recebimentos e turnos de caixa da loja) — Funcionalidade do app.
     - **Mensagens:** Outras mensagens no app (solicitações enviadas ao suporte, opcionais) — Funcionalidade do app / Suporte.
-    - **Informações e desempenho do app:** Diagnósticos opcionais enviados pelo usuário no suporte — Funcionalidade do app.
-    - **IDs do dispositivo ou outros:** Identificador de aparelho gerado pelo app — Funcionalidade do app e segurança de sessão.
+    - **Informações e desempenho do app / atividade no app:** além do resumo opcional de suporte, conferir diagnósticos, métricas de desempenho e eventos de uso do leitor. O AAB do Alpha 24 contém ML Kit Barcode Scanning 17.3.0 e Play Services ML Kit Barcode Scanning 18.3.1. O Google documenta coleta para diagnóstico e análise de uso. Conferir no candidato o SDK empacotado, os tipos e finalidades selecionados e quando o usuário pode evitar a coleta. [Dados tratados pelo ML Kit no Android](https://developers.google.com/ml-kit/android-data-disclosure)
+    - **IDs do dispositivo ou outros:** o PDV gera um identificador para a sessão. O ML Kit documenta identificadores de instalação para diagnóstico e análise. Considerar as duas finalidades na ficha e na política pública.
+    - **Compras:** a API de homologação valida assinaturas com o token de compra da Play. Ao distribuir esse fluxo em teste fechado, revisar histórico de compras, identificação de conta, finalidades e destinatários na ficha e na política.
     - **Câmera / Fotos / Localização / Contatos:** Não coletados nem enviados (a câmera lê códigos de barras localmente no aparelho).
 
 ### C. Ficha mínima da loja (*Crescer > Presença na loja > Ficha principal da loja*)
 - **Nome do app:** `Prisma PDV`
 - **Descrição curta (até 80 caracteres):**
-  `PDV no celular: venda rápido offline, controle caixa por operador e estoque.`
+  `Registre vendas offline, acompanhe o estoque e confira o caixa de cada operador.`
 - **Descrição completa (sugestão enxuta para a ficha mínima):**
-  `Prisma PDV é o frente de caixa feito para o balcão do pequeno comércio. Registre vendas pela câmera do celular, controle dinheiro, troco, Pix e cartão, separe turnos de caixa por operador e acompanhe o estoque mesmo sem internet. Quando voltar a conexão, tudo sincroniza com segurança para a sua loja.`
+  `Use o Prisma PDV no balcão do seu comércio. Leia o código de barras com a câmera do celular, confira os itens da venda e calcule o troco. Registre recebimentos em dinheiro, Pix e cartão. Acompanhe o estoque e confira os movimentos de caixa de cada operador ao fechar o turno. Depois do primeiro acesso, você pode registrar vendas sem internet e acompanhar o envio das pendências quando a conexão voltar.`
 - **Ícone do app:** enviar `builds/play-store/icon-play-512.png`
 - **Imagem de destaque:** enviar `builds/play-store/feature-graphic-1024x500.png`
-- **Capturas de tela de telefone:** enviar as 8 imagens `builds/play-store/captura-01-inicio.png` até `builds/play-store/captura-08-sincronizacao.png` (`1080×1920` RGB)
+- **Capturas de tela de telefone:** há oito imagens simuladas em `builds/play-store/` (1080 × 1920, RGB). O rascunho salvo no Console em 30/11 contém sete delas. A imagem 04, que mostra Pix integrado com Mercado Pago, foi retirada da seleção. Conferir sua correspondência com as telas e a disponibilidade do recurso antes de reutilizá-la.
 - **Categoria:** `Empresa`
+- **Tag aplicada:** `Empresa`
 - **E-mail de contato:** `contato@prumo.services`
 
 ### D. Enviar AAB e montar a faixa de Teste Fechado (*Testar e lançar > Testes > Teste fechado*)

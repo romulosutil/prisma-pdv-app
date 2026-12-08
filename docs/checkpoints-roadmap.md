@@ -4888,6 +4888,575 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
 - O AAB assinado mantém o SHA-256 do [CP 381](#cp-381-r7-aab-25-assinado-e-verificado). A tentativa de recuperar o controle do Chrome falhou novamente antes de mostrar o rascunho. A conta de serviço documentada no [CP 342](#cp-342-r7-permissao-financeira-reaplicada-no-prisma-28112026) tem leitura e permissões de pedidos e assinaturas, sem publicação em faixa de teste. A [documentação de concorrência da API Publishing](https://developers.google.com/android-publisher/concurrency-considerations) também indica que confirmar uma edição pela API pode incluir mudanças pendentes do Console. Nenhum envio foi confirmado e nenhuma permissão externa foi alterada.
 - Próximo passo: conferir o código 25 no rascunho e enviar somente a faixa Play Billing Homologação para revisão, como no [CP 384](#cp-384-r7-falha-controle-com-rascunho-em-primeiro-plano). Depois, instalar pela Play com a conta testadora, comprar com o instrumento explicitamente identificado como de teste e conferir a restauração e a confirmação pela API.
 
+<a id="cp-385a-rotina-swaptest-aguarda-samsung-livre-29112026"></a>
+
+## CP 385A — Rotina Swaptest aguarda Samsung livre (29/11/2026)
+
+- Em 29/11/2026, às 22h09 (America/Sao_Paulo), R7, execução da rotina diária. O Samsung S25 Ultra foi localizado e reconectado à depuração Wi-Fi previamente autorizada. A leitura do estado mostrou o aparelho acordado e o WhatsApp em primeiro plano; por possível uso ativo, nenhuma interação de tela foi realizada.
+- Nenhum app de parceiro foi testado, nenhuma prova enviada ou aprovada e nenhuma nova adesão verificada nesta execução. Não houve consulta atual ao Play Console. No [CP 356C](#cp-356c-play-console-minimo-atingido-28112026), em 28/11, a Play marcava o mínimo de 12 participantes como atingido e o requisito de 14 dias como pendente; não é confirmação atual.
+- Próximo passo: com o Samsung livre e desbloqueado, retomar os compromissos de teste, conferir provas e mensagens do Swaptest e verificar a situação atual no Console. A rotina diária permanece ativa.
+
+<a id="cp-385b-swaptest-duas-provas-29112026"></a>
+
+## CP 385B — Duas provas de parceiros aprovadas (29/11/2026)
+
+- Em 29/11/2026, às 22h20 (America/Sao_Paulo), R7, após o usuário liberar o Samsung no [CP 385A](#cp-385a-rotina-swaptest-aguarda-samsung-livre-29112026), o Swaptest mostrou 19 parceiros, 19 provas a enviar, cinco capturas para revisão e dois avisos de mensagens; nenhum pedido novo visível.
+- A imagem do parceiro Sandooq, dia 2, mostrava a tela de entrada do Prisma PDV; a imagem do parceiro Ryokomi, dia 3, mostrava a tela inicial do app. Ambas foram aprovadas e o estado confirmado. As imagens evidenciam as telas, não a continuidade por 14 dias.
+- Próximo passo: continuar revisando capturas e testar apps dos parceiros, enviar somente evidência real e conferir o Play Console. Contagem de parceiros Swaptest não equivale à contagem de participantes da Play.
+
+<a id="cp-385c-ryokomi-dia-tres-29112026"></a>
+
+## CP 385C — Ryokomi navegado e prova do dia 3 enviada (29/11/2026)
+
+- Em 29/11/2026, às 22h22 (America/Sao_Paulo), R7, continuação do [CP 385B](#cp-385b-swaptest-duas-provas-29112026). O Ryokomi abriu no Samsung e sua apresentação foi avançada até a terceira tela, sobre compartilhar viagens. A captura real foi enviada no Swaptest para o dia 3 e está `Aguardando aprovação`; a prova do parceiro aparece `Aprovado`.
+- O teste cobre a apresentação, sem login nem validação de uma viagem real. Próximo passo: revisar as demais capturas e testar os outros apps, acompanhando o requisito de 14 dias no Play Console.
+
+<a id="cp-385d-swaptest-beleaf-revisoes-29112026"></a>
+
+## CP 385D — Beleaf testado e duas capturas aprovadas (29/11/2026)
+
+- Em 29/11/2026, às 22h26 (America/Sao_Paulo), R7, após [CP 385C](#cp-385c-ryokomi-dia-tres-29112026), foram aprovadas e confirmadas as provas do dia 3 dos parceiros Azulejo e Beleaf. As imagens exibiam, respectivamente, formulário de cadastro e tela de entrada do Prisma PDV; não comprovam uso contínuo.
+- Beleaf foi aberto e a opção de exibir outras ideias alterou as sugestões visíveis. Captura real do resultado enviada para o dia 3; Swaptest confirmou `Aguardando aprovação`. A seleção da imagem foi verificada no seletor antes de enviar.
+- Próximo passo: revisar a prova restante, testar os demais apps e acompanhar o teste fechado no Console. Antes deste lote a fila mostrava 18 provas a enviar e três capturas de parceiros.
+
+<a id="cp-385e-paperink-dia-tres-29112026"></a>
+
+## CP 385E — PaperInk testado e nova prova de parceiro aprovada (29/11/2026)
+
+- Em 29/11/2026, às 22h30 (America/Sao_Paulo), R7, após [CP 385D](#cp-385d-swaptest-beleaf-revisoes-29112026), a prova do dia 3 do parceiro PaperInk foi ampliada: mostrava a tela inicial do Prisma PDV. Foi aprovada e o estado confirmado. A imagem do dia anterior mostrava indisponibilidade na Play; a imagem atual não esclarece a causa ou como o acesso foi obtido.
+- PaperInk foi aberto e um retângulo novo desenhado no quadro existente. A captura real foi enviada como prova do dia 3 e está `Aguardando aprovação`. O filtro mostrava uma captura de parceiro pendente antes desta aprovação.
+- Próximo passo: verificar a fila atualizada, continuar os demais apps e conferir os participantes e os 14 dias no Console. Não se infere participação contínua a partir de capturas isoladas.
+
+<a id="cp-385f-console-12-um-dia-29112026"></a>
+
+## CP 385F — Play Console indica 12 testadores há um dia (29/11/2026)
+
+- Em 29/11/2026, às 22h31 (America/Sao_Paulo), R7, após atualização da página oficial do Prisma PDV, o Play Console informou `12 testadores estão participando continuamente há 1 dia`. O requisito de 12 participantes aceitos consta concluído; a manutenção por 14 dias permanece pendente e o botão de solicitar produção está desativado.
+- Esta é a contagem e a duração exibidas pela Play na consulta, distintas dos 19 parceiros mostrados pelo Swaptest. Nenhuma mudança foi feita no Console. Próximo passo: manter os participantes, testar os demais apps e acompanhar diariamente o contador oficial.
+
+<a id="cp-385g-burger-controle-dia-tres-29112026"></a>
+
+## CP 385G — Controle do Burger Tycoon testado no dia 3 (29/11/2026)
+
+- Em 29/11/2026, às 22h34 (America/Sao_Paulo), R7, após [CP 385F](#cp-385f-console-12-um-dia-29112026), Burger Tycoon foi aberto e o modo de controle `1 Hand` selecionado; o jogo exibiu confirmação e instruções. A captura real foi registrada e a opção anterior `2 Hand` selecionada de volta.
+- A prova do dia 3 foi enviada e está `Aguardando aprovação`; a prova do parceiro ainda não havia sido enviada. A fila, antes deste envio, mostrava 16 provas próprias a enviar e nenhuma captura aguardando revisão.
+- Próximo passo: continuar os demais testes e acompanhar o contador oficial de 12 testadores por 14 dias; no [CP 385F](#cp-385f-console-12-um-dia-29112026) a Play exibia um dia contínuo.
+
+<a id="cp-385h-chatapp-login-dia-tres-29112026"></a>
+
+## CP 385H — ChatApp atualizado e navegação de login testada (29/11/2026)
+
+- Em 29/11/2026, às 22h39 (America/Sao_Paulo), R7, após [CP 385G](#cp-385g-burger-controle-dia-tres-29112026), ChatApp foi atualizado pela Google Play e aberto. A navegação do cadastro para a tela de login foi executada; não houve cadastro, autenticação ou teste de mensagens.
+- A captura real da tela de login foi enviada para o dia 3 e confirmada como `Aguardando aprovação`; o parceiro ainda não havia enviado prova. Antes deste envio, a fila mostrava 15 provas a enviar e nenhuma captura aguardando revisão.
+- Próximo passo: continuar os testes e provas restantes; manter participantes e acompanhar o prazo oficial de 14 dias no Console.
+
+<a id="cp-385i-dragondoku-nivel-um-29112026"></a>
+
+## CP 385I — Primeiro nível de DragonDoku concluído (29/11/2026)
+
+- Em 29/11/2026, às 22h42 (America/Sao_Paulo), R7, após [CP 385H](#cp-385h-chatapp-login-dia-tres-29112026), DragonDoku foi aberto e o nível 1 resolvido segundo as regras da grade; o jogo exibiu os quatro dragões, pontuação 3900 e mensagem de sucesso.
+- A captura real do tabuleiro concluído foi enviada para o dia 3 e o Swaptest confirmou `Aguardando aprovação`. A prova do parceiro ainda não havia sido enviada. Antes deste envio, 14 provas próprias estavam pendentes e nenhuma captura de parceiro aguardava revisão.
+- Próximo passo: continuar os testes restantes e acompanhar os 12 participantes pelo período exigido no Play Console.
+
+<a id="cp-385j-arrow-nivel-dois-29112026"></a>
+
+## CP 385J — Arrow Puzzle: nível 2 concluído e prova enviada (29/11/2026)
+
+- Em 29/11/2026, às 22h46 (America/Sao_Paulo), R7, após [CP 385I](#cp-385i-dragondoku-nivel-um-29112026), o usuário pediu o envio das provas necessárias de hoje. A fila mostrava 13 provas a enviar e nenhuma captura de parceiro para revisar.
+- Arrow Puzzle foi aberto e o nível 2 concluído; o jogo exibiu três estrelas e 250 pontos. A captura real foi enviada para o dia 3; o Swaptest confirmou `Aguardando aprovação` e aguardava a prova do parceiro.
+- Próximo passo: percorrer os demais apps, resolver ou registrar bloqueios e confirmar cada envio. Sandooq solicita login e aceite de termos e Minik solicita aceite de termos, conforme registros anteriores; não se presume consentimento.
+
+<a id="cp-385k-nonstop-partida-29112026"></a>
+
+## CP 385K — Non Stop Ball: partida iniciada e prova enviada (29/11/2026)
+
+- Em 29/11/2026, às 22h50 (America/Sao_Paulo), R7, após [CP 385J](#cp-385j-arrow-nivel-dois-29112026), Non Stop Ball foi reaberto. Após publicidade, a opção `Ir para o app` retornou ao jogo; o nível 1 foi iniciado, a bola lançada e pontuação 100 observada.
+- A captura real da partida foi enviada no Swaptest para o dia 3 e consta `Aguardando aprovação`; o parceiro ainda não tinha enviado prova. O problema anterior de anúncio sem saída não foi reproduzido nessa tentativa, sem concluir que esteja corrigido em todos os casos.
+- Próximo passo: continuar a fila dos demais apps, preservando a distinção entre partida iniciada e nível concluído.
+
+<a id="cp-385l-azulejo-captura-aguarda-envio-29112026"></a>
+
+## CP 385L — Azulejo testado; envio interrompido por mudança de tela (29/11/2026)
+
+- Em 29/11/2026, às 22h55 (America/Sao_Paulo), R7, após [CP 385K](#cp-385k-nonstop-partida-29112026), Colorir Azulejos foi aberto e um segundo desenho selecionado. Após anúncio, o controle superior retornou ao editor; o centro do desenho foi preenchido em azul. A captura real foi salva em `Pictures/swap-azulejo-20261129.png` no Samsung.
+- Ao iniciar a seleção da prova, a tela mudou inesperadamente e depois exibiu as configurações rápidas em orientação horizontal. A interação foi interrompida para preservar possível uso concorrente. A captura não foi confirmada como anexada ou enviada; a prova do Azulejo permanece pendente até confirmação. Antes do envio do Non Stop Ball havia 12 provas a enviar; não foi obtida contagem atualizada após ele.
+- Próximo passo: quando o aparelho estiver livre, anexar a captura do Azulejo, confirmar o envio e prosseguir pelos demais aplicativos e bloqueios. Nenhuma compra foi feita; um toque no anúncio abriu acidentalmente o AliExpress, do qual se retornou ao jogo.
+
+<a id="cp-385m-swaptest-samsung-bloqueado-30112026"></a>
+
+## CP 385M — Rotina aguarda desbloqueio do Samsung (30/11/2026)
+
+- Em 30/11/2026, às 00h13 (America/Sao_Paulo), R7, após [CP 385L](#cp-385l-azulejo-captura-aguarda-envio-29112026), o usuário solicitou conferir a fila de hoje, enviar a prova do Azulejo e continuar os testes. O Samsung respondeu por ADB Wi-Fi; a abertura do Swaptest exibiu contadores zerados durante o carregamento, mas antes da confirmação o aparelho entrou em tela de bloqueio e repouso. Os zeros não foram tratados como fila confirmada.
+- A captura real `Pictures/swap-azulejo-20261129.png` continua no aparelho. Nenhuma prova foi enviada nem app de parceiro testado nesta tentativa. Não foi consultado o estado atual do Play Console.
+- Próximo passo: após desbloqueio, conferir a fila carregada, selecionar o dia correspondente à captura do Azulejo de 29/11 e enviar se a plataforma permitir; testar e registrar honestamente os demais apps.
+
+<a id="cp-385n-azulejo-dia-tres-enviado-30112026"></a>
+
+## CP 385N — Prova salva do Azulejo enviada (30/11/2026)
+
+- Em 30/11/2026, às 00h22 (America/Sao_Paulo), R7, após o usuário desbloquear o Samsung no [CP 385M](#cp-385m-swaptest-samsung-bloqueado-30112026), o Swaptest carregou com 14 provas a enviar, zero capturas a aprovar, duas mensagens não lidas e 19 parceiros; sem novos pedidos visíveis.
+- O compromisso do Azulejo ainda estava no dia 3. A captura real de 29/11 às 22h54, produzida no [CP 385L](#cp-385l-azulejo-captura-aguarda-envio-29112026), foi selecionada e enviada para esse dia. Swaptest confirmou `Aguardando aprovação`; a prova do parceiro já estava aprovada. A imagem documenta a ação de 29/11, não um teste novo de 30/11.
+- Próximo passo: verificar a fila atualizada e testar os demais apps acessíveis, enviando apenas capturas reais e distinguindo dias e limitações.
+
+<a id="cp-386-console-ficha-homologacao"></a>
+
+## CP 386 — Configuração da faixa e declarações verificadas
+
+- 30/11/2026 (America/Sao_Paulo), R7. O painel do Prisma PDV exibiu 12 testadores há um dia, com o pedido de produção desabilitado. Na visão de publicação havia três alterações relativas à faixa fechada Play Billing Homologação: Brasil, distribuição independente da produção e lista Autor. Publicação gerenciada desativada. A área Conteúdo do app exibiu dez declarações concluídas e nenhuma em Precisa de atenção.
+- O roteiro `docs/play-console-teste-fechado.md` foi atualizado após conferir a documentação do leitor ML Kit e os AABs 24 e 25. Dez imagens locais passaram na conferência de formato e dimensões. A política, os termos e a exclusão responderam HTTP 200. A produção informou cobrança desativada. O texto público de privacidade e as respostas sobre telemetria exigem conciliação com o SDK. Conta de revisão e conteúdo dos formulários ainda exigem verificação.
+- S25 Ultra localizado via ADB, Android 17, sem br.com.pdv.mobile no perfil principal. Versão 26 em preparação para a faixa restrita que sucede o trabalho do CP 385. Próximo passo é verificar assinatura e pacote, integrar o AAB no rascunho, revisar as mudanças e validar no aparelho. Nenhum envio, instalação ou aceite do usuário registrado neste lote.
+
+<a id="cp-385o-motu-retorno-envio-sem-confirmacao-30112026"></a>
+
+## CP 385O — Motu Patlu retestado; envio sem confirmação (30/11/2026)
+
+- Em 30/11/2026, às 00h29 (America/Sao_Paulo), R7, após [CP 385N](#cp-385n-azulejo-dia-tres-enviado-30112026), o Motu Patlu abriu e, após o anúncio, exibiu o catálogo. Ao tocar um vídeo, a tela retornou à Play; reprodução não foi confirmada e a causa não foi determinada.
+- Uma captura real do catálogo foi selecionada e o comando de envio da prova do dia 3 foi acionado. Antes de confirmar o estado, a tela mudou para outro aplicativo em primeiro plano; a interação foi interrompida para preservar possível uso concorrente. O envio permanece sem confirmação e não deve ser repetido antes de verificar o estado no Swaptest.
+- Próximo passo: quando o Samsung estiver livre, conferir o estado da prova Motu, relatar ao parceiro a limitação observada se ainda necessário e continuar os demais testes. A fila indicava 13 provas a enviar após o envio confirmado do Azulejo, antes desta tentativa.
+
+<a id="cp-387-rascunho-26-exportacao"></a>
+
+## CP 387 — Rascunho 26 salvo e exportação de Segurança dos dados conciliada
+
+- 30/11/2026 (America/Sao_Paulo), R7, continuação do CP 386. O rascunho da faixa Play Billing Homologação foi aberto e não exibia pacote anexado. Na página da versão foram salvos nome `0.1.23 (26) – Homologação Play Billing` e notas pt-BR sobre teste de assinatura, lanterna e troco. A Play exibiu confirmação de salvamento. Upload e submissão permanecem pendentes.
+- A exportação original da declaração tem 782 registros. Diagnósticos já incluíam análise. O arquivo `builds/play-store/data-safety-prisma-revisado.csv` acrescenta a finalidade de análise a IDs do dispositivo e outros identificadores. O SHA-256 do derivado é `76fed3ecb99b3bbec89bb46455e72b6ad1436cf8c364316d4dc183b7bfebdddb`. Próximo passo é importar, verificar a prévia, confirmar a assinatura do AAB e testar a entrega no S25.
+
+<a id="cp-388-politica-privacidade-revisada"></a>
+
+## CP 388 — Política de privacidade atualizada nos fontes
+
+- 30/11/2026 (America/Sao_Paulo), R7, continuação do CP 387. O texto de `packages/shared/src/suporte.ts` e a rota `apps/api/src/rotas/paginasPublicas.ts` descrevem os identificadores, a telemetria do ML Kit e o tratamento de compras ou restaurações nas versões com assinatura. A compatibilidade dos pedidos de suporte com a API atual foi preservada. Duas suítes de páginas públicas e suporte passaram em 11 testes. O texto revisado também foi identificado no bundle Hermes da compilação do código 26.
+- A URL pública de privacidade ainda serve a revisão anterior. O Console confirmou o upload do arquivo CSV revisado ao formulário. A gravação definitiva e o envio para análise ainda exigem confirmação. Próximo passo é validar a prévia da Play e a disponibilização da política pública. A compilação nativa e o teste no S25 prosseguem em etapas próprias.
+
+<a id="cp-389-console-interrompido"></a>
+
+## CP 389 — Controle do Console interrompido pelo usuário
+
+- 30/11/2026 (America/Sao_Paulo), R7, continuação dos CP 386 a 388. O Chrome exibiu que o upload do CSV de Segurança dos dados foi concluído e abriu a confirmação de importação. A gravação final do formulário não foi comprovada. O usuário interrompeu o controle do computador com Esc. A aba do rascunho havia confirmado as notas e o nome da versão 26.
+- Antes da interrupção, a compilação nativa havia alcançado armeabi-v7a. O bundle Hermes incluía o texto revisado e passaram 22 testes mobile, dez operacionais e o typecheck mobile. Não foi confirmado um AAB 26 assinado, anexado ou submetido. O S25 estava com outro aplicativo em uso e não se obteve validação física desta versão. Próximo passo é conferir os artefatos da compilação, assinar com a chave de upload, verificar os estados do rascunho e do formulário e retomar o S25 quando liberado. A publicação da política na API continua pendente.
+
+<a id="cp-390-aab-26-validado"></a>
+
+## CP 390 — Build 26 concluída e verificada localmente
+
+- 30/11/2026, por volta de 00h45 (America/Sao_Paulo), R7. Atualiza o estado da compilação do CP 389. Gradle e o verificador de release concluíram a geração de `builds/pdv-homologacao-0.1.23-play-billing-vc26-aab-sem-assinatura.aab`, SHA-256 `6f5f8a72cab45a80f0de99e0f111c43ab8c6c3c2a772f2d8479e2b4a32d81d1d`. Código 26, host de homologação, oito permissões e 1.899 fontes do mapa conferidos. O bundle Hermes contém a revisão de privacidade e tem SHA-256 `9f08143459f7e31b2aa19b9e6e1f4025f45a17903d3005f3a245798659979d7e`.
+- Assinatura da chave de upload, anexo no rascunho, submissão e validação da versão física ainda pendentes. O APK irmão não foi iniciado. Próximo passo é a assinatura local pelo titular e a verificação do certificado antes do upload na faixa restrita. Nenhuma aprovação externa ou do usuário registrada para essa build.
+
+<a id="cp-391-assinador-26"></a>
+
+## CP 391 — Assinador da versão 26 aberto para o titular
+
+- 30/11/2026, 01h23 (America/Sao_Paulo), R7. O titular autorizou retomar após o CP 390. O SHA-256 do AAB sem assinatura coincide com o CP 390 e o assinador local foi aberto com o keystore de upload. Aguardando validação do arquivo de saída e certificado antes do envio à faixa Play Billing Homologação.
+- O S25 Ultra responde por ADB e o pacote do Prisma não está instalado no perfil principal. Próximos passos são validar a assinatura, salvar a ficha e declarações, enviar para revisão e testar a versão distribuída pela Play.
+
+<a id="cp-392-assinado-ficha-envio"></a>
+
+## CP 392 — AAB 26 assinado e ficha salva no Console
+
+- 30/11/2026 (America/Sao_Paulo), R7, continuação do CP 391. O arquivo `builds/pdv-homologacao-0.1.23-play-billing-vc26-assinado.aab` tem 49.689.321 bytes e SHA-256 `a5434bc5e766501277ad58c57535a33028698b66a0cacef500ef56a0ab5ccd0a`. Jarsigner, bundletool, certificado de upload da Play e 1.179 entradas do pacote conferidos. Na faixa restrita, a Play identificou o arquivo e iniciou a otimização para distribuição.
+- Ficha padrão pt-BR com as descrições salvas, ícone, gráfico e sete capturas. A imagem de Pix integrado Mercado Pago saiu da seleção. Tipo App, categoria e tag Empresa e contato comercial conferidos. A prévia de Segurança dos dados passou a incluir histórico opcional de compras de assinatura para funcionalidade e prevenção de fraude e finalidade de análise para identificadores do SDK. O Console confirmou o salvamento para revisão. A URL pública da política segue a questão separada registrada no CP 388.
+- Próximo passo é conferir os resultados do processamento, revisar o lote e enviar à Play. O S25 está conectado, sem o pacote no perfil principal. Instalação e teste da versão distribuída continuam pendentes.
+
+<a id="cp-393-build-26-submetida"></a>
+
+## CP 393 — Build 26 e ficha enviadas ao Google Play
+
+- 30/11/2026 (America/Sao_Paulo), R7. Na confirmação do pacote a Play exibiu `26 (0.1.23)`, API mínima 24, alvo 36 e estado Tudo pronto para o lançamento. Após revisão da ficha pt-BR e do pacote foram submetidas nove mudanças em um lote: lançamento da versão 26 na faixa Play Billing Homologação, Brasil, distribuição independente, retomada da faixa, lista Autor, descrições curta e completa, capturas de telefone e Segurança dos dados.
+- A [visão geral da publicação](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/publishing) confirmou Alterações em análise com verificações rápidas em andamento. A aprovação, a entrega na loja e as validações físicas do código 26 ainda dependem da Play. Próximo passo é acompanhar a faixa e instalar no Galaxy S25 com a conta habilitada assim que a distribuição chegar.
+
+<a id="cp-394-faixa-autor-e-api"></a>
+
+## CP 394 — Conta da faixa e API de homologação verificadas
+
+- 30/11/2026, 01h28 (America/Sao_Paulo), R7, continuação do CP 393. A faixa Play Billing Homologação estava ativa e exibia explicitamente a versão 26 em análise. Na aba Testadores a lista Autor estava selecionada com uma única conta, a da publicadora. Links oficiais de adesão e instalação identificados para o S25. Ainda não havia comprovação de entrega do código 26.
+- Verificação HTTPS da homologação: `/saude` respondeu 200 e `ok`; `/assinatura/configuracao` respondeu 200 com modo pago habilitado via Google Play, plano inicial free, pacote br.com.pdv.mobile e produto prisma_pro_mensal. A política `/privacidade` de produção respondeu 200 com a revisão anterior. Próximo passo é acompanhar aprovação e disponibilidade e validar no S25, com registro separado de instalação, abertura, assinatura e restauração.
+
+<a id="cp-395-opt-in-autora"></a>
+
+## CP 395 — Adesão da publicadora confirmada na Google Play
+
+- 30/11/2026 (America/Sao_Paulo), R7, continuação do CP 394. A conta exata da lista Autor está presente no Galaxy S25. Na sessão web autenticada dessa conta, o [link de participação do pacote](https://play.google.com/apps/testing/br.com.pdv.mobile) confirmou `You are a tester` para o Prisma PDV. O Console ainda indicava verificações automáticas do envio 26. Essa adesão cobre o pacote e não identifica o binário que será entregue ao telefone.
+- Próximo passo é comprovar a disponibilização da faixa pela Play e instalar na conta indicada. Versão e instalador no aparelho, abertura e resultado do Billing pendentes.
+
+<a id="cp-396-envio-4-em-revisao"></a>
+
+## CP 396 — Verificações rápidas encerradas e envio 4 em revisão
+
+- 30/11/2026 (America/Sao_Paulo), R7, após CP 395. O Console substituiu a etapa de verificações rápidas pela mensagem de que as mudanças estão sendo revisadas. O [envio 4](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/publishing/submission-activity/4/details) registra nove mudanças enviadas às 01h28. O status oficial é Em análise. Próximo passo é acompanhar esse envio e testar o código 26 entregue pela Play no S25 após publicação.
+
+<a id="cp-396a-motu-envio-confirmado-30112026"></a>
+
+## CP 396A — Envio da prova Motu Patlu confirmado (30/11/2026)
+
+- Em 30/11/2026, às 01h57 (America/Sao_Paulo), R7, após [CP 385O](#cp-385o-motu-retorno-envio-sem-confirmacao-30112026), o usuário pediu para continuar. O Swaptest mostrava a captura real do catálogo do Motu Patlu apenas anexada, com botão `Enviar provas` disponível; não havia envio confirmado.
+- O envio foi executado e o estado do dia 3 passou a `Aguardando aprovação`. A captura mostra o catálogo; a reprodução de vídeo permaneceu sem confirmação conforme o registro anterior. O parceiro ainda não havia enviado prova.
+- Próximo passo: conferir a fila e testar os demais compromissos, preservando a distinção entre envio e aprovação.
+
+<a id="cp-396b-nonstop-reenvio-estado-inconsistente-30112026"></a>
+
+## CP 396B — Prova Non Stop Ball reenviada após estado inconsistente (30/11/2026)
+
+- Em 30/11/2026, às 02h00 (America/Sao_Paulo), R7, após [CP 396A](#cp-396a-motu-envio-confirmado-30112026), a fila voltou a indicar prova a enviar do Non Stop Ball, embora o [CP 385K](#cp-385k-nonstop-partida-29112026) tivesse confirmado `Aguardando aprovação`. O detalhe do dia 3 estava sem imagem e com o botão de envio ativo; a causa da divergência não foi determinada.
+- A captura real da partida de 29/11 às 22h49 foi selecionada e reenviada. O detalhe voltou a mostrar `Aguardando aprovação`. A contagem da fila caiu de 13 para 12, mas a listagem ainda mostrava o cartão Non Stop Ball como pendente; persistência e eventual rejeição anterior não foram esclarecidas.
+- Próximo passo: acompanhar o estado do parceiro e prosseguir com os demais aplicativos, sem alegar aprovação ou conclusão da fila.
+
+<a id="cp-397-versao-26-publicada"></a>
+
+## CP 397 — Build 26 e ficha publicadas na Google Play
+
+- 30/11/2026 (America/Sao_Paulo), R7. Acompanhamento do CP 396 concluído no [envio 4](https://play.google.com/console/u/0/developers/6759171071905571011/app/4973135436296096319/publishing/submission-activity/4/details). O Google exibiu `Publicado` e a notificação de publicação da atualização. O lançamento identificado é `0.1.23 (26) – Homologação Play Billing`, na faixa fechada Play Billing Homologação. O envio incluiu as descrições, as capturas e a declaração de Segurança dos dados.
+- Próximo passo é conferir a propagação da loja no S25 da lista Autor, instalar e confirmar o código 26, a origem Play e o comportamento do aplicativo. A publicação é validação externa da submissão e não equivale a aceite do produto ou a teste no Android físico.
+
+<a id="cp-396c-swaptest-samsung-uso-concorrente-30112026"></a>
+
+## CP 396C — Rotina Swaptest interrompida por uso concorrente (30/11/2026)
+
+- Em 30/11/2026, às 02h01 (America/Sao_Paulo), R7, após [CP 396B](#cp-396b-nonstop-reenvio-estado-inconsistente-30112026), o compromisso Pakistani Drama foi selecionado no Swaptest e sua ficha apareceu na Play. Após tocar Abrir, a tela passou à ficha do Prisma PDV na Play, indicando possível operação simultânea no mesmo Samsung.
+- A interação foi interrompida para preservar a outra operação. Nenhum teste ou envio do Pakistani Drama foi confirmado nesta tentativa. A fila antes da interrupção mostrava 12 provas a enviar; o cartão Non Stop Ball permanecia na lista apesar do detalhe indicar `Aguardando aprovação` no CP 396B.
+- Próximo passo: coordenar a disponibilidade exclusiva do S25 Ultra, verificar a persistência dos envios e continuar os apps pendentes. Não se assume conclusão do requisito de 14 dias.
+
+<a id="cp-398-s25-play-ainda-24"></a>
+
+## CP 398 — Play Store do S25 ainda entregou a versão 24
+
+- 30/11/2026 (America/Sao_Paulo), R7, continuação do CP 397. Na primeira instalação após o aviso de publicação, a Play Store do Galaxy S25 Ultra entregou `br.com.pdv.mobile` `0.1.23 (24)`. O instalador foi confirmado como `com.android.vending`. A conta ativa na interface da Play Store corresponde à única conta convidada na lista Autor.
+- A abertura ou o funcionamento do código 26 não foram atribuídos a essa instalação. Próximo passo é aguardar a oferta de atualização na mesma conta, atualizar pela Play e reler o código no aparelho antes do teste funcional.
+
+<a id="cp-399-s25-play-26"></a>
+
+## CP 399 — S25 atualizado pela Play para o código 26
+
+- 30/11/2026 (America/Sao_Paulo), R7. Após o CP 398, a ficha do Prisma PDV no S25 passou a exibir Atualizar. A instalação existente foi atualizada sem remoção. ADB no Galaxy S25 Ultra SM-S938B confirmou `br.com.pdv.mobile`, `versionName=0.1.23`, `versionCode=26` e `installerPackageName=com.android.vending`.
+- Entrega física da faixa pelo Google Play comprovada. Próximo passo é validar a abertura e os fluxos que o app permitir no aparelho, incluindo Billing em homologação. Este registro comprova a distribuição e atualização, sem antecipar os resultados funcionais.
+
+<a id="cp-400-abertura-no-s25"></a>
+
+## CP 400 — Versão 26 aberta no Galaxy S25 pela Play
+
+- 30/11/2026 (America/Sao_Paulo), R7, após o CP 399. O botão de abertura da Google Play iniciou a atividade principal de `br.com.pdv.mobile` no S25 Ultra. O app exibiu a tela de boas-vindas e `Diagnóstico do teste ativo`. `Já tenho conta` abriu `Entrar na sua conta` com campo de e-mail e envio de código. Não havia sessão da loja fictícia nessa instalação.
+- Próximo passo é autenticar a loja fictícia de homologação, conferir os fluxos acessíveis e testar o checkout somente quando a interface identificar o instrumento de teste. Compra, restauração, leitor e troco não foram comprovados pela abertura.
+
+<a id="cp-401-s25-aguarda-login"></a>
+
+## CP 401 — Login da loja fictícia solicitado na build 26
+
+- 30/11/2026 (America/Sao_Paulo), R7, continuação do CP 400. O destinatário da loja fictícia de homologação foi identificado pela mensagem do ensaio de 28/11. Houve uma solicitação de login no aplicativo do S25 e o campo Código foi exibido. O conector de e-mail mostra a mensagem da conta de teste com conteúdo de autenticação ocultado. O titular foi orientado a digitar o código diretamente no aparelho.
+- A build, a ficha, a entrega e a abertura estão comprovadas nos CP 397, 399 e 400. Próximo passo é concluir o login no S25 para exercitar assinatura e restauração e conferir a lanterna e o troco. Nenhuma transação foi efetuada.
+
+<a id="cp-402-login-26-reconhecido"></a>
+
+## CP 402 — Login aceito na instalação 26 do S25
+
+- 30/11/2026 (America/Sao_Paulo), R7. Após o CP 401 e a entrada do código pelo titular, o Prisma PDV avançou do login para a recuperação de acesso da loja fictícia. O plano gratuito indicou limite de aparelhos e apresentou um único vínculo, `Celular do balcão`. A instalação anterior de homologação dessa loja no S25 foi substituída conforme histórico dos CP 369 e 385.
+- A autenticação foi aceita. Próximo passo é restabelecer o vínculo da instalação de teste nesse S25, conferir o acesso à loja e então testar o checkout, a restauração, a lanterna e o troco.
+
+<a id="cp-403-checkout-26-abriu"></a>
+
+## CP 403 — Loja recuperada e checkout nativo aberto no S25
+
+- 30/11/2026 (America/Sao_Paulo), R7, continuação do CP 402. O único vínculo obsoleto da instalação anterior da mesma loja fictícia no S25 foi substituído. A loja abriu online, com zero vendas e caixa fechado. Ajustes → Assinatura mostrou o plano Gratuito ativo e oferta Pro de R$ 49,90 mensais. O checkout nativo da Play abriu pela versão 26 da faixa fechada, superando nesta tentativa a recusa do pacote 24 no CP 370.
+- A tela inicial do checkout selecionou Mercado Pago e não exibia indicação de compra de teste. Nenhuma assinatura foi confirmada. Próximo passo é verificar a disponibilidade do cartão de teste e, se ausente, identificar a elegibilidade e continuar as verificações independentes de leitor e caixa.
+
+<a id="cp-404-checkout-26-sem-cartao-teste"></a>
+
+## CP 404 — Checkout físico da versão 26 sem instrumento de teste
+
+- 30/11/2026 (America/Sao_Paulo), R7, após CP 403. A lista de formas de pagamento do checkout foi percorrida até o fim no S25 e não ofereceu cartão identificado como de teste. A operação foi encerrada antes da contratação. O app voltou a mostrar Plano Gratuito. A identidade da conta de faturamento na própria folha ainda exige confirmação.
+- Na área Teste de licença do Play Console, o único integrante de Autor coincide com a publicadora. As três listas estavam desmarcadas e a resposta de licenciamento era RESPOND_NORMALLY. Segundo a [ajuda oficial](https://support.google.com/googleplay/android-developer/answer/6062777), a conta publicadora é automaticamente testadora. A seleção de um meio real e a ausência de aviso de teste não permitem realizar a compra como ensaio. Próximo passo é confirmar a conta no checkout, testar separadamente a restauração sem compra vigente e validar leitor e troco no S25.
+
+<a id="cp-405-lanterna-26-s25"></a>
+
+## CP 405 — Controles da lanterna validados na tela do S25
+
+- 30/11/2026 (America/Sao_Paulo), R5, validação física do ajuste do CP 382A no código 26 instalado pela Play. Antes de conceder permissão, o leitor mostrou câmera desligada e Digitar código. Com permissão de câmera `Apenas esta vez`, o controle mudou de `Ligar` para `Desligar lanterna` e o indicador mostrou `Lanterna ligada`. No modo manual os rótulos da lanterna desapareceram. Voltando à câmera o controle reapareceu e o desligamento retornou a `Ligar lanterna`.
+- A observação cobre a interface física e a alternância do estado. Intensidade luminosa e reconhecimento de um código impresso não foram medidos. Próximo passo é conferir a pausa automática e o campo de troco do fechamento na mesma versão.
+
+<a id="cp-406-troco-26-s25"></a>
+
+## CP 406 — Máscara e atalhos do troco verificados no S25
+
+- 30/11/2026 (America/Sao_Paulo), R5, validação física do CP 382C. Na loja fictícia o caixa estava fechado. Para o teste, foi aberto um turno com R$ 7,15 e zero vendas. No formulário de fechamento foram conferidos a contagem digitada de R$ 9,50, o atalho Manter troco inicial (R$ 7,15), o atalho Zerar gaveta (R$ 0,00) e a edição do troco para R$ 2,50 em centavos. O app apresentou o valor por extenso corretamente.
+- O formulário foi abandonado antes da confirmação. O resumo voltou a exibir o turno aberto e zero vendas. Portanto, os valores digitados não constituem um fechamento persistido. Próximo passo é concluir a conferência da conta do checkout e da resposta de restauração na build 26.
+
+<a id="cp-407-pausa-15s-e-identidade-billing"></a>
+
+## CP 407 — Pausa automática falhou no S25 e conta do checkout confirmada
+
+- 30/11/2026 (America/Sao_Paulo), R5/R7, continuação dos CP 404–406. Em Ajustes a preferência selecionada era 15 s. Na tela Vender com leitor ativo, lanterna desligada e zero itens, após 45 s sem toques o app permaneceu em primeiro plano e mostrava `Leitor ativo` e `Ligar lanterna`. A pausa automática falhou nessa execução física da versão 26. A causa ainda precisa de diagnóstico.
+- O rodapé da tela de formas de pagamento dentro do checkout mostrou a mesma conta de Autor, confirmada como proprietária no Console. Restaurar compra sem assinatura vigente foi acionado, o plano permaneceu Gratuito e a mensagem transitória não foi capturada. O titular autorizou marcar explicitamente Autor no teste de licença da conta e repetir o checkout. Compra e restauração de compra válida seguem pendentes.
+
+<a id="cp-408-autor-licenca-explicita"></a>
+
+## CP 408 — Lista Autor habilitada explicitamente no teste de licença
+
+- 30/11/2026 (America/Sao_Paulo), R7, após autorização expressa no CP 407. A página de teste de licença confirmou que a mudança afeta todos os apps da conta de desenvolvedor. A única lista marcada foi Autor, com uma conta, a da proprietária. Após salvar e recarregar, Autor continuou marcada, as duas outras listas continuaram desmarcadas e a resposta permaneceu RESPOND_NORMALLY.
+- A configuração foi confirmada externamente no [Play Console](https://play.google.com/console/u/0/developers/6759171071905571011/license-tester). Próximo passo é retestar o checkout na mesma conta no S25 e confirmar se a Play passa a apresentar indicação e instrumento de teste.
+
+<a id="cp-409-reteste-autor-e-pausa"></a>
+
+## CP 409 — Checkout retestado após habilitação explícita de Autor
+
+- 30/11/2026 (America/Sao_Paulo), R7. Após o CP 408, o checkout foi reaberto na conta de faturamento Autor e a lista de instrumentos continuou a mostrar meios reais. O agente encerrou e reabriu somente a Google Play Store, voltou pela ficha do Prisma à build 26 e repetiu a consulta. Não apareceu aviso ou cartão de teste. A folha foi fechada sem contratar. O app permaneceu no Gratuito. Próximo passo é uma nova conferência após um intervalo de propagação.
+- R5, diagnóstico do CP 407. Na fonte correspondente ao AAB 26, o temporizador de pausa em `TelaVender.tsx` depende da identidade da lista de itens do carrinho. A sincronização periódica de 15 s pode recriar essa lista mesmo vazia e reiniciar a contagem sem toque. A cadência não foi instrumentada no S25. As três suítes existentes de scanner, carrinho e sincronização passaram em 20 testes, sem cobertura da interação temporal. A versão publicada não recebeu correção de código nesta rodada.
+
+<a id="cp-410-s25-reteste-final-licenca"></a>
+
+## CP 410 — Reteste final do checkout na conta Autor após propagação e limpeza de cache
+
+- 30/11/2026, 02h37 (America/Sao_Paulo), R7/R5, continuação do CP 409. Mais de 15 minutos após a gravação da lista Autor, o checkout foi reaberto no S25 com a build 26 entregue pela Play. Pelo controle Limpar cache do Android, apenas o cache temporário da Google Play Store foi zerado. Mesmo na conta proprietária, a folha do Prisma Pro veio com Mercado Pago selecionado e a lista completa continuou sem aviso de compra de teste ou cartão de teste. A operação foi encerrada antes de assinar. O app permaneceu no plano Gratuito.
+- Resultado físico acumulado: login, vínculo da instalação, abertura do checkout, controles de lanterna e máscara/atalhos de troco validados. Pausa automática de 15 s falhou em 45 s de inatividade (CP 407). O turno fictício iniciado com R$ 7,15 ficou aberto, sem vendas. Câmera fechada e lanterna desligada. Nenhuma compra, cobrança ou restauração de assinatura paga. Acionar Restaurar compra sem compra vigente manteve o Gratuito; a mensagem transitória não foi comprovada.
+- Próximos passos são esclarecer a ausência dos meios de pagamento de teste para a conta licenciada antes de validar ativação/restauração e corrigir a pausa automática do leitor, com nova validação física. O CP 408 registra a configuração de licença efetivamente aplicada e o CP 397 permanece a evidência da publicação da faixa e da ficha.
+
+<a id="cp-411-pakistani-dia3"></a>
+
+## CP 411 — Prova do Pakistani Drama enviada
+
+- 30/11/2026, 02h46 (America/Sao_Paulo), testes recíprocos no Swaptest. No S25, o catálogo do Pakistani Drama abriu após anúncios e o título Captain Isfandyar Shaheed apresentou sua página com opção de reprodução. A captura real dessa página foi anexada à prova do dia 3 e enviada. O detalhe mostrou `Aguardando aprovação`; a prova do parceiro ainda aguardava envio. A reprodução do vídeo não foi verificada.
+- Validação externa limitada ao estado exibido no Swaptest; aprovação do parceiro e conclusão dos 14 dias seguem pendentes. Próximo passo: percorrer os demais testes e enviar capturas correspondentes aos usos efetivamente realizados.
+
+<a id="cp-412-filmywap-dia3"></a>
+
+## CP 412 — Prova do FilmyWap enviada
+
+- 30/11/2026, 02h50 (America/Sao_Paulo), testes recíprocos no S25. A tarefa `DilmyWap` abriu na Play o app FilmyWap Movies & Web Series. Após publicidade, o catálogo e a página do título Handsome Guys abriram; a captura real da página foi enviada como prova do dia 3. O detalhe confirmou `Aguardando aprovação` e indicou que o parceiro ainda não havia enviado. Reprodução não foi verificada.
+- Aprovação e continuidade do teste de 14 dias seguem pendentes. Próximo passo: examinar a fila restante e suas capturas.
+
+<a id="cp-413-sudoku-dia3"></a>
+
+## CP 413 — Prova do Sudoku enviada
+
+- 30/11/2026, 02h55 (America/Sao_Paulo), teste recíproco no S25. Sudoku: Classic Puzzle Game foi atualizado pela Play, uma partida Easy existente foi retomada e o botão Hint preencheu a célula selecionada, reduzindo as dicas de 3 para 2. A captura real foi enviada como prova do dia 3; o detalhe confirmou `Aguardando aprovação`, com prova do parceiro ainda não enviada.
+- Aprovação externa do parceiro e conclusão dos 14 dias pendentes. Próximo passo: continuar a fila diária.
+
+<a id="cp-414-paperink-dia4"></a>
+
+## CP 414 — Prova do PaperInk enviada
+
+- 30/11/2026, 02h57 (America/Sao_Paulo), teste recíproco físico no S25. Na tarefa PaperInk Free, a Play abriu PaperInk Lite: Notas à mão. A nota existente foi aberta e dois traços adicionados; a captura real da tela foi enviada como prova do dia 4. O Swaptest confirmou `Aguardando aprovação` e informou que o parceiro ainda não havia enviado.
+- A aprovação do parceiro e os 14 dias permanecem pendentes. Próximo passo: continuar examinando os demais itens da fila e mensagens.
+
+<a id="cp-415-dragondoku-dia4"></a>
+
+## CP 415 — DragonDoku nível 2 e prova do dia 4
+
+- 30/11/2026, 03h04 (America/Sao_Paulo), teste físico no S25. O nível 2 do DragonDoku foi jogado e exibiu `Victory`, recompensa de 10 moedas e acesso ao nível 3. A captura real da vitória foi enviada no Swaptest; o detalhe do dia 4 confirmou `Aguardando aprovação`, enquanto a prova do parceiro ainda não havia sido enviada.
+- As duas mensagens não lidas eram agradecimentos de MrHideo e D.A.R.W. e foram lidas. No Non Stop Ball, a prova voltou a aparecer vazia após o envio registrado no CP 396B; há inconsistência de persistência, não uma confirmação duradoura. Próximo passo: continuar o Arrow Puzzle e demais pendências e reavaliar o Non Stop Ball.
+
+<a id="cp-416-arrow-dia4"></a>
+
+## CP 416 — Arrow Puzzle nível 3 e prova do dia 4
+
+- 30/11/2026, 03h08 (America/Sao_Paulo), teste físico no S25. O nível 3 do Arrow Puzzle foi concluído; o jogo mostrou `Flawless`, três estrelas e 150 pontos. A captura real foi enviada para o dia 4; o detalhe do Swaptest confirmou `Aguardando aprovação`, enquanto a prova do parceiro ainda aguardava envio.
+- A conclusão do período de 14 dias e a aprovação das provas continuam pendentes. Próximo passo: verificar itens restantes e acompanhar a situação do Non Stop Ball, cuja prova não persistiu após reabertura.
+
+<a id="cp-417-chatapp-dia4"></a>
+
+## CP 417 — Abertura do ChatApp e prova do dia 4
+
+- 30/11/2026, 03h11 (America/Sao_Paulo), teste físico no S25. ChatApp abriu no cadastro e a navegação para a tela de entrada funcionou. Uma captura real da tela de entrada foi enviada como prova do dia 4; o Swaptest mostrou `Aguardando aprovação` e parceiro ainda sem prova. Não houve login, criação de conta ou teste de conversa.
+- A captura comprova somente a abertura e a navegação mostradas. Próximo passo: avaliar as tarefas restantes e acompanhar as aprovações e o período no Console.
+
+<a id="cp-418-sandooq-dia2"></a>
+
+## CP 418 — Prova de abertura do Sandooq enviada
+
+- 30/11/2026, 03h13 (America/Sao_Paulo), teste físico no S25. Sandooq abriu na tela em inglês que explica criptografia e solicita Google, com aviso de que continuar implica aceitar termos e política. A captura real dessa tela foi enviada na tarefa do dia 2; o detalhe mostrou `Aguardando aprovação` e a prova do parceiro `Aprovado`.
+- Não houve login, aceite nem teste de documentos; a captura comprova somente a tela de abertura. Próximo passo: seguir os testes disponíveis e acompanhar a aprovação.
+
+<a id="cp-419-minik-dia4"></a>
+
+## CP 419 — Abertura do Minik e prova do dia 4
+
+- 30/11/2026, 03h17 (America/Sao_Paulo), teste físico no S25. Minik Kaşif abriu na tela inicial e o botão de iniciar levou à configuração para pais, com aviso de aceite dos termos e política ao continuar. A captura dessa tela foi enviada como prova do dia 4; o Swaptest mostrou `Aguardando aprovação`, com prova do parceiro ainda não enviada.
+- Não foram informados dados de criança, aceitos termos ou jogados os minijogos; a prova demonstra apenas a navegação até a tela. Próximo passo: verificar Calculator, LiveTalk e a inconsistência de Non Stop Ball.
+
+<a id="cp-420-calculator-dia3"></a>
+
+## CP 420 — Abertura do Calculator e prova do dia 3
+
+- 30/11/2026, 03h21 (America/Sao_Paulo), teste físico no S25. A tarefa Calculator abriu Smart Calculator na tela de definição de código para cofre. A captura real da tela sem código foi enviada para o dia 3; Swaptest mostrou `Aguardando aprovação` e parceiro ainda sem envio.
+- Nenhum código foi criado e calculadora/cofre não foram testados. A prova demonstra apenas a abertura. Próximo passo: examinar LiveTalk e a prova inconsistente de Non Stop Ball.
+
+<a id="cp-421-livetalk-dia3"></a>
+
+## CP 421 — Abertura do LiveTalk e prova do dia 3
+
+- 30/11/2026, 03h24 (America/Sao_Paulo), teste físico no S25. LiveTalk foi atualizado pela Play e abriu na tela de gênero, ano de nascimento, confirmação de maioridade e termos. Uma captura real da tela sem dados foi enviada para o dia 3; o detalhe confirmou `Aguardando aprovação`, com parceiro ainda sem envio.
+- Nenhum dado, confirmação de idade, aceite ou chamada foi realizado. A prova demonstra apenas abertura. Próximo passo: reexaminar a persistência da prova de Non Stop Ball e verificar a fila.
+
+<a id="cp-422-nonstop-fila-zero"></a>
+
+## CP 422 — Novo teste Non Stop Ball e fila zerada
+
+- 30/11/2026, 03h29 (America/Sao_Paulo), continuação do CP 415. No S25, a publicidade de abertura foi fechada pelo controle disponibilizado; a partida do nível 1 foi iniciada, alcançou 50 pontos e foi pausada com duas vidas. Uma captura real nova foi enviada na tarefa do dia 3; o detalhe mostrou `Aguardando aprovação`.
+- Ao voltar à fila, o Swaptest mostrou zero provas a enviar, zero provas aguardando nossa aprovação e zero mensagens não lidas. A guia Concluídos indicava nenhum teste concluído, coerente com os 14 dias ainda em andamento, mas não confirma aprovação de cada envio. Como a prova de Non Stop Ball já havia voltado a aparecer vazia após confirmação anterior (CP 396B e 415), sua persistência deve ser reavaliada na próxima consulta. O período contínuo do Play Console não foi consultado nesta rodada.
+- Próximo passo: acompanhar a persistência e a aprovação dos envios e manter a rotina de testes; acessos que exigem credenciais, confirmação de idade ou aceite continuam limitados às telas efetivamente testadas.
+
+<a id="cp-423-sandooq-dia3-30nov"></a>
+
+## CP 423 — Revisão e prova do Sandooq no dia 3
+
+- 30/11/2026, 20h38 (America/Sao_Paulo), R7. Swaptest no S25 mostrou 12 provas a enviar e cinco capturas de parceiros para revisar, 15/12 testadores na própria plataforma e nenhum pedido novo. O parceiro user6182290 enviou captura da tela Suporte e privacidade do Prisma PDV; a prova do dia 3 foi aprovada e o estado confirmado. Isso demonstra a tela exibida, não 14 dias de participação.
+- Sandooq abriu na tela de login e o seletor exibiu seis idiomas. Captura real do seletor enviada para dia 3; detalhe mostrou `Aguardando aprovação`. Não houve login, aceite ou teste de documentos. Próximo passo: revisar demais capturas e executar as provas restantes. Os dados do Swaptest não equivalem aos do Play Console.
+
+<a id="cp-424-revisoes-chatapp-ryokomi"></a>
+
+## CP 424 — Capturas de ChatApp e Ryokomi revisadas
+
+- 30/11/2026, 20h40 (America/Sao_Paulo), R7. As provas de parceiros do ChatApp e Ryokomi, dia 4, exibiam telas do Prisma PDV: apresentação no ChatApp; apresentação e suporte/privacidade no Ryokomi. Ambas foram aprovadas no Swaptest e os detalhes confirmaram `Aprovado`. A prova própria do ChatApp continuava aguardando aprovação.
+- As imagens comprovam as telas observadas, não a participação contínua por 14 dias. Próximo passo: revisar demais capturas e testar a fila restante.
+
+<a id="cp-425-revisoes-azulejo-beleaf"></a>
+
+## CP 425 — Capturas de Azulejo e Beleaf revisadas
+
+- 30/11/2026, 20h43 (America/Sao_Paulo), R7. As capturas dos parceiros de Azulejo e Beleaf no dia 4 foram inspecionadas e mostram, respectivamente, tela de cadastro e tela de entrada do Prisma. Ambas foram aprovadas e os detalhes confirmaram `Aprovado`. Isso comprova apenas as telas exibidas.
+- A contagem agregada permaneceu desatualizada durante a navegação; próximo passo é atualizar a fila, conferir outras revisões e executar os testes ainda pendentes.
+
+<a id="cp-426-burger-dia4"></a>
+
+## CP 426 — Burger Tycoon testado e prova enviada
+
+- 30/11/2026, 20h47 (America/Sao_Paulo), teste físico no S25. Huss Burger Tycoon Game abriu e a área My Restaurant apresentou o nível Street Stall, metas e progressão. A captura real foi enviada para o dia 4; Swaptest confirmou `Aguardando aprovação` e parceiro ainda sem envio. Toques no hambúrguer não alteraram o saldo observado; não se presume validação de pontuação.
+- Após atualizar a fila, as cinco capturas de parceiros revisadas nos CP 423–425 deixaram a contagem de aprovação em zero. Próximo passo: continuar as provas próprias restantes.
+
+<a id="cp-427-pakistani-erro150-dia4"></a>
+
+## CP 427 — Pakistani Drama: episódio e erro 150
+
+- 30/11/2026, 20h52 (America/Sao_Paulo), teste físico no S25. Após publicidade, o catálogo do Pakistani Drama abriu a página do episódio Yahya. A tentativa de reprodução levou ao player que mostrou erro 150 e informou que o proprietário desativou a reprodução em outros apps. A captura da página e a captura do erro foram enviadas para o dia 4; Swaptest confirmou `Aguardando aprovação`.
+- O vídeo não foi reproduzido. Próximo passo: continuar demais testes e acompanhar a aprovação e correção do problema.
+
+<a id="cp-428-swaptest-interrompido-chamada"></a>
+
+## CP 428 — Rotina Swaptest interrompida por chamada em andamento
+
+- 30/11/2026, aproximadamente 20h53 (America/Sao_Paulo), R7. Após a prova do Pakistani Drama (CP 427), o Samsung passou a exibir uma chamada de vídeo ativa; o controle do aparelho foi interrompido para não interferir. A última contagem observada antes do envio do Pakistani Drama era 10 provas próprias a enviar; o envio foi confirmado, mas a contagem posterior não pôde ser verificada. As cinco provas dos parceiros tiveram aprovação confirmada nos CP 423–425 e a fila de revisão mostrou zero antes da interrupção.
+- Nesta rodada Sandooq, Burger Tycoon e Pakistani Drama tiveram provas enviadas e confirmadas como aguardando aprovação (CP 423, 426 e 427). Restam testes próprios a identificar e executar. A contagem de 15/12 no Swaptest não é a do Play Console, que não foi consultado nesta rodada. Próximo passo: retomar quando o Samsung estiver livre e conferir a fila atualizada.
+
+<a id="cp-429-fila-samsung-camera-ativa"></a>
+
+## CP 429 — Fila consultada sem interromper uso do S25
+
+- 30/11/2026, 20h53 (America/Sao_Paulo), R7, após CP 428. Pela depuração Wi-Fi, consulta somente de leitura mostrou Swaptest com 9 provas a enviar, zero aguardando nossa aprovação e zero mensagens não lidas. O serviço de câmera informava cliente ativo, após a chamada observada no CP 428. Não foram executados novos testes, capturas ou envios nesta consulta para evitar interferência no uso do aparelho.
+- O Play Console não foi consultado e o período contínuo de 14 dias permanece sem nova verificação. Próximo passo: retomar os nove itens quando o Samsung estiver livre e acompanhar as aprovações e a contagem oficial.
+
+<a id="cp-430-swaptest-chamada-ainda-ativa"></a>
+
+## CP 430 — Retomada aguarda fim da chamada
+
+- 30/11/2026 (America/Sao_Paulo), R7, após CP 429. Samsung conectado por depuração Wi-Fi; consulta somente de leitura mostrou a tela de chamada do WhatsApp em primeiro plano e cliente de câmera ativo. Nenhum toque, teste ou envio foi realizado para não interromper a chamada.
+- Última fila verificada: nove provas próprias pendentes, sem captura para aprovação (CP 429). Próximo passo: retomar no Samsung após a chamada, quando o aparelho estiver livre, e confirmar a fila atualizada.
+
+<a id="cp-431-motu-chamada-sobreposta"></a>
+
+## CP 431 — Motu Patlu aberto durante chamada; prova aguardando captura
+
+- 30/11/2026, aproximadamente 21h04 (America/Sao_Paulo), R7. Por autorização expressa do usuário para prosseguir durante a chamada (CP 430), o S25 abriu Motu Patlu Video, o catálogo e a página de Samosa Ice-Cream, com opção Watch Now. Não houve confirmação de reprodução. A janela flutuante da chamada permaneceu sobre o aplicativo com vídeo de participantes; não foi enviada captura que a inclua. Tentativas de deslocar a janela não a ocultaram.
+- Nenhuma nova prova foi enviada nesta tentativa. Última fila observada: nove provas próprias. Próximo passo: ocultar a janela flutuante ou aguardar o fim da chamada, então gerar captura sem conteúdo da chamada e enviar a prova do Motu Patlu, seguindo para as demais tarefas.
+
+<a id="cp-432-motu-dia4-enviado"></a>
+
+## CP 432 — Prova do Motu Patlu enviada
+
+- 30/11/2026, 23h04 (America/Sao_Paulo), R7, continuação do CP 431. Após a janela de vídeo deixar de aparecer na tela, a página do episódio Samosa Ice-Cream foi capturada e a imagem verificada sem participantes da chamada. A captura foi enviada no Swaptest como prova do dia 4; o detalhe confirmou `Aguardando aprovação`. A reprodução não foi verificada.
+- Próximo passo: seguir as tarefas próprias restantes, conferindo cada captura antes de enviar e preservando a privacidade da chamada.
+
+<a id="cp-433-ryokomi-dia4-enviado"></a>
+
+## CP 433 — Ryokomi atualizado e prova enviada
+
+- 30/11/2026, 23h09 (America/Sao_Paulo), teste físico no S25. Ryokomi foi atualizado pela Play, abriu a apresentação e avançou da primeira para a segunda tela, sobre funcionamento offline. A captura verificada sem janela da chamada foi enviada na tarefa do dia 4; o detalhe mostrou `Aguardando aprovação` e a prova do parceiro `Aprovado`.
+- A apresentação não comprova funcionamento offline, sincronização ou teste autenticado. Próximo passo: continuar as demais provas da fila.
+
+<a id="cp-434-azulejo-dia4-enviado"></a>
+
+## CP 434 — Azulejo testado e prova enviada
+
+- 30/11/2026, 23h17 (America/Sao_Paulo), R7, teste físico no S25. Na troca cujo parceiro já tinha prova aprovada, foi aberto Azulejo & Talavera Coloring, selecionada uma ilustração e testado o preenchimento com duas cores. A captura verificada sem vídeo da chamada foi enviada como prova do dia 4; o Swaptest confirmou `Aguardando aprovação`.
+- O painel exibiu 15/12 testadores para o Prisma, número do Swaptest que não comprova engajamento individual nem a contagem oficial do Play Console. A fila tinha sete provas antes deste envio; não foi recontada após o envio. Próximo passo: priorizar parceiros com provas recentes, procurar novas parcerias e identificar com segurança aplicativos de parcerias encerradas para desinstalar.
+
+<a id="cp-435-beleaf-nova-solicitacao"></a>
+
+## CP 435 — Beleaf testado e oportunidade no mercado
+
+- 30/11/2026, 23h24 (America/Sao_Paulo), R7, teste físico no S25. Na troca com prova do parceiro aprovada, foi criada a frase “Every small step counts.” no Beleaf e confirmada na lista. Captura sem vídeo da chamada enviada como prova do dia 4; o Swaptest confirmou `Aguardando aprovação`.
+- No mercado foi acionado `Começar a Testar Juntos` para Minik Kaşif; o aplicativo mostrou `Pedido Swap enviado!` e também `ATIVO`, sem confirmação independente de aceite ou teste do Prisma pelo parceiro. A fila antes do envio do Beleaf mostrava seis provas próprias e nenhuma aguardando nossa aprovação. A aba Concluídos não apresentou itens identificáveis; nenhuma desinstalação foi feita sem associação segura a uma parceria encerrada.
+- Próximo passo: acompanhar o pedido, priorizar parceiros com atividade comprovada e identificar aplicações de parcerias encerradas antes de desinstalar. O Play Console e os 14 dias contínuos ainda não foram verificados nesta consulta.
+
+<a id="cp-436-prioridade-engajamento"></a>
+
+## CP 436 — Prioridade de engajamento e rotina atualizada
+
+- 30/11/2026, aproximadamente 23h28 (America/Sao_Paulo), R7. A fila passou a mostrar sete provas a enviar, zero para aprovar e zero mensagens não lidas após a nova solicitação; essa variação não foi atribuída a uma causa confirmada. No histórico de Non Stop Ball, o parceiro não havia enviado prova do dia 3 e tampouco a do dia 4 estava enviada; seguindo a prioridade do usuário, a tarefa foi deixada para depois, sem desfazer a parceria.
+- A automação existente `Teste fechado diário` permaneceu ativa às 19h25 e recebeu a orientação de priorizar parceiros com atividade comprovada, buscar outros e desinstalar somente apps associados com segurança a parcerias encerradas, preservando parcerias ainda ativas. Nenhum app foi desinstalado nesta consulta por falta dessa identificação. Próximo passo: acompanhar novos pedidos e aprovações, verificar parcerias encerradas e conferir a contagem oficial no Play Console.
+
+<a id="cp-437-sandooq-dia4-02dez"></a>
+
+## CP 437 — Prova do parceiro Sandooq revisada e teste retribuído
+
+- 02/12/2026, aproximadamente 00h49 (America/Sao_Paulo), R7, Samsung S25 por Wi-Fi. A fila exibiu 16 provas próprias a enviar, três capturas para revisão e 16/12 testadores no Swaptest. Na troca Sandooq, a captura do parceiro mostrava a tela de cadastro do Prisma e foi aprovada; o detalhe confirmou `Aprovado`.
+- O Sandooq foi aberto e a interface inicial mudou de inglês para árabe ao selecionar o idioma; captura real da tela foi enviada como prova do dia 4, com estado `Aguardando aprovação`. Não houve login nem teste de documentos. A captura do parceiro comprova a tela apresentada, não o uso contínuo.
+- Próximo passo: revisar as demais capturas e retribuir apenas a parceiros com evidências recentes de atividade, conforme orientação do usuário. O Play Console não foi consultado.
+
+<a id="cp-438-azulejo-dia5-02dez"></a>
+
+## CP 438 — Azulejo: captura revisada e prova enviada
+
+- 02/12/2026, aproximadamente 00h53 (America/Sao_Paulo), R7, teste físico no S25. A prova do parceiro mostrava o formulário do Prisma com validações de campos obrigatórios; foi aprovada. No Azulejo & Talavera, uma ilustração diferente foi aberta e áreas preenchidas com duas cores. A prova do dia 5 foi enviada e o Swaptest confirmou `Aguardando aprovação`, com a prova do parceiro `Aprovado`.
+- A captura do parceiro comprova a tela exibida, não a continuidade de 14 dias. Próximo passo: revisar a prova do Beleaf e retribuir ao parceiro se a evidência for pertinente.
+
+<a id="cp-439-bloqueio-02dez"></a>
+
+## CP 439 — Continuação aguarda desbloqueio
+
+- 02/12/2026, aproximadamente 00h54 (America/Sao_Paulo), R7. Após o envio da prova do Azulejo (CP 438), o Samsung voltou à tela de bloqueio e não foi possível retornar à fila. A última contagem observada antes do envio era 15 provas próprias e duas capturas para revisar; Azulejo foi revisado e sua prova enviada em seguida, sem nova contagem confirmada.
+- A captura do Beleaf ainda precisava de revisão. Próximo passo: com o aparelho desbloqueado, revisar essa prova e retribuir se pertinente; prosseguir apenas com parceiros que estejam testando o Prisma. O usuário foi avisado do bloqueio.
+
+<a id="cp-440-beleaf-dia5-02dez"></a>
+
+## CP 440 — Beleaf: captura revisada e teste retribuído
+
+- 02/12/2026, aproximadamente 01h05 (America/Sao_Paulo), R7, após desbloqueio do S25. A captura do parceiro do Beleaf mostrava o Prisma instalado na Play; foi aprovada após nova tentativa, com confirmação no Swaptest. Ela comprova instalação, não uso naquele dia; no dia anterior a captura do mesmo parceiro mostrava a tela de entrada do Prisma (CP 425).
+- No Beleaf 5.0, foi selecionada a fonte Classic nas configurações do widget, e a captura da seleção enviada como prova do dia 5. O detalhe confirmou `Aguardando aprovação` e prova do parceiro `Aprovado`. Uma falha de conexão inicial impediu a primeira aprovação, mas a segunda foi confirmada.
+- Próximo passo: verificar fila atual e histórico recente dos demais parceiros; retribuir somente a quem tem evidência de estar testando o Prisma, conforme orientação. Play Console não consultado.
+
+<a id="cp-441-fila-apos-beleaf"></a>
+
+## CP 441 — Fila conferida após provas recíprocas
+
+- 02/12/2026, aproximadamente 01h07 (America/Sao_Paulo), R7. Após os envios de Sandooq, Azulejo e Beleaf (CP 437, 438 e 440), a fila do Swaptest mostrou 13 provas próprias a enviar, zero capturas aguardando revisão e zero mensagens não lidas. Os três envios apareciam como `Aguardando aprovação`, com provas dos respectivos parceiros aprovadas.
+- Os demais cartões observados mostravam parceiro ainda sem envio no dia exibido; foram deixados pendentes conforme a orientação de priorizar quem está fazendo. Isso não determina, por si só, que esses parceiros abandonaram o teste. Nenhuma parceria foi desfeita e o Play Console não foi consultado.
+- Próximo passo: acompanhar novas provas dos parceiros e retribuir aos participantes com evidência recente de uso do Prisma; verificar a contagem oficial e os 14 dias no Console quando acessível.
+
+<a id="cp-442-ryokomi-dia5-02dez"></a>
+
+## CP 442 — Ryokomi: acesso aberto e prova enviada
+
+- 02/12/2026, aproximadamente 01h14 (America/Sao_Paulo), R7, teste físico no S25. O parceiro Ryokomi tinha enviado prova da tela do Prisma no dia 4, revisada no CP 424; no dia 5 sua nova prova ainda não havia sido enviada. Como havia evidência recente de participação, o Ryokomi foi aberto, a apresentação pulada e a tela de entrada examinada. A captura foi enviada como prova do dia 5; o Swaptest confirmou `Aguardando aprovação`.
+- Não foram informadas credenciais nem realizado login; não se presume teste de viagem ou funcionalidades internas. O histórico do ChatApp no dia 5 dizia que o parceiro não enviou prova; a tarefa foi mantida pendente. Próximo passo: conferir os demais históricos e retribuir apenas a quem apresentar evidência recente de teste do Prisma.
+
+<a id="cp-443-fila-apos-ryokomi"></a>
+
+## CP 443 — Fila após Ryokomi
+
+- 02/12/2026, aproximadamente 01h15 (America/Sao_Paulo), R7. Após o envio confirmado do Ryokomi (CP 442), o Swaptest mostrou 12 provas próprias a enviar, nenhuma captura aguardando nossa aprovação e nenhuma mensagem não lida. Parte dos parceiros ainda não tinha enviado prova no dia exibido; isso, isoladamente, não comprova abandono. Não foram desfeitas parcerias.
+- Próximo passo: acompanhar as provas recebidas e os históricos recentes para retribuir aos parceiros que estejam testando; verificar contagem e período no Play Console quando possível.
+
+<a id="cp-444-historicos-parceiros-02dez"></a>
+
+## CP 444 — Históricos dos parceiros pendentes conferidos
+
+- 02/12/2026, aproximadamente 01h35 (America/Sao_Paulo), R7. Com o S25 desbloqueado, o Swaptest mostrou 12 provas próprias pendentes, zero capturas para revisão e zero mensagens não lidas. Nas trocas Sudoku, DilmyWap, Motu Patlu, Calculator, Pakistani Drama e Burger Tycoon, o parceiro constava sem envio no dia 4; em DragonDoku e Arrow Puzzle, sem envio no dia 5; e em Minik Kaşif, sem envio no dia 1. O dia corrente dessas trocas também estava sem prova do parceiro. ChatApp já havia sido verificado no CP 442.
+- Seguindo a orientação de retribuir a quem esteja testando o Prisma, nenhum desses testes foi executado nesta revisão. A falta de captura não prova que o aplicativo não foi usado; as trocas permaneceram intactas. Nenhuma nova prova foi enviada e o Play Console não foi consultado. Próximo passo: acompanhar novos envios dos parceiros e retribuir quando houver evidência recente de participação.
+
+<a id="cp-445-acompanhamento-02dez"></a>
+
+## CP 445 — Nova consulta à fila de parceiros
+
+- 02/12/2026, 01h39 (America/Sao_Paulo), R7. Após o CP 444, o S25 foi acessado por Wi-Fi e a tela de tarefas do Swaptest foi atualizada; continuou mostrando 12 provas próprias a enviar, zero capturas para nossa aprovação e zero mensagens não lidas. Nenhum novo teste ou envio foi realizado nesta consulta.
+- A rotina diária existente permanece ativa; próximo passo: revisar novas provas do Prisma quando surgirem e retribuir aos respectivos parceiros. O Play Console não foi consultado.
+
 ## CP 446 — R6 conectores Pix do lojista, InfiniteTap por deeplink e estorno real (02/12/2026)
 
 - 02/12/2026 (America/Sao_Paulo), R6. Escopo escolhido pelo usuário: somente a frente de pagamentos. **Construído e validado localmente; não validado com provedores reais nem no Android físico; sem aceite humano.** Nada foi commitado nem implantado.
@@ -4921,3 +5490,688 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
   - Nada foi testado em tela ou aparelho.
 - **Ordem de publicação obrigatória:** publicar o app com os enums ampliados (provedores novos e estado `estornada`) antes de ligar `PDV_CONECTORES_PIX` ou usar estorno no servidor. Versões antigas recusam esses valores no parse.
 - **Próximo passo:** o usuário cria contas sandbox do Asaas, PagBank e PicPay e autoriza o ensaio. Depois: deploy em homologação, ciclo QR → confirmação → sync → estorno no Samsung por provedor, e InfiniteTap com o app InfinitePay real.
+
+<a id="cp-447-sandooq-dia5-02dez"></a>
+
+## CP 447 — Sandooq: prova revisada e navegação testada
+
+- 02/12/2026, aproximadamente 19h34 (America/Sao_Paulo), R7, teste físico no S25. Swaptest mostrava 15 provas próprias a enviar, três capturas para revisão e 15/12 testadores. A captura do parceiro Sandooq mostrava o cadastro do Prisma e foi aprovada; o detalhe confirmou `Aprovado`.
+- No Sandooq, o idioma foi alterado de árabe para inglês e o link da política de privacidade abriu a página correspondente no navegador. A captura real foi enviada como prova do dia 5; o detalhe confirmou `Aguardando aprovação`. Não houve login nem teste de documentos.
+- Próximo passo: revisar as outras duas capturas e retribuir aos parceiros com evidências de teste do Prisma. O número do Swaptest não equivale à contagem oficial do Play Console.
+
+<a id="cp-448-azulejo-dia6-02dez"></a>
+
+## CP 448 — Azulejo: termos revisados e pintura retribuída
+
+- 02/12/2026, aproximadamente 19h39 (America/Sao_Paulo), R7, teste físico no S25. A captura do parceiro Azulejo mostrava os termos do Prisma; foi aprovada e o Swaptest confirmou `Aprovado`. No app Azulejo foi aberta uma ilustração da categoria Fiesta de Puebla, com preenchimento de áreas em duas cores. A captura real foi enviada como prova do dia 6 e ficou `Aguardando aprovação`.
+- A captura do parceiro comprova a tela apresentada, não o uso contínuo de 14 dias. Próximo passo: revisar a prova restante do Beleaf e retribuir se pertinente.
+
+<a id="cp-449-beleaf-dia6-02dez"></a>
+
+## CP 449 — Beleaf: privacidade revisada e edição testada
+
+- 02/12/2026, aproximadamente 19h43 (America/Sao_Paulo), R7, S25 físico. A captura do parceiro Beleaf mostrava a seção de privacidade do Prisma; foi aprovada e o Swaptest confirmou `Aprovado`. No Beleaf, uma frase de teste anterior foi editada, salva e verificada na lista. A captura real foi enviada como prova do dia 6 e ficou `Aguardando aprovação`.
+- As três capturas inicialmente aguardando revisão foram tratadas; falta confirmar a contagem atual da fila. O resultado comprova as telas observadas, não o período contínuo no Play Console. Próximo passo: atualizar a fila e acompanhar outros parceiros ativos.
+
+<a id="cp-450-fila-02dez-noite"></a>
+
+## CP 450 — Fila após revisão e testes da noite
+
+- 02/12/2026, aproximadamente 19h44 (America/Sao_Paulo), R7. Após retribuir Sandooq, Azulejo e Beleaf (CP 447–449), a fila mostrou 11 provas próprias a enviar, zero capturas aguardando nossa aprovação e zero mensagens não lidas. Os três envios confirmados aguardavam aprovação dos parceiros. A contagem do painel no início era 15/12 testadores no Swaptest, ante 16/12 na consulta anterior do CP 437; o motivo da variação não foi estabelecido.
+- O Play Console não foi consultado e a contagem oficial e os 14 dias não foram verificados. Próximo passo: acompanhar os parceiros e suas aprovações, retribuir novas provas e verificar o Console quando acessível. Não houve desinstalações nesta rodada.
+
+<a id="cp-451-filmywap-desinstalado"></a>
+
+## CP 451 — FilmyWap removido após histórico sem provas
+
+- 02/12/2026, aproximadamente 19h50 (America/Sao_Paulo), R7, S25 físico. Por pedido explícito do usuário para desinstalar apps cujos parceiros não fizeram sua parte, a troca DilmyWap foi verificada: o parceiro estava sem prova nos dias 4 e 5 e ainda não havia enviado no dia 6. O link da troca abriu a ficha `FilmyWap Movies & Web Series`; a desinstalação foi confirmada e a Play passou a exibir `Instalar`.
+- Ausência de prova não comprova que o parceiro jamais usou o Prisma; a parceria no Swaptest não foi desfeita. Próximo passo: verificar as demais trocas e possíveis provas de parceiros ativos, identificando cada aplicativo antes de removê-lo. Os testes recíprocos da rodada anterior estão nos CP 447–450.
+
+<a id="cp-452-motu-desinstalado"></a>
+
+## CP 452 — Motu Patlu Video removido
+
+- 02/12/2026, aproximadamente 19h54 (America/Sao_Paulo), R7, S25 físico. Por solicitação do usuário, foi conferida a troca Motu Patlu: parceiro sem prova no dia 4 (CP 444), sem prova no dia 5 e ainda sem envio no dia 6. O link da troca abriu a ficha `Motu Patlu Video`; a desinstalação foi confirmada e a Play exibiu `Instalar`.
+- A troca no Swaptest não foi desfeita. A falta de prova não comprova ausência absoluta de uso do Prisma. Próximo passo: verificar os demais históricos, preservar apps de parceiros ativos e revisar as pendências.
+
+<a id="cp-453-limpeza-interrompida-uso"></a>
+
+## CP 453 — Limpeza interrompida por uso concorrente
+
+- 02/12/2026, aproximadamente 19h55 (America/Sao_Paulo), R7. Após as remoções confirmadas de FilmyWap e Motu Patlu Video (CP 451–452), a tentativa de voltar à fila coincidiu com outro jogo em primeiro plano no Samsung. Os toques foram interrompidos para preservar o uso concorrente; não se confirma que a navegação de retorno pretendida tenha ocorrido antes da troca de tela.
+- Na última consulta confirmada, a fila tinha 11 provas próprias, zero capturas para revisão e zero mensagens não lidas (CP 450). Os testes de Sandooq, Azulejo e Beleaf foram enviados e aguardavam aprovação (CP 447–449). A limpeza e a verificação das demais trocas permanecem incompletas; a interpretação de “questões” foi solicitada ao usuário. Próximo passo: retomar quando o aparelho estiver livre e confirmar os demais históricos e apps individualmente.
+
+<a id="cp-447-r6-api-implantada-em-homologacao-e-0123-27-enviada-a-play-02122026"></a>
+
+## CP 447 — R6: API implantada em homologação e 0.1.23 (27) enviada à Play (02/12/2026)
+
+- 02/12/2026 (America/Sao_Paulo), R6, continuação do [CP 446](#cp-446-r6-conectores-pix-do-lojista-infinitetap-por-deeplink-e-estorno-real-02122026). O usuário autorizou gerar e implantar.
+- **CI:** o primeiro CI (46983500804, `bdada82`) falhou no typecheck: o workspace mobile do CI acusou parâmetro implícito em `lerConectoresPix` (`apps/api/src/configuracao.ts`). A correção `16b7235` passou no CI 46984268895 (tipos, testes com PostgreSQL 17 e imagem). O job de produção foi ignorado.
+- **API:** `16b7235` implantada somente em `aladdin/pdv-api-homologacao` (branch `codex/pdv-homologacao-real` conferida em Fonte). Por HTTPS: `/saude` 200; `GET /pagamentos/conexoes`, `PUT /pagamentos/conexoes/asaas` e `POST /pagamentos/cobrancas/x/estornar` 401 sem sessão; `POST /webhooks/pdv-pix/...` 404 para provedor ou conexão inexistentes; `/suporte/solicitacoes` 401; `/assinatura/configuracao` inalterada (`google_play`). `PDV_CONECTORES_PIX` segue vazio. Produção não foi tocada.
+- **App:**
+  - `builds/pdv-homologacao-0.1.23-play-billing-vc27-aab-sem-assinatura.aab`: 49.595.807 bytes, SHA-256 `cc910c13fb5a1310dbd884a30a05d9ba8ae27f3685578bb688a66321e0385a94`, versionCode 27, pacote `br.com.pdv.mobile`, verificador PASS.
+  - O titular digitou a senha no `jarsigner` e gerou `builds/pdv-homologacao-0.1.23-play-billing-vc27-assinado.aab`: SHA-256 `bc6c68c8a4b7cf300bd789f342006200671b9cdb513e7065abda2900421a2e68`, `jar verified`, certificado SHA-256 `8B:86:81:63:74:3A:17:7F:7B:4D:10:86:18:7F:0C:FF:23:DF:01:B5:B1:4C:DD:86:CD:AB:E1:A3:E5:E7:D9:40` (mesmo da versão 26).
+- **Play Console:**
+  - O titular anexou o AAB, porque o envio pelo navegador é limitado a 10 MB.
+  - Na faixa "Teste fechado - Play Billing Homologação" foi criada a versão "0.1.23 (27)": App bundle 27 (0.1.23), API 24+, alvo 36, notas pt-BR, "Tudo pronto para o lançamento" e nenhum aparelho perdeu compatibilidade.
+  - A Visão geral da publicação tinha uma única mudança pendente ("0.1.23 (27) — Iniciar o lançamento completo"). Ela foi enviada para revisão e está na verificação automática de problemas comuns, antes da revisão do Google.
+- **Não comprovado:** aprovação da Play, instalação da 27 no Samsung, conectores com sandbox real e InfiniteTap com o app InfinitePay.
+- **Próximo passo:** acompanhar a revisão da Play. Depois da aprovação, instalar a 27 no Samsung e criar as contas sandbox do Asaas, PagBank e PicPay (pelo usuário). Só então ligar `PDV_CONECTORES_PIX` em homologação para o ensaio ponta a ponta.
+
+<a id="cp-454-pakistani-desinstalado"></a>
+
+## CP 454 — Pakistani Drama removido após conferência
+
+- 02/12/2026, aproximadamente 20h (America/Sao_Paulo), R7, S25 físico. Na troca Pakistani Drama, o parceiro estava sem prova no dia 4 (CP 444), sem prova no dia 5 e ainda sem envio no dia 6. A ficha vinculada identificou `PK - Pakistani Drama & Serials (Beta)`; por solicitação do usuário, o app foi desinstalado e a Play passou a mostrar `Instalar`.
+- A parceria não foi desfeita; a ausência de capturas não comprova ausência absoluta de uso do Prisma. Próximo passo: conferir as demais parcerias, revisar eventuais novas provas e preservar os apps de testadores ativos.
+
+<a id="cp-455-calculator-desinstalado"></a>
+
+## CP 455 — Smart Calculator removido após conferência
+
+- 02/12/2026, aproximadamente 20h03 (America/Sao_Paulo), R7, S25 físico. O parceiro da troca Calculator estava sem prova no dia 4 (CP 444), sem prova no dia 5 e ainda sem envio no dia 6. O link identificou `Smart Calculator`, de Harzeet Singh; o app foi desinstalado a pedido do usuário e a Play passou a mostrar `Instalar`.
+- No teste anterior havia sido alcançada a tela de definição do cofre sem criação de código (CP 420). A troca no Swaptest não foi desfeita e a falta de captura não prova ausência total de uso. Próximo passo: verificar as demais parcerias e preservar apps de testadores ativos.
+
+<a id="cp-456-dragondoku-desinstalado"></a>
+
+## CP 456 — DragonDoku removido após conferência
+
+- 02/12/2026, aproximadamente 20h07 (America/Sao_Paulo), R7, S25 físico. O parceiro da troca DragonDoku não havia enviado provas nos dias 4 e 5 e ainda não enviara no dia 6. A ficha vinculada confirmou `DragonDoku`, de D.A.R.W.; a desinstalação solicitada pelo usuário foi concluída e a Play mostrou `Instalar`.
+- A troca permaneceu ativa no Swaptest. A ausência de prova não comprova ausência total de uso do Prisma. Próximo passo: continuar conferindo o histórico de cada parceria e preservando apps cujos parceiros testam o Prisma.
+
+<a id="cp-457-arrow-desinstalado"></a>
+
+## CP 457 — Arrow Puzzle removido após conferência
+
+- 02/12/2026, aproximadamente 20h10 (America/Sao_Paulo), R7, S25 físico. O parceiro da troca Arrow Puzzle não enviou provas nos dias 4 e 5 e ainda não havia enviado no dia 6. A prova própria do dia 4 estava aprovada. A ficha vinculada confirmou `Arrow Puzzle: Brain Teaser`, de D.A.R.W.; foi desinstalado conforme solicitado e a Play exibiu `Instalar`.
+- A troca permaneceu ativa. Ausência de prova não confirma ausência absoluta de uso do Prisma. Próximo passo: seguir a revisão dos demais históricos e preservar os aplicativos dos parceiros ativos.
+
+<a id="cp-458-burger-desinstalado"></a>
+
+## CP 458 — Burger Tycoon removido após conferência
+
+- 02/12/2026, aproximadamente 20h13 (America/Sao_Paulo), R7, S25 físico. O parceiro da troca Burger Tycoon não enviou prova nos dias 4 e 5 e ainda não enviara no dia 6. A ficha vinculada identificou `Huss Burger Tycoon Game`, de Process Studio; o aplicativo foi desinstalado conforme solicitado e a Play exibiu `Instalar`.
+- A troca permaneceu ativa. A falta de captura não comprova ausência total de uso do Prisma. Próximo passo: revisar demais históricos e preservar os apps de parceiros ativos.
+
+<a id="cp-459-nonstop-desinstalado"></a>
+
+## CP 459 — Non Stop Ball removido após conferência
+
+- 02/12/2026, aproximadamente 20h17 (America/Sao_Paulo), R7, S25 físico. Na troca com MrHideo, a prova do parceiro não foi enviada no dia 3 (CP 436), no dia 4 (CP 444) nem no dia 5, e ainda não havia envio no dia 6. O link identificou `Non Stop Ball`, de Mr Hideo; o app foi desinstalado conforme solicitado e a Play exibiu `Instalar`.
+- A troca não foi desfeita; ausência de captura não comprova ausência total de uso. Próximo passo: verificar os demais itens e acompanhar provas dos parceiros ativos.
+
+<a id="cp-460-console-12-testadores-4-dias"></a>
+
+## CP 460 — Play Console: 12 testadores por 4 dias
+
+- 02/12/2026, aproximadamente 20h23 (America/Sao_Paulo), R7. O painel oficial do Google Play Console para Prisma PDV mostra concluídos os requisitos de publicar uma versão de teste fechado e ter ao menos 12 testadores participantes. O requisito de 14 dias ainda não está concluído: o painel informa `12 testadores estão participando continuamente há 4 dias` e o botão de solicitar produção está desabilitado.
+- É evidência externa do Console, distinta dos 15/12 exibidos pelo Swaptest. Próximo passo: preservar a participação contínua dos testadores, acompanhar os parceiros ativos e verificar o progresso do Console nas próximas consultas.
+
+<a id="cp-461-acompanhamento-limpeza"></a>
+
+## CP 461 — Acompanhamento e limpeza de parcerias
+
+- 02/12/2026, aproximadamente 20h25 (America/Sao_Paulo), R7. Após os CP 451–459, foram confirmadas oito desinstalações de apps vinculados a parceiros com ausência repetida de provas: FilmyWap, Motu Patlu Video, Pakistani Drama, Smart Calculator, DragonDoku, Arrow Puzzle, Huss Burger Tycoon e Non Stop Ball. As parcerias no Swaptest não foram desfeitas. A última fila observada permanecia com 11 provas próprias a enviar, zero capturas para revisão e zero mensagens não lidas; os testes dos parceiros com prova Sandooq, Azulejo e Beleaf foram enviados (CP 447–449).
+- O aplicativo Minik foi preservado pois há histórico de mais de uma troca a esclarecer; outros itens permanecem para revisão caso a caso. A rotina diária existente foi atualizada conforme a autorização do usuário para remover apps de parceiros que não cumprem a troca, após conferência de histórico e de eventuais parcerias compartilhadas, sem desfazer parcerias automaticamente.
+- O Console oficial informa 12 participantes contínuos por 4 dias (CP 460), e o requisito de 14 dias segue pendente. Próximo passo: acompanhar a participação, revisar novas evidências e completar a identificação das trocas remanescentes. Não há validação de participação contínua além do indicador do Console.
+
+<a id="cp-462-fila-console-14-testadores"></a>
+
+## CP 462 — Fila e indicador oficial reconferidos
+
+- 02/12/2026, aproximadamente 20h28 (America/Sao_Paulo), R7. O painel do Swaptest mostrou 14/12 testadores, ante 15/12 na consulta anterior (CP 450), sem identificação da causa. A fila permaneceu com 11 provas próprias a enviar, nenhuma captura aguardando nossa aprovação e nenhuma mensagem não lida. As provas de Sandooq, Azulejo e Beleaf permaneciam `Aguardando aprovação`, com os parceiros `Aprovado`.
+- O Play Console foi recarregado e continuou mostrando 12 testadores participando continuamente há 4 dias; o requisito de 14 dias ainda não estava concluído e a solicitação de produção permanecia desabilitada. O indicador oficial e a contagem do Swaptest medem estados distintos.
+- A tela de detalhes do Prisma no Swaptest não apresentou relação nominal de testadores. O Minik permaneceu instalado: os registros mostram troca anterior e uma troca mais recente, mas não foi possível confirmar se há outra parceria que exija o mesmo app. Nenhuma prova foi enviada nem app removido nesta consulta. Próximo passo: acompanhar novas provas e esclarecer as trocas antes de remover apps compartilhados.
+
+<a id="cp-463-pendencias-hoje"></a>
+
+## CP 463 — Consulta das pendências de hoje
+
+- 02/12/2026 (America/Sao_Paulo), R7. O painel do Swaptest foi consultado novamente no S25 e mostrou 11 provas próprias a enviar, zero capturas para aprovar, zero mensagens não lidas e nenhum novo pedido de swap; o Prisma aparecia com 14/12 testadores no Swaptest. Nenhum novo teste, envio ou desinstalação foi realizado nesta consulta.
+- Os envios para Sandooq, Azulejo e Beleaf aguardavam aprovação na consulta anterior (CP 462). O último indicador oficial do Play Console foi 12 participantes contínuos por 4 dias (CP 462), sem nova consulta ao Console nesta verificação. Próximo passo: acompanhar provas recebidas e esclarecer as parcerias remanescentes antes de novas remoções.
+
+<a id="cp-464-r4-tipo-do-produto-e-upcitemdb"></a>
+
+## CP 464 — R4: tipo do produto pelo código de barras e UPCitemdb
+
+- 02/12/2026, por volta das 22h (America/Sao_Paulo), R4 (item "Homologar catálogo próprio e Open Food Facts"). **Construído e validado localmente; não implantado, sem nova versão do app, sem commit.**
+- Pedido do usuário: ao ler o código de barras, o app deve reconhecer o item (ex.: saber que é um barbeador) consultando uma API gratuita ou oficial. Medição inicial: o EAN 7702018325696 (Gillette Prestobarba 3) dava 404 no Open Food Facts, no Open Beauty Facts e no Open Products Facts.
+- Construído:
+  - Nova fonte UPCitemdb (`apps/api/src/fontes/upcItemDb.ts`): endpoint gratuito sem chave, plano pago opcional por `PDV_UPCITEMDB_KEY`, sem imagem, com disjuntor em memória (cota diária até a meia-noite UTC; rajada, 60 s). Os termos consultados não exigem atribuição nem vedam guardar resultados; o crédito "Dados do UPCitemdb" foi mantido. O uso comercial no plano gratuito ainda pede conferência jurídica.
+  - Tipo do produto: `classificarProduto` em `packages/shared/src/categoriaProduto.ts`; campo `categoria` em `ProdutoCatalogoSchema`; coluna `catalogo_ean.categoria` (migração `apps/api/drizzle/0016_confused_blade.sql`). Linhas antigas são classificadas pelo nome na leitura. O app mostra "Tipo identificado: …" no formulário e no cadastro rápido.
+  - Cascata: um "product not found" do Open Food Facts encerra as bases irmãs, que usam o mesmo banco. A dica "different product type" continua levando à base certa, e o UPCitemdb é sempre a última tentativa. O orçamento ficou em 2 s, porque o app desiste em 2,5 s.
+- Validações: API, 935/935 testes (Vitest/PGlite); shared, 204/204; mobile, 721/721; `tsc --noEmit` limpo nos três. Fumaça real por HTTPS desta máquina: Open Food Facts 891 ms (não conhece) + UPCitemdb 714 ms = 1,6 s. Resultado: nome "Gillette Prestobarba 3 Fifa World Cup Brazil Special Edition…", marca Gillette, tipo **Aparelho de barbear**.
+- Fonte oficial do governo avaliada e não implementada: o Cadastro Centralizado de GTIN (SEFAZ/SVRS, `ccgConsGTIN`, NT 2022.001) exige certificado ICP-Brasil de emitente de NF-e e só cobre prefixos 789/790. Ver [catálogo EAN](produto-catalogo-ean.md).
+- Limitações: o UPCitemdb gratuito tem cota de cerca de 100 consultas/dia por IP do servidor, mitigada pelo catálogo próprio, que grava cada código uma vez. A cobertura de EAN 789 regional é fraca (0 de 5 na sondagem). Títulos podem vir em inglês, mas são sugestões editáveis. A migração 0016 só rodou em PGlite.
+- Pendências: commit/CI, implantar a API e a migração na homologação, gerar uma versão do app com o tipo identificado, amostra física de 100 itens e p95 em 4G. Próximo passo: com autorização do usuário, commitar, rodar o CI e implantar na homologação.
+
+<a id="cp-465-r4-tipo-do-produto-implantado-em-homologacao"></a>
+
+## CP 465 — R4: tipo do produto e UPCitemdb implantados em homologação
+
+- 02/12/2026, por volta das 22h50 (America/Sao_Paulo), R4, continuação do [CP 464](#cp-464-r4-tipo-do-produto-e-upcitemdb). O usuário autorizou o commit e o deploy.
+- **Commit:** `551aa8c` na branch `codex/pdv-homologacao-real`, só com os arquivos da entrega (API, shared, mobile, migração 0016 e `docs/produto-catalogo-ean.md`). As alterações de outros trabalhos ficaram de fora e continuam no working tree: páginas públicas, `suporte.ts`, `build-android.ps1`, docs da Play e os checkpoints/roadmap.
+- **CI:** o run 47012986414 passou em "Types, tests and container" (PostgreSQL 17); o job de produção foi ignorado.
+- **API:** `551aa8c` implantado somente em `aladdin/pdv-api-homologacao` (EasyPanel; build com sucesso às 01:44:19 GMT de 03/12). `/saude` respondeu 200 durante e depois da troca do contêiner. A migração 0016 roda antes de o servidor aceitar conexões, então o contêiner saudável indica que ela foi aplicada (inferência, sem consulta direta ao banco). `GET /catalogo/ean/7702018325696` sem sessão respondeu 401, como esperado. Produção não foi tocada.
+- **Não comprovado:** a consulta autenticada no servidor de homologação, que exige uma conta de teste com código por e-mail; a tela do app (a versão publicada 0.1.23 não conhece a fonte `upcitemdb` e cai no cadastro manual, sem travar); a amostra de 100 itens e o p95 em 4G.
+- **Próximo passo:** fazer a consulta autenticada em homologação com uma conta de teste e gerar uma nova versão do app com o "Tipo identificado".
+
+<a id="cp-466-r4-apk-tipo-do-produto-no-s25"></a>
+
+## CP 466 — R4: APK de homologação com o tipo do produto instalado no S25
+
+- 02/12/2026, por volta das 23h22 (America/Sao_Paulo), R4, continuação do [CP 465](#cp-465-r4-tipo-do-produto-implantado-em-homologacao). Pedido do usuário: gerar o app, instalar no S25 por ADB Wi-Fi e deixar o leitor pronto para bipar um item qualquer.
+- **Build:** `pwsh scripts/build-android.ps1 -Perfil homologacao`, que gera um APK interno com pacote separado (`br.com.pdv.mobile.homologacao`). Arquivo: `builds/pdv-homologacao-0.1.23.apk`, SHA-256 `2f16f24471e7fe77fec56ac694f77b245751b60b083b59b0339786654e27d83e`, verificador PASS, aponta para a API de homologação. Gradle: `BUILD SUCCESSFUL in 8m 39s`. O working tree inclui o commit `551aa8c` e alterações locais não commitadas de outros trabalhos (por exemplo, `packages/shared/src/suporte.ts`).
+- **S25 (SM-S938B):** ADB Wi-Fi já conectado; `adb install -r` concluído com sucesso. Instalado `br.com.pdv.mobile.homologacao` 0.1.23 (versionCode 24). O app da Play (`br.com.pdv.mobile`, versionCode 26) não foi tocado.
+- **Estado:** o app está aberto em "Entrar na sua conta". A instalação nova não tem sessão, então o titular precisa digitar o e-mail e o código. Nenhum dado foi digitado pela sessão.
+- **Não comprovado:** login, abertura do leitor ("Produtos → Cadastrar bipando"), bipe real e exibição de "Tipo identificado".
+- **Próximo passo:** depois do login do titular, abrir o leitor e bipar um item qualquer; registrar o EAN, a sugestão, o tipo e o tempo.
+
+<a id="cp-467-r4-seu-negocio-na-nuvem-alcool-em-gel"></a>
+
+## CP 467 — R4: primeiro bipe real no S25 e nova fonte Seu Negócio na Nuvem
+
+- 02/12/2026, por volta das 23h46 (America/Sao_Paulo), R4, continuação do [CP 466](#cp-466-r4-apk-tipo-do-produto-no-s25).
+- **Bipe real do titular** (S25, APK de homologação logado): o EAN `7897534800229` (Álcool em gel Cristal 500 g) não foi reconhecido. O app abriu "Novo produto" com o código preenchido e o aviso "Este código não teve sugestão de nome", que é o comportamento previsto para "não encontrado". Consulta direta às fontes: Open Food Facts, Open Beauty Facts e Open Products Facts 404; UPCitemdb vazio; Seu Negócio na Nuvem devolveu "ALCOOL EM GEL CRISTAL 500G"; a DotCompany (paga, demo) também o conhecia. Causa: falta de cobertura das fontes, não defeito do leitor.
+- **Decisão do usuário (02/12):** adicionar a API gratuita Seu Negócio na Nuvem na cascata, ciente de que ela não publica termos de uso (risco registrado na [pesquisa de 17/11](pesquisa-catalogo-ean.md)). `PDV_FONTE_SNN=off` retira a fonte sem novo deploy de código.
+- **Commit `c0dfc40`:** nova fonte `seu_negocio_na_nuvem` (`apps/api/src/fontes/seuNegocioNaNuvem.ts`), na ordem OFF → OBF → OPF → SNN → UPCitemdb. A descrição fiscal vira "Alcool em Gel Cristal 500g" com conteúdo "500 g". O classificador ganhou o tipo "Álcool e álcool em gel", sem confundir com bebida alcoólica. Não precisou de migração.
+- **Validações:** API 943, shared 206 e mobile 721 testes aprovados; `tsc` limpo. CI 47021239924 aprovado (tipos, testes PostgreSQL 17 e contêiner; produção ignorada). Fumaça real da SNN: 603 ms para `7897534800229`. Deploy de `c0dfc40` somente em `aladdin/pdv-api-homologacao`, com `/saude` 200. Novo APK `builds/pdv-homologacao-0.1.23.apk` com SHA-256 `465fc0474a359a83a3a9a2456ccf35bc6687cb7552e961c32d56153ee2dfa951` (Gradle 7m31s), instalado com `install -r` às 23h46, preservando o login.
+- **Limitação:** quando a SNN não conhece o código, OFF (~0,8 s) + SNN (~0,6 s) + UPCitemdb (~0,7 s) podem passar do orçamento de 2 s, e a UPCitemdb pode ficar sem resposta. Monitorar no reteste.
+- **Não comprovado:** o reteste do bipe com o app atualizado. O titular estava usando outro app no S25 e o aparelho não foi operado.
+- **Próximo passo:** o titular bipa o álcool em gel de novo; registrar o nome, o tipo e o tempo.
+
+<a id="cp-468-r4-alcool-em-gel-reconhecido-no-s25"></a>
+
+## CP 468 — R4: álcool em gel reconhecido no S25 (ponta a ponta)
+
+- 02/12/2026, às 23h57 (America/Sao_Paulo), R4, continuação do [CP 467](#cp-467-r4-seu-negocio-na-nuvem-alcool-em-gel). App de homologação conferido antes do teste: o APK instalado tem SHA-256 idêntico ao gerado (`465fc047…dfa951`), o bundle Hermes contém `seu_negocio_na_nuvem`, "Tipo identificado", "Álcool e álcool em gel" e o crédito da fonte, e o app aponta para `aladdin-pdv-api-homologacao`, que roda `c0dfc40`.
+- **Bipe 1 do titular:** EAN `7896495003267` (REAX Álcool em gel squeeze 500 g, identificado pela demo da DotCompany). Nenhuma fonte gratuita conhece esse código: Open Food Facts 404, Seu Negócio na Nuvem 404 e UPCitemdb vazio. O app abriu o cadastro manual com o código preenchido, como previsto.
+- **Bipe 2:** EAN `7897534800229` (Álcool em gel Cristal). Fluxo app → API de homologação → Seu Negócio na Nuvem, com tela "Encontrado no catálogo", nome **"Alcool em Gel Cristal 500g"**, **"Tipo identificado: Álcool e álcool em gel"** e crédito "Dados da API de Produtos Seu Negócio na Nuvem (Uso gratuito declarado pelo serviço)". **Validado em Android físico** (captura da sessão). O tempo da consulta não foi medido.
+- **Leitura:** o reconhecimento e o tipo funcionam ponta a ponta. O limite agora é a cobertura das fontes gratuitas para produtos regionais: na amostra de 3 itens reais desta noite, a cascata gratuita reconheceu 2 (barbeador Gillette e álcool Cristal) e não reconheceu 1 (REAX), que só a DotCompany paga conhece.
+- **Próximo passo:** decidir se a DotCompany paga (R$ 0,04 por consulta encontrada; recarga mínima de R$ 169) entra como última fonte, e seguir para a amostra de 100 produtos com medição de tempo.
+
+<a id="cp-469-r4-diagnostico-leituras-sem-consulta"></a>
+
+## CP 469 — R4: diagnóstico das leituras que "não reconheceram"
+
+- 03/12/2026, às 00h10 (America/Sao_Paulo), R4, continuação do [CP 468](#cp-468-r4-alcool-em-gel-reconhecido-no-s25). O titular relatou que leu vários outros produtos e nenhum foi reconhecido.
+- **Logs da API de homologação (23h32–00h04):** só três códigos chegaram a `/catalogo/ean`: `7896495003267` (REAX, 404 nas fontes gratuitas), `7897534800229` (álcool Cristal, 200) e `5891534800229`, às 23h57 (404). O terceiro tem dígito verificador válido, mas é uma **leitura errada** do Cristal: os 9 últimos dígitos são iguais e o prefixo 589 não é brasileiro. Nenhuma consulta de catálogo chegou depois de 23h57:06.
+- **Celular (logcat do S25):** a partir de 23h59:20, testes instrumentados de outro projeto (`br.com.ressonancia.game.debug.test`) passaram a abrir e fechar atividades no aparelho a cada 1–3 s, 115 vezes até 00h02. A cada volta, o PDV ia para o segundo plano e voltava (`/assinatura` e `/conta` repetidos nos logs da API). A câmera do PDV abriu às 23h59:21, mas nenhuma leitura chegou à API. O processo de teste do outro projeto continuava ativo às 00h04.
+- **Conclusão:** as leituras depois de 23h57 não chegaram à consulta de catálogo, então não há evidência de falha de reconhecimento nesse intervalo. A causa provável é a troca de tela forçada pelos testes do outro projeto, que interrompe o leitor. Não foi possível ler o histórico local do app (Diagnóstico do teste): o titular voltou a usar o aparelho e a automação foi interrompida.
+- **Achado novo:** risco de leitura errada com dígito verificador válido (`589…` no lugar de `789…`). Avaliar pedir duas leituras iguais antes de consultar, ou desconfiar de prefixo fora do Brasil quando a loja só vende produtos nacionais.
+- **Próximo passo:** com o aparelho livre de outros testes, bipar de 5 a 10 produtos por **Produtos → Cadastrar bipando** e conferir cada código nos logs da API. Separar "não leu", "leu errado" e "leu, mas nenhuma fonte conhece".
+
+<a id="cp-470-r4-vender-cadastrar-consulta-catalogo"></a>
+
+## CP 470 — R4: "Cadastrar produto" do Vender passa a consultar o catálogo nacional
+
+- 03/12/2026, às 12h45 (America/Sao_Paulo), R4, continuação do [CP 469](#cp-469-r4-diagnostico-leituras-sem-consulta).
+- **Causa encontrada:** o titular bipava pelo **Vender**. O leitor de venda só procura no catálogo da loja e mostra "Produto não encontrado". Ali, o botão "Cadastrar produto" abria `/produtos/novo?ean=` com o formulário vazio, **sem consultar a API**. Por isso nenhuma consulta `/catalogo/ean` aparecia nos logs. Só **Cadastrar bipando** consultava o catálogo nacional.
+- **Correção (não commitada):** `TelaVender.tsx` e `TelaBusca.tsx` agora levam a `/produtos/buscando` com `origem: 'venda'`. `BuscandoNoCatalogo.tsx` repassa a origem: vindo da venda, o cadastro não oferece "Salvar e bipar o próximo" e, depois de salvar, volta para a venda.
+- **Validações:** `tsc --noEmit` sem erros; Vitest do mobile com 87 arquivos e 721 testes aprovados (nenhum teste novo para esse caminho). APK de homologação 0.1.23 (vc 24) com SHA-256 `a6793fbfadb0aa786f2390e28a2f46cc2442b2dafa158f9ede7a2f56bbe11e5f`, instalado no S25 às 12h39 (o titular tinha removido os apps e entrou de novo na conta de teste).
+- **Validado em Android físico:** Vender → bipe `7897534800229` → "Cadastrar produto" → `/catalogo/ean` 200 em 70 ms (catálogo próprio, gravado na véspera) → "Encontrado no catálogo", nome "Alcool em Gel Cristal 500g", "Tipo identificado: Álcool e álcool em gel" e crédito da Seu Negócio na Nuvem.
+- **Pendências:** testar outros produtos pelos dois caminhos; a folha do Vender ainda pede um toque a mais antes de mostrar o nome (avaliar consultar já na folha); amostra de 100 itens e p95 em 4G; commit desta correção.
+
+<a id="cp-471-console-5-dias-samsung-bloqueado"></a>
+
+## CP 471 — Console: 12 testadores por 5 dias; Samsung bloqueado
+
+- 03/12/2026, aproximadamente 19h22 (America/Sao_Paulo), R7. O Play Console oficial do Prisma PDV informou `12 testadores estão participando continuamente há 5 dias`; o requisito de 14 dias permanece pendente e a solicitação de produção desabilitada. A consulta anterior, CP 462, mostrava 4 dias.
+- O S25 foi localizado e conectado por depuração Wi-Fi, mas exigiu desbloqueio na tela de segurança. Nenhum teste, envio, aprovação ou remoção foi realizado nesta consulta; o estado atual da fila Swaptest não foi verificado. Próximo passo: com o Samsung desbloqueado, revisar a fila e retribuir aos parceiros que estejam testando o Prisma.
+
+<a id="cp-472-sandooq-dia6-03dez"></a>
+
+## CP 472 — Sandooq: prova recebida revisada e contrapartida enviada
+
+- 03/12/2026, aproximadamente 20h10 (America/Sao_Paulo), R7, S25 físico. No Swaptest, o Prisma aparecia com 11/12 testadores, 11 provas próprias a enviar e três capturas para revisar. A captura do parceiro Sandooq mostrava o formulário de cadastro do Prisma e foi aprovada. O link de termos do Sandooq abriu sua página no navegador; a captura real foi enviada como prova do dia 6 e o Swaptest confirmou `Aguardando aprovação`.
+- A tela apresentada não comprova uso contínuo ou login; não houve autenticação no Sandooq. A contagem do Swaptest difere da oficial do Console (12 por 5 dias no CP 471). Próximo passo: revisar as outras capturas, retribuir aos parceiros ativos e buscar reforço para o grupo de testadores.
+
+<a id="cp-473-beleaf-dia7-03dez"></a>
+
+## CP 473 — Beleaf: prova revisada e frase criada
+
+- 03/12/2026, aproximadamente 20h15 (America/Sao_Paulo), R7, S25 físico. A captura do parceiro Beleaf mostrava a tela de acesso do Prisma e foi aprovada. No Beleaf, uma frase de teste foi criada e confirmada na lista; a captura real foi enviada como prova do dia 7 e ficou `Aguardando aprovação`.
+- A captura recebida comprova a tela observada, não participação contínua ou teste autenticado. Próximo passo: revisar a captura restante e procurar testadores adicionais diante do painel Swaptest em 11/12 (CP 472).
+
+<a id="cp-474-azulejo-dia7-03dez"></a>
+
+## CP 474 — Azulejo: prova revisada e atividade enviada
+
+- 03/12/2026, aproximadamente 20h22 (America/Sao_Paulo), R7, S25 físico. A captura do parceiro Azulejo mostrava validação de campo no cadastro do Prisma e foi aprovada. No Azulejo & Talavera, foi aberta uma ilustração do Pátio de Lisboa e testado o preenchimento com azul e amarelo. A captura real foi enviada para o dia 7; o Swaptest confirmou `Aguardando aprovação` e a prova do parceiro `Aprovado`.
+- A captura recebida comprova a tela apresentada, não uso contínuo ou cadastro concluído. Próximo passo: conferir a fila e procurar mais parceiros para o Prisma, que aparecia com 11/12 no Swaptest (CP 472).
+
+<a id="cp-475-fila-parceria-03dez"></a>
+
+## CP 475 — Fila conferida e parceria solicitada
+
+- 03/12/2026, aproximadamente 20h23 (America/Sao_Paulo), R7, S25 físico. Após as ações dos CPs 472 a 474, o painel de tarefas apresentou 8 provas próprias a enviar, zero capturas aguardando aprovação e zero mensagens não lidas. Os parceiros ryokomi e DilmyWap apareciam sem envio no dia corrente; foram deixados pendentes conforme a orientação de priorizar reciprocidade.
+- No mercado, solicitada parceria para undangin; o Swaptest confirmou `Pedido Swap enviado` e `Aguardando Aceitação`. A solicitação não comprova aceitação nem participação no Prisma. O Console registrava 12 testadores contínuos por cinco dias (CP 471); o Swaptest mostrava 11/12 (CP 472).
+- Próximo passo: acompanhar a resposta à solicitação, novas provas dos parceiros e a contagem oficial do Console; retribuir quando houver evidência de teste do Prisma.
+
+<a id="cp-476-acompanhamento-03dez"></a>
+
+## CP 476 — Acompanhamento de parceiros
+
+- 03/12/2026, aproximadamente 21h10 (America/Sao_Paulo), R7, Samsung S25 físico. No Swaptest, o painel apresentava oito provas próprias a enviar, nenhuma captura aguardando aprovação e nenhuma mensagem não lida. Os oito parceiros com prova própria pendente apresentavam `Ainda não enviado` para a prova do parceiro no dia corrente. A solicitação para undangin permanecia `Aguardando Aceitação`.
+- Nenhum teste adicional, envio de prova ou desinstalação foi realizado nesta consulta. O painel não prova que os parceiros deixaram definitivamente de testar. O número oficial do Console não foi consultado novamente; o último registro é o CP 471. Próximo passo: revisar novas capturas e retribuir aos parceiros que enviarem prova do Prisma.
+
+<a id="cp-477-reforco-testadores-03dez"></a>
+
+## CP 477 — Reforço do grupo de testadores
+
+- 03/12/2026, aproximadamente 21h13 (America/Sao_Paulo), R7, Samsung S25 físico. O painel do Swaptest voltou a indicar Prisma PDV com 11/12 testadores, nenhum pedido de swap recebido, oito provas próprias pendentes e nenhuma captura aguardando aprovação. Foram solicitadas parcerias para TrekViet e ChatApp; em ambos, o Swaptest confirmou `Pedido Swap enviado` e `Aguardando Aceitação`.
+- As solicitações ainda não representam testadores confirmados nem garantem participação contínua. A última consulta oficial do Play Console permanece a do CP 471: 12 participantes contínuos por cinco dias. Nenhum teste ou prova adicional foi enviado nesta etapa. Próximo passo: acompanhar aceitações e provas, retribuir aos parceiros ativos e conferir novamente a contagem oficial.
+
+<a id="cp-478-console-6-dias-samsung-bloqueado"></a>
+
+## CP 478 — Console: 12 participantes por seis dias; Samsung bloqueado
+
+- 04/12/2026, aproximadamente 19h25 (America/Sao_Paulo), R7. O painel oficial do Play Console mostrou 12 testadores participando continuamente há seis dias; o requisito de 14 dias permanece pendente e o botão para solicitar produção desabilitado. A consulta anterior (CP 471) indicava cinco dias.
+- O Samsung usado nos testes foi encontrado por depuração Wi-Fi, porém estava na tela de bloqueio. A fila do Swaptest, os parceiros e as solicitações não foram consultados nesta rodada; nenhum app foi testado, prova enviada ou aplicativo removido. Próximo passo: desbloquear o Samsung para revisar os parceiros e retribuir aos que testam o Prisma.
+
+**Correção posterior:** a verificação da tela de bloqueio foi feita em outro Samsung (SM-S926B), sem o Swaptest, e não comprovou o estado do aparelho de testes. O aparelho correto é o SM-S938B, identificado pela presença do Swaptest. A consulta do Play Console não é afetada.
+
+<a id="cp-479-sandooq-04dez"></a>
+
+## CP 479 — Sandooq e identificação do aparelho
+
+- 04/12/2026, aproximadamente 19h38 (America/Sao_Paulo), R7, Samsung SM-S938B físico. Corrigida a identificação do aparelho no CP 478. No Swaptest, o Prisma mostrava 13/12 testadores, 13 provas próprias a enviar, duas capturas a aprovar e um convite para Flapo. ChatApp aparecia como nova parceria no dia 1, sem prova do parceiro.
+- A captura do parceiro Sandooq mostrava a tela de suporte do Prisma e foi aprovada. No Sandooq, a troca de inglês para árabe foi testada e a interface exibiu texto traduzido; a captura real foi enviada para o dia 7 e ficou `Aguardando aprovação`. A captura recebida demonstra a tela apresentada, não uso contínuo autenticado. Próximo passo: revisar a outra prova e o convite; acompanhar parceiros.
+
+<a id="cp-480-azulejo-04dez"></a>
+
+## CP 480 — Azulejo: prova revisada e teste retribuído
+
+- 04/12/2026, aproximadamente 19h43 (America/Sao_Paulo), R7, Samsung SM-S938B físico. A captura do parceiro Azulejo mostrava o formulário de cadastro do Prisma e foi aprovada. No Azulejo, uma nova ilustração foi aberta e duas regiões preenchidas com cores; a captura real foi enviada no dia 8 e o Swaptest mostrou `Aguardando aprovação` e prova do parceiro `Aprovado`.
+- A captura recebida demonstra a tela apresentada, sem comprovar cadastro concluído ou uso contínuo. Próximo passo: conferir o convite Flapo, a fila restante e as parcerias recentes.
+
+<a id="cp-481-beleaf-flapo-04dez"></a>
+
+## CP 481 — Beleaf e nova parceria Flapo
+
+- 04/12/2026, aproximadamente 19h48 (America/Sao_Paulo), R7, Samsung SM-S938B físico. Aceito o convite de Flapo; o Swaptest confirmou `Pedido Aceito` e mostrou 14/12 testadores, sem novos convites. O número não é a contagem oficial do Console (CP 478).
+- Uma nova captura do parceiro Beleaf mostrou a tela de cadastro do Prisma e foi aprovada. No Beleaf, foi criada uma frase e sua presença na lista confirmada; a captura real foi enviada para o dia 8, ficando `Aguardando aprovação`. A prova do parceiro não demonstra cadastro concluído ou uso contínuo autenticado. Próximo passo: acompanhar a nova parceria e verificar a fila para provas adicionais.
+
+<a id="cp-482-fila-04dez"></a>
+
+## CP 482 — Fila após as contrapartidas
+
+- 04/12/2026, aproximadamente 19h49 (America/Sao_Paulo), R7, Samsung SM-S938B físico. Após os envios dos CPs 479 a 481, o painel apresentava 11 provas próprias a enviar, zero capturas aguardando aprovação e zero mensagens não lidas. Na parte final da fila, ryokomi, DilmyWap, undangin e Flapo constavam sem prova do parceiro no dia atual; ausência no dia não comprova abandono.
+- Nenhuma parceria foi desfeita e nenhum aplicativo foi removido nesta rodada. Próximo passo: acompanhar novas evidências dos parceiros e retribuir com testes reais, além de acompanhar os 14 dias no Console.
+
+<a id="cp-483-drama-04dez"></a>
+
+## CP 483 — Pakistani Drama: teste e prova enviados
+
+- 04/12/2026, aproximadamente 19h57 (America/Sao_Paulo), R7, Samsung SM-S938B físico. Por orientação posterior do usuário para ampliar os envios e engajar pelo menos 12 participantes, Pakistani Drama foi instalado pela Play Store e uma página de episódio foi aberta a partir do catálogo. A captura da página foi enviada para o dia 8; o Swaptest confirmou `Aguardando aprovação`. A reprodução do episódio não foi verificada.
+- O parceiro aparecia sem prova enviada no dia atual; isso não comprova abandono nem garante reciprocidade. Próximo passo: continuar os testes reais e envios pendentes, acompanhando a participação dos parceiros e a contagem oficial do Console.
+
+<a id="cp-484-motu-04dez"></a>
+
+## CP 484 — Motu Patlu: teste e prova enviados
+
+- 04/12/2026, aproximadamente 20h00 (America/Sao_Paulo), R7, Samsung SM-S938B físico. Motu Patlu Video foi instalado pela Play Store; um vídeo foi selecionado no catálogo e sua página de detalhes abriu. A captura real foi enviada para o dia 8 e o Swaptest mostrou `Aguardando aprovação`. A reprodução não foi verificada.
+- O parceiro ainda não havia enviado prova no dia; a ausência não comprova abandono nem garante reciprocidade. Próximo passo: continuar a fila solicitada e acompanhar o Prisma.
+
+<a id="cp-485-ryokomi-04dez"></a>
+
+## CP 485 — Ryokomi: navegação e prova enviadas
+
+- 04/12/2026, aproximadamente 20h03 (America/Sao_Paulo), R7, Samsung SM-S938B físico. No Ryokomi, foi encerrada a apresentação inicial e aberto o formulário de acesso, sem autenticação ou dados pessoais. A captura da tela foi enviada para o dia 8 e o Swaptest mostrou `Aguardando aprovação`.
+- O parceiro aparecia sem prova do dia, o que não comprova abandono. Próximo passo: continuar a fila de testes e acompanhar a reciprocidade.
+
+<a id="cp-486-filmy-04dez"></a>
+
+## CP 486 — FilmyWap: navegação e prova enviadas
+
+- 04/12/2026, aproximadamente 20h06 (America/Sao_Paulo), R7, Samsung SM-S938B físico. O app FilmyWap Movies & Web Series, listado como DilmyWap no Swaptest, foi instalado pela Play Store; um filme foi selecionado no catálogo e sua página de detalhes abriu. A captura real foi enviada no dia 8 e o Swaptest confirmou `Aguardando aprovação`. A reprodução não foi verificada.
+- O parceiro estava sem prova do dia; não se conclui abandono ou reciprocidade a partir disso. Próximo passo: continuar os testes pendentes solicitados.
+
+<a id="cp-487-undangin-04dez"></a>
+
+## CP 487 — Undangin: validação e prova enviadas
+
+- 04/12/2026, aproximadamente 20h10 (America/Sao_Paulo), R7, Samsung SM-S938B físico. A parceria Undangin solicitada no CP 475 estava ativa no dia 1. Instalado o aplicativo pela Play Store, testado o acesso com campos vazios e observada a mensagem `E-mail é obrigatório`. A captura real foi enviada e ficou `Aguardando aprovação`.
+- O parceiro ainda não enviara prova; nenhuma autenticação foi realizada. Próximo passo: continuar os testes e acompanhar a participação no Prisma.
+
+<a id="cp-488-flapo-04dez"></a>
+
+## CP 488 — Flapo: rodada e prova enviadas
+
+- 04/12/2026, aproximadamente 20h13 (America/Sao_Paulo), R7, Samsung SM-S938B físico. Na parceria aceita no CP 481, o Flapo foi instalado pela Play Store e uma rodada foi jogada, terminando com pontuação zero. A captura real do resultado foi enviada para o dia 1; o Swaptest confirmou `Aguardando aprovação`.
+- A prova do parceiro ainda estava pendente. Próximo passo: continuar a fila e acompanhar as respostas dos parceiros.
+
+<a id="cp-489-chatapp-04dez"></a>
+
+## CP 489 — ChatApp: navegação e prova enviadas
+
+- 04/12/2026, aproximadamente 20h17 (America/Sao_Paulo), R7, Samsung SM-S938B físico. Na parceria solicitada no CP 477, o aplicativo identificado na Play Store como ChatAtpp foi instalado; testada a navegação da tela de entrada para a de cadastro, sem criação de conta. A captura foi enviada para o dia 1 e ficou `Aguardando aprovação`.
+- O parceiro estava sem prova no dia. Próximo passo: continuar os demais testes e acompanhar reciprocidade.
+
+<a id="cp-490-burger-04dez"></a>
+
+## CP 490 — Burger Tycoon: navegação e prova enviadas
+
+- 04/12/2026, aproximadamente 20h20 (America/Sao_Paulo), R7, Samsung SM-S938B físico. Huss Burger Tycoon foi instalado pela Play Store e o menu My Restaurant aberto, mostrando o progresso e opções de restaurante. A captura foi enviada para o dia 8, com status `Aguardando aprovação`.
+- Os toques no hambúrguer não produziram mudança observável no contador durante a breve tentativa; não se afirma evolução do jogo. O parceiro estava sem prova no dia. Próximo passo: continuar a fila de testes.
+
+<a id="cp-491-dragondoku-04dez"></a>
+
+## CP 491 — DragonDoku: jogada e prova enviadas
+
+- 04/12/2026, aproximadamente 20h24 (America/Sao_Paulo), R7, Samsung SM-S938B físico. DragonDoku foi instalado pela Play Store; no nível 1, uma posição foi marcada e a pontuação passou de zero para 480. A captura real foi enviada para o dia 8 e o Swaptest confirmou `Aguardando aprovação`.
+- A prova do parceiro ainda estava pendente. Com as três provas anteriores e nove adicionais dos CPs 483 a 491, foram 12 envios confirmados em 04/12. Próximo passo: conferir e concluir as provas restantes da fila.
+
+<a id="cp-492-arrow-04dez"></a>
+
+## CP 492 — Arrow Puzzle: jogada e prova enviadas
+
+- 04/12/2026, aproximadamente 20h28 (America/Sao_Paulo), R7, Samsung SM-S938B físico. Arrow Puzzle foi instalado pela Play Store; no nível 4 uma tentativa incorreta consumiu uma vida e uma seta subsequente foi removida, com pontuação 10. A captura real foi enviada para o dia 8 e o Swaptest confirmou `Aguardando aprovação`.
+- O parceiro ainda não havia enviado prova no dia. São 13 provas enviadas em 04/12; próximo passo: conferir o último item da fila.
+
+<a id="cp-493-calculator-04dez"></a>
+
+## CP 493 — Smart Calculator: abertura e prova enviada
+
+- 04/12/2026, aproximadamente 20h30 (America/Sao_Paulo), R7, Samsung SM-S938B físico. Smart Calculator foi instalada pela Play Store e abriu na configuração de código secreto para cofre. A captura dessa etapa inicial foi enviada para o dia 8; o Swaptest confirmou `Aguardando aprovação`.
+- Nenhum código foi criado e nenhuma operação matemática foi testada; a captura comprova apenas a abertura da tela inicial. O parceiro ainda não havia enviado prova no dia. São 14 envios confirmados em 04/12, incluindo os três dos CPs 479 a 481. Próximo passo: conferir a fila e acompanhar aceitação e participação dos parceiros.
+
+<a id="cp-494-fila-concluida-04dez"></a>
+
+## CP 494 — Fila diária conferida após 14 envios
+
+- 04/12/2026, aproximadamente 20h31 (America/Sao_Paulo), R7, Samsung SM-S938B físico. Após os envios dos CPs 479 a 493, o Swaptest mostrou zero provas próprias a enviar, zero capturas aguardando nossa aprovação, zero mensagens não lidas, nenhum novo convite e Prisma com 14/12 testadores.
+- Os envios aguardavam avaliação dos parceiros quando consultados e não garantem reciprocidade ou participação contínua. A última contagem oficial no Play Console permanece 12 participantes contínuos por seis dias (CP 478). Próximo passo: acompanhar novas provas, aprovação e contagem oficial, mantendo as parcerias ativas.
+
+<a id="cp-495-azulejo-05dez"></a>
+
+## CP 495 — Azulejo: prova recebida e contrapartida
+
+- 05/12/2026, aproximadamente 19h30 (America/Sao_Paulo), R7, Samsung SM-S938B físico. O Swaptest indicava 14/12 testadores, 13 provas próprias pendentes, três capturas para revisão e nenhum convite novo. A prova do parceiro Azulejo mostrava validação de campos no cadastro do Prisma e foi aprovada.
+- No Azulejo foi aberta a categoria Fiesta de Puebla e preenchidas áreas de uma ilustração com duas cores. A captura real foi enviada no dia 9 e ficou `Aguardando aprovação`. A captura do parceiro comprova a tela, não uso contínuo ou cadastro concluído. Próximo passo: revisar as demais capturas e seguir os testes diários.
+
+<a id="cp-496-console-chamada-05dez"></a>
+
+## CP 496 — Console: sete dias e fila interrompida por chamada
+
+- 05/12/2026, aproximadamente 19h33 (America/Sao_Paulo), R7. O Play Console mostrou 12 testadores participando continuamente há sete dias; o requisito de 14 dias continua pendente e o botão de produção desabilitado. O Swaptest havia mostrado 14/12, e após a prova do Azulejo (CP 495) indicou 12 provas próprias a enviar e duas capturas para revisão.
+- A imagem do Beleaf foi aberta e mostrava a tela de suporte do Prisma, mas sua aprovação não foi confirmada. Flapo também constava com revisão necessária. Uma chamada do WhatsApp passou a ocupar o Samsung durante a navegação; a rotina foi interrompida para respeitar seu uso ativo. Nenhuma outra prova foi enviada nesta rodada. Próximo passo: com o aparelho livre, revisar Beleaf e Flapo e continuar os testes e envios pendentes.
+
+<a id="cp-497-console-8-dias-samsung-offline"></a>
+
+## CP 497 — Console: oito dias e Samsung desconectado
+
+- 06/12/2026, aproximadamente 19h28 (America/Sao_Paulo), R7. O Play Console mostrou 12 testadores participando continuamente há oito dias; permanecem pendentes os 14 dias e o botão de produção está desabilitado. O CP 496 registrou sete dias na consulta anterior.
+- O Samsung SM-S938B não apareceu conectado nem anunciado por depuração Wi-Fi; a tentativa no último endereço conhecido não restabeleceu a conexão. A fila do Swaptest não foi consultada hoje e nenhum teste, envio, aprovação ou remoção foi realizado. Próximo passo: reconectar a depuração Wi-Fi e liberar o aparelho para revisar a fila atual.
+
+<a id="cp-498-beleaf-06dez"></a>
+
+## CP 498 — Beleaf: prova revisada e contrapartida enviada
+
+- 06/12/2026, aproximadamente 21h05 (America/Sao_Paulo), R7, Samsung SM-S938B físico reconectado. O Swaptest mostrava 13/12 testadores, 13 provas próprias a enviar e uma captura a revisar. A captura do Beleaf mostrava a tela de suporte do Prisma e foi aprovada. No Beleaf, uma frase foi criada e confirmada na lista; a captura real foi enviada para o dia 10 e ficou `Aguardando aprovação`.
+- A captura do parceiro comprova a tela apresentada, não uso contínuo ou autenticação. A contagem oficial mais recente do Console era 12 por oito dias (CP 497). Próximo passo: continuar a fila diária e acompanhar a participação.
+
+<a id="cp-499-sandooq-06dez"></a>
+
+## CP 499 — Sandooq: idioma verificado e prova enviada
+
+- 06/12/2026, aproximadamente 21h10 (America/Sao_Paulo), R7, Samsung SM-S938B físico. No Sandooq, a troca do árabe para inglês foi verificada na tela inicial; a captura real foi enviada para o dia 9 e o Swaptest confirmou `Aguardando aprovação`.
+- O teste ficou limitado à tela anterior ao login; o parceiro ainda não havia enviado a prova do dia. O envio não comprova reciprocidade. Próximo passo: testar os demais aplicativos e acompanhar os parceiros.
+
+<a id="cp-500-burger-06dez"></a>
+
+## CP 500 — Burger Tycoon: aplicativo aberto e prova enviada
+
+- 06/12/2026, aproximadamente 21h13 (America/Sao_Paulo), R7, Samsung SM-S938B físico. O jogo foi aberto, a tela de hambúrguer observada e toques foram tentados; não foi confirmada alteração visível. A captura real foi enviada para o dia 10 e ficou `Aguardando aprovação`.
+- A prova do parceiro ainda não havia sido enviada; a captura demonstra a tela observada, sem comprovar progresso no jogo ou reciprocidade. Próximo passo: continuar a fila diária.
+
+<a id="cp-501-dragon-06dez"></a>
+
+## CP 501 — DragonDoku: jogada registrada e prova enviada
+
+- 06/12/2026, aproximadamente 21h15 (America/Sao_Paulo), R7, Samsung SM-S938B físico. O nível 1 foi aberto e um toque marcou uma célula; a captura real foi enviada para o dia 10 e ficou `Aguardando aprovação`.
+- O parceiro ainda não havia enviado a prova do dia. A captura não comprova a conclusão do nível nem reciprocidade. Próximo passo: continuar os aplicativos pendentes.
+
+<a id="cp-502-arrow-06dez"></a>
+
+## CP 502 — Arrow Puzzle: jogada registrada e prova enviada
+
+- 06/12/2026, aproximadamente 21h18 (America/Sao_Paulo), R7, Samsung SM-S938B físico. No nível 4, uma seta foi acionada e a pontuação passou de 10 a 20; a captura real foi enviada para o dia 10 e ficou `Aguardando aprovação`.
+- O parceiro ainda não havia enviado a prova do dia; o envio não comprova reciprocidade. Próximo passo: continuar a fila diária.
+
+<a id="cp-503-trek-06dez"></a>
+
+## CP 503 — TrekViet: validação de login e prova enviada
+
+- 06/12/2026, aproximadamente 21h23 (America/Sao_Paulo), R7, Samsung SM-S938B físico. O TrekViet foi instalado, a localização foi recusada e a tentativa de login vazio apresentou solicitação de email. A captura real foi enviada no dia 1 e ficou `Aguardando aprovação`.
+- O parceiro ainda não havia enviado a prova do dia. O teste não incluiu autenticação ou funções internas. A Smart Calculator solicitou configurar código de cofre e ficou pendente. Próximo passo: continuar a fila e acompanhar reciprocidade.
+
+<a id="cp-504-pakistani-06dez"></a>
+
+## CP 504 — Pakistani Drama: busca verificada e prova enviada
+
+- 06/12/2026, aproximadamente 21h26 (America/Sao_Paulo), R7, Samsung SM-S938B físico. A busca por Yahya exibiu episódios correspondentes; a captura real foi enviada no dia 10 e ficou `Aguardando aprovação`.
+- A prova do parceiro ainda não havia sido enviada e não foi verificada a reprodução dos episódios. Próximo passo: continuar os testes pendentes.
+
+<a id="cp-505-motu-06dez"></a>
+
+## CP 505 — Motu Patlu: busca verificada e prova enviada
+
+- 06/12/2026, aproximadamente 21h28 (America/Sao_Paulo), R7, Samsung SM-S938B físico. A busca por Samosa exibiu resultados correspondentes; a captura real foi enviada para o dia 10 e ficou `Aguardando aprovação`.
+- A prova do parceiro ainda não havia sido enviada e a reprodução não foi verificada. Próximo passo: continuar a fila diária.
+
+<a id="cp-506-azulejo-06dez"></a>
+
+## CP 506 — Azulejo: preenchimento verificado e prova enviada
+
+- 06/12/2026, aproximadamente 21h32 (America/Sao_Paulo), R7, Samsung SM-S938B físico. Uma área da ilustração foi preenchida com outro tom de azul; a alteração foi observada e a captura real foi enviada no dia 10, ficando `Aguardando aprovação`.
+- O parceiro ainda não havia enviado a prova do dia; o envio não comprova reciprocidade. Próximo passo: continuar os aplicativos pendentes.
+
+<a id="cp-507-filmy-06dez"></a>
+
+## CP 507 — FilmyWap: busca verificada e prova enviada
+
+- 06/12/2026, aproximadamente 21h35 (America/Sao_Paulo), R7, Samsung SM-S938B físico. A busca por Mountain retornou filmes correspondentes; a captura real foi enviada para o dia 10 e ficou `Aguardando aprovação`.
+- O parceiro ainda não havia enviado a prova do dia e a reprodução não foi verificada. Próximo passo: continuar os aplicativos pendentes.
+
+<a id="cp-508-undangin-06dez"></a>
+
+## CP 508 — Undangin: validação de login e prova enviada
+
+- 06/12/2026, aproximadamente 21h36 (America/Sao_Paulo), R7, Samsung SM-S938B físico. A tentativa de entrada sem dados exibiu `E-mail é obrigatório`; a captura real foi enviada no dia 3 e ficou `Aguardando aprovação`.
+- O parceiro ainda não havia enviado a prova do dia; o teste não incluiu autenticação. Próximo passo: continuar a fila.
+
+<a id="cp-509-flapo-06dez"></a>
+
+## CP 509 — Flapo: navegação verificada e prova enviada
+
+- 06/12/2026, aproximadamente 21h39 (America/Sao_Paulo), R7, Samsung SM-S938B físico. O Flapo foi aberto e a tela de seleção de personagens foi acessada; a captura real foi enviada no dia 3 e ficou `Aguardando aprovação`. Com este envio, foram confirmadas 12 provas na rodada de hoje (CPs 498 a 509).
+- Não foi confirmado progresso de pontuação, e o parceiro ainda não havia enviado a prova do dia. Próximo passo: conferir pendências restantes e participação.
+
+<a id="cp-510-calculator-06dez"></a>
+
+## CP 510 — Smart Calculator: configuração inicial e prova enviada
+
+- 06/12/2026, aproximadamente 21h41 (America/Sao_Paulo), R7, Samsung SM-S938B físico. A tela inicial exige um código de quatro a seis dígitos e deixa a continuação desabilitada sem código; a captura dessa verificação foi enviada no dia 10 e ficou `Aguardando aprovação`.
+- Nenhum código foi configurado, e as operações da calculadora não foram testadas. O parceiro ainda não havia enviado a prova do dia. Com este envio, são 13 provas confirmadas hoje. Próximo passo: conferir a fila e acompanhar a participação.
+
+<a id="cp-511-fila-06dez"></a>
+
+## CP 511 — Fila diária conferida após 13 envios
+
+- 06/12/2026, aproximadamente 21h42 (America/Sao_Paulo), R7, Samsung SM-S938B físico. Após os CPs 498 a 510, o Swaptest mostrou zero provas próprias a enviar, zero capturas aguardando nossa aprovação, zero mensagens não lidas e Prisma com 13/12 testadores.
+- As provas enviadas aguardavam aprovação quando consultadas; essa contagem não comprova reciprocidade ou participação contínua no Google Play. A última consulta oficial mostrou 12 participantes contínuos por oito dias (CP 497). Próximo passo: acompanhar provas e aprovação dos parceiros e conferir novamente o Console.
+
+<a id="cp-512-samsung-bloqueado-07dez"></a>
+
+## CP 512 — Rotina diária: Samsung bloqueado
+
+- 07/12/2026, aproximadamente 19h25 (America/Sao_Paulo), R7. O Samsung SM-S938B foi localizado e reconectado à depuração Wi-Fi, mas a consulta do estado indicou tela de bloqueio e aparelho em repouso.
+- A fila, os parceiros e a contagem oficial do Play Console não foram consultados nesta rodada; nenhum teste, prova, aprovação ou desinstalação foi realizado. A última evidência é o CP 511. Próximo passo: desbloquear e liberar o aparelho para revisar a fila e retribuir aos parceiros ativos.
+
+<a id="cp-513-sandooq-revisao-07dez"></a>
+
+## CP 513 — Sandooq: prova do parceiro revisada
+
+- 07/12/2026, aproximadamente 20h49 (America/Sao_Paulo), R7, Samsung SM-S938B físico desbloqueado. Após o CP 512, o Swaptest mostrou Prisma com 12/12 testadores, 12 provas a enviar, duas capturas a revisar e zero mensagens não lidas. A captura do Sandooq mostrava validação de campos no cadastro do Prisma; foi aprovada e o estado `Aprovado` confirmado.
+- A captura demonstra a tela, não autenticação ou uso contínuo. Próximo passo: testar o Sandooq e retribuir, revisar a outra captura e continuar a fila.
+
+<a id="cp-514-sandooq-07dez"></a>
+
+## CP 514 — Sandooq: idioma testado e contrapartida enviada
+
+- 07/12/2026, aproximadamente 20h52 (America/Sao_Paulo), R7, Samsung SM-S938B físico. A troca de inglês para hindi foi verificada na tela anterior ao login; a captura real foi enviada para o dia 10 e ficou `Aguardando aprovação`. A prova do parceiro havia sido aprovada no CP 513.
+- Não houve autenticação nem teste dos recursos internos. Próximo passo: revisar a outra captura e continuar a fila.
+
+<a id="cp-515-beleaf-revisao-07dez"></a>
+
+## CP 515 — Beleaf: prova do parceiro revisada
+
+- 07/12/2026, aproximadamente 20h53 (America/Sao_Paulo), R7, Samsung SM-S938B físico. A captura do parceiro Beleaf mostrava a tela de entrada do Prisma com campo de e-mail preenchido; foi aprovada e o estado `Aprovado` confirmado.
+- A imagem não comprova autenticação concluída ou uso contínuo. Próximo passo: testar o Beleaf, enviar a contrapartida e continuar a fila.
+
+<a id="cp-516-beleaf-07dez"></a>
+
+## CP 516 — Beleaf: frase criada e contrapartida enviada
+
+- 07/12/2026, aproximadamente 20h57 (America/Sao_Paulo), R7, Samsung SM-S938B físico. Uma frase foi criada e confirmada na lista do Beleaf; a captura real foi enviada no dia 11 e ficou `Aguardando aprovação`. A prova do parceiro foi aprovada no CP 515.
+- A captura do parceiro não comprova autenticação ou uso contínuo do Prisma. Próximo passo: conferir a fila, parceiros e contagem oficial.
+
+<a id="cp-517-azulejo-07dez"></a>
+
+## CP 517 — Azulejo: preenchimento verificado e prova enviada
+
+- 07/12/2026, aproximadamente 21h00 (America/Sao_Paulo), R7, Samsung SM-S938B físico. Uma área da ilustração foi preenchida com azul claro e a alteração foi confirmada. A captura real foi enviada no dia 11 e ficou `Aguardando aprovação`.
+- O parceiro ainda não havia enviado a prova do dia; isso isoladamente não demonstra abandono. Próximo passo: continuar a fila e acompanhar a reciprocidade.
+
+<a id="cp-518-flapo-07dez"></a>
+
+## CP 518 — Flapo: seleção testada e prova enviada
+
+- 07/12/2026, aproximadamente 21h02 (America/Sao_Paulo), R7, Samsung SM-S938B físico. A seleção do personagem Paper Plane foi testada e o estado equipado confirmado. A captura real foi enviada no dia 4 e ficou `Aguardando aprovação`.
+- Não foi confirmada pontuação em partida; o parceiro ainda não havia enviado a prova do dia. Próximo passo: continuar a fila e acompanhar as provas.
+
+<a id="cp-519-arrow-07dez"></a>
+
+## CP 519 — Arrow Puzzle: jogada registrada e prova enviada
+
+- 07/12/2026, aproximadamente 21h05 (America/Sao_Paulo), R7, Samsung SM-S938B físico. No nível 4, uma seta foi acionada e o jogo mostrou 30 pontos; a captura real foi enviada no dia 11 e ficou `Aguardando aprovação`.
+- O parceiro ainda não havia enviado a prova do dia. Próximo passo: continuar os aplicativos pendentes e acompanhar reciprocidade.
+
+<a id="cp-520-motu-07dez"></a>
+
+## CP 520 — Motu Patlu: busca verificada e prova enviada
+
+- 07/12/2026, aproximadamente 21h07 (America/Sao_Paulo), R7, Samsung SM-S938B físico. A busca por Camera exibiu resultados correspondentes; a captura real foi enviada no dia 11 e ficou `Aguardando aprovação`.
+- A reprodução dos vídeos não foi testada e o parceiro ainda não havia enviado prova do dia. Próximo passo: continuar a fila diária.
+
+<a id="cp-521-filmy-07dez"></a>
+
+## CP 521 — FilmyWap: busca verificada e prova enviada
+
+- 07/12/2026, aproximadamente 21h09 (America/Sao_Paulo), R7, Samsung SM-S938B físico. A busca por Ghost exibiu títulos correspondentes; a captura real foi enviada no dia 11 e ficou `Aguardando aprovação`.
+- A reprodução não foi testada e o parceiro ainda não havia enviado prova do dia. Próximo passo: continuar a fila e acompanhar parceiros.
+
+<a id="cp-522-trek-07dez"></a>
+
+## CP 522 — TrekViet: e-mail inválido e prova enviada
+
+- 07/12/2026, aproximadamente 21h12 (America/Sao_Paulo), R7, Samsung SM-S938B físico. A localização foi recusada e o formulário de login indicou e-mail inválido ao receber um valor malformado. A captura real foi enviada no dia 2 e ficou `Aguardando aprovação`.
+- Não houve autenticação nem teste das funções internas; o parceiro ainda não havia enviado prova do dia. Próximo passo: continuar a fila diária.
+
+<a id="cp-523-calculator-07dez"></a>
+
+## CP 523 — Smart Calculator: código incompleto e prova enviada
+
+- 07/12/2026, aproximadamente 21h14 (America/Sao_Paulo), R7, Samsung SM-S938B físico. Dois dígitos foram inseridos na configuração inicial e a continuação permaneceu desabilitada; os dígitos foram apagados. A captura real foi enviada no dia 11 e ficou `Aguardando aprovação`.
+- Nenhum código foi configurado e as operações da calculadora não foram testadas; o parceiro ainda não havia enviado prova do dia. Próximo passo: continuar os testes pendentes.
+
+<a id="cp-524-pak-07dez"></a>
+
+## CP 524 — Pakistani Drama: busca verificada e prova enviada
+
+- 07/12/2026, aproximadamente 21h16 (America/Sao_Paulo), R7, Samsung SM-S938B físico. A busca por Sangdil retornou o título correspondente; a captura real foi enviada no dia 11 e ficou `Aguardando aprovação`.
+- A reprodução não foi testada e o parceiro ainda não havia enviado prova do dia. Próximo passo: continuar os itens restantes.
+
+<a id="cp-525-dragon-07dez"></a>
+
+## CP 525 — DragonDoku: jogada registrada e prova enviada
+
+- 07/12/2026, aproximadamente 21h18 (America/Sao_Paulo), R7, Samsung SM-S938B físico. Uma célula do nível 1 recebeu um dragão e o jogo exibiu 480 pontos; a captura real foi enviada no dia 11 e ficou `Aguardando aprovação`.
+- O nível não foi concluído e o parceiro ainda não havia enviado prova do dia. Próximo passo: testar o último item e conferir a fila.
+
+<a id="cp-526-burger-07dez"></a>
+
+## CP 526 — Burger Tycoon: navegação verificada e prova enviada
+
+- 07/12/2026, aproximadamente 21h20 (America/Sao_Paulo), R7, Samsung SM-S938B físico. O menu do restaurante foi aberto e apresentou o estágio atual e metas; a captura real foi enviada no dia 11 e ficou `Aguardando aprovação`. Com este envio foram confirmadas 12 provas nesta rodada.
+- Não houve compra ou progresso de restaurante e o parceiro ainda não havia enviado prova do dia. Próximo passo: verificar a fila final e a contagem de participantes.
+
+<a id="cp-527-fila-07dez"></a>
+
+## CP 527 — Fechamento da fila Swaptest de 07/12
+
+- **Data:** 07/12/2026, 21h20, America/Sao_Paulo.
+- **Etapa:** R7 — acompanhamento do teste fechado e das parcerias.
+- **Estado:** rodada diária realizada e conferida no Samsung físico SM-S938B; aprovações dos envios e contagem oficial atual ainda pendentes.
+- **Realizado:** 12 testes e respectivas provas enviados, detalhados nos CP 515 a 526; duas provas recebidas do Prisma revisadas e aprovadas, conforme CP 514 e CP 516. As provas enviadas estavam aguardando aprovação dos parceiros.
+- **Validação externa:** painel Swaptest ao fim da rodada indica 12/12 testadores, zero provas a enviar, zero capturas a aprovar, zero mensagens não lidas e nenhum novo pedido de swap.
+- **Limitações:** o painel Swaptest não comprova por si só a contagem oficial nem a continuidade do teste; a última consulta registrada no Play Console foi em 06/12, com 12 testadores por oito dias. As aprovações e a reciprocidade futura dependem dos parceiros. Não houve nova aprovação humana do produto.
+- **Arquivos:** `docs/checkpoints-roadmap.md` e `docs/roadmap-app-completo.md`; sem alteração no aplicativo ou novo commit.
+- **Próximo passo:** acompanhar as aprovações das provas e novas evidências dos parceiros, conferir novamente a contagem oficial e manter ao menos 12 participantes ativos.
+- **Validação documental:** `git diff --check` sinalizou finais de linha CRLF no roadmap em numerosas linhas; a verificação não passou e a formatação preexistente foi preservada.
+
+<a id="cp-528-uat-recuperacao-local-superado"></a>
+
+## CP 528 — UAT local de recuperação de acesso encerrado como superado
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** R7 / limites de aparelhos (roadmap, item de cupom, preço, licença offline e limites).
+- **Decisão do usuário:** encerrar o passo de `.specs/STATE.md` "Verificar perfil e recuperação de acesso neste aparelho (UAT)", planejado em 30/10/2026 para as origens locais A (`localhost:8088`) e B (`[::1]:8088`) com a API de homologação em 3339. Esse ambiente não está ativo (nenhum processo escutando em 8088/3339) e não será retomado.
+- **Evidência existente considerada:** o fluxo de recuperação foi exercido no Android: [CP 357](#cp-357-r7-acesso-recuperado-no-apk-da-play-28112026) (emulador, 28/11) e [CP 402](#cp-402-login-26-reconhecido)–[CP 403](#cp-403-checkout-26-abriu) (S25 físico, 30/11). Em ambos, o limite foi atingido, o vínculo único foi listado e substituído e a mesma loja reabriu online.
+- **Não verificado (movido para o M5):** perfil com só o novo aparelho ativo; recusa 401 no aparelho substituído; restauração de produto/venda/caixa como histórico (as lojas tinham zero vendas); pendências não sincronizadas preservadas no aparelho antigo, sem transferência.
+- **Arquivos:** `.specs/STATE.md` (item marcado como superado), `docs/roadmap-app-completo.md` (avanço parcial no item de limites, sem `[x]`) e este registro. Sem alteração no aplicativo, teste, build ou commit.
+- **Limitações:** somente documentação; nenhum teste novo foi executado. Nenhum checkbox marcado.
+- **Próximo passo:** na rodada de aceite M5, repetir a substituição com uma loja que tenha ao menos uma venda sincronizada e duas instalações (S25 e emulador), conferindo os quatro pontos acima. O código de acesso é digitado pelo titular, sem passar pelo chat.
+
+<a id="cp-529-revisao-cupons-mobile"></a>
+
+## CP 529 — Revisão das alterações de cupons e duas correções
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** R7 (item de cupom, preço, licença offline e limites). Origem: pendência de `.specs/STATE.md`, "Revisar alterações de cupons nos arquivos mobile". As alterações tinham entrado nos commits `685b8e8` e `b5e3d65` (30/10/2026, outro autor) e não havia registro de revisão.
+- **Revisão:** dois revisores independentes, em paralelo, leram o código atual (domínio/API/serviços e telas). Sem problema: o servidor valida o código pelo catálogo `CUPONS` e descarta percentual vindo do cliente; normalização e arredondamento (`aplicarDesconto`, R$ 49,90 → R$ 24,95) são os mesmos na API, no backend local e na tela; o cupom persiste em renovação, retentativa e reativação; cupom inválido não consome o teste.
+- **Corrigido:**
+  1. `apps/api/src/servicos/assinaturaPlay.ts`: `ativarPlanoGratuito` gravava a assinatura Free sem `cupom` e apagava o desconto "vitalício". Agora preserva `atual.cupom`. Teste novo em `apps/api/test/cupons.test.ts`.
+  2. `apps/mobile/app/(tabs)/ajustes/assinatura.tsx`: o selo "X% de desconto vitalício" aparecia no canal Google Play (que cobra o preço cheio da oferta) e no Free ("sobre R$ 0,00"). Agora só aparece fora do canal Play e com preço-base positivo, usando o plano agendado quando houver.
+- **Validação local:** `vitest` API `cupons` + `assinaturaGooglePlay` 11/11 PASS (PGlite); mobile `cupomTela` + `cupons` 5/5 PASS; `tsc --noEmit` API e mobile sem erros. Sem teste em Android.
+- **Pendências (decisão de produto, não corrigidas):**
+  - No canal Google Play (produção) o cupom é inalcançável: o campo só existe em `cartao.tsx` (caminho de cartão/demo) e a compra Play não carrega cupom nem oferta. Decidir entre esconder a promessa do cupom na divulgação ou implementar código promocional/oferta da Play com validação do `offerId` no servidor.
+  - Quem começa no Free não consegue aplicar cupom depois (`POST /assinatura` recusa status `ativa`).
+  - `avisosAssinatura.ts` calcula o lembrete de fim de teste com o cupom, sem saber o canal; só afeta contas com cupom vindas do caminho de cartão.
+  - Nits: em `cartao.tsx` a checagem "Aplique ou remova o cupom" roda depois da tokenização do cartão; o cupom digitado se perde ao voltar para `planos`; operador não dono vê o preço cheio.
+- **Arquivos:** `apps/api/src/servicos/assinaturaPlay.ts`, `apps/api/test/cupons.test.ts`, `apps/mobile/app/(tabs)/ajustes/assinatura.tsx`, `.specs/STATE.md`, `docs/roadmap-app-completo.md` e este registro. Sem commit.
+- **Próximo passo:** decisão do usuário sobre cupom no canal Google Play; depois, fechar a parte de cupom do item de R7.
+
+<a id="cp-530-cupom-google-play"></a>
+
+## CP 530 — Cupom vitalício na compra pela Google Play
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** R7 (item de cupom, preço, licença offline e limites). Continua o [CP 529](#cp-529-revisao-cupons-mobile).
+- **Decisão do usuário:** o cupom vale também no canal Google Play ("Código promocional Play").
+- **Achado que definiu o desenho:** o código promocional nativo da Play só concede teste grátis de 3 a 90 dias, e o desconto de uma oferta dura no máximo 52 cobranças. Nenhum dos dois entrega 50% vitalício. Fontes: [Promo codes, Play Billing](https://developer.android.com/google/play/billing/promo) e [Understanding subscriptions, Play Console Help](https://support.google.com/googleplay/android-developer/answer/12154973). Por isso o cupom é digitado no app e vira a compra de um plano base próprio, `mensal-vitalicio50` (R$ 24,95), do produto `prisma_pro_mensal`.
+- **Construído:**
+  - `packages/shared`: `BASE_PLAN_PLAY_POR_CUPOM`, `basePlanPlayDoCupom`, `cupomDoBasePlanPlay`; `codigoCupom` opcional em `ConfirmarCompraPlayReqSchema`.
+  - `apps/api`: a leitura da Android Publisher API passa a trazer `basePlanId`/`offerId`. Na confirmação, antes de reconhecer a compra: cupom desconhecido → 400 `cupom_invalido`; plano base de cupom sem o código correspondente → 409 `cupom_play_divergente`, sem reconhecimento (a Play estorna em 3 dias). A restauração de um token já registrado na mesma conta não exige o código. Na Play, `assinatura.cupom` passa a refletir o plano base que a Play cobra (null no `mensal`); a notificação RTDN usa o mesmo mapeamento.
+  - `apps/mobile`: módulo nativo (template Kotlin em `config/withPdvPlayBilling.js`) aceita `basePlanId` na consulta e na compra; sem cupom, ignora planos base com prefixo `mensal-vitalicio`; com cupom, só considera o plano base pedido e recusa com `oferta_cupom_indisponivel` se ele não existir. Novo `CampoCupom`/`useCupom` em Planos e no upgrade do Free em Ajustes › Assinatura (código digitado e não aplicado bloqueia a compra); preço da oferta com desconto; mensagens para `oferta_cupom_indisponivel`, `cupom_play_divergente` e `cupom_invalido`. A linha do cupom volta a aparecer no modo Play, agora fiel ao que a Play cobra.
+  - Docs: [play-console-cupons.md](play-console-cupons.md) (passo a passo do Play Console e roteiro de validação) e atualização de [assinatura-unica-e-cupons.md](assinatura-unica-e-cupons.md).
+- **Validação local:** `vitest` shared 22 arquivos / 207 testes, API 69 / 950, mobile 88 / 729, todos PASS; `tsc --noEmit` sem erros nos três; `node --check` do plugin OK. Testes novos: mapeamento cupom↔plano base, confirmação com/sem cupom, código inválido, plano cheio com código, RTDN, restauração; tela de Planos e Ajustes com cupom; ponte nativa repassando `basePlanId`.
+- **Não validado:** o Kotlin não foi compilado (não há `android/` gerado nesta máquina; o próximo `scripts/build-android.ps1` compila). Nenhum teste em Android, nenhuma compra real ou de testador.
+- **Pendências:**
+  - **Do usuário:** criar no Play Console o plano base `mensal-vitalicio50` a R$ 24,95 com oferta de 7 dias grátis, conforme [play-console-cupons.md](play-console-cupons.md). Sem ele, o app avisa que o desconto não está disponível e não conclui a compra com cupom.
+  - Build Android e teste no teste fechado com conta de testador (roteiro no mesmo documento).
+  - Se a confirmação falhar depois da compra (rede) e o usuário só restaurar depois, a restauração vai sem o código e a API recusa; a compra é estornada. Possível melhoria: guardar o cupom pendente no aparelho e enviá-lo na restauração.
+  - Cupom continua público (quem conhece o código tem o desconto); não há limite de uso por conta além de uma assinatura.
+- **Arquivos:** `packages/shared/src/{cupons,contrato}.ts`, `packages/shared/test/cupons.test.ts`, `apps/api/src/pagamentos/googlePlayBilling.ts`, `apps/api/src/servicos/assinaturaPlay.ts`, `apps/api/test/assinaturaGooglePlay.test.ts`, `apps/mobile/config/withPdvPlayBilling.js`, `apps/mobile/src/servicos/{playBilling,erroCompraPlay,backend,backendHttp}.ts`, `apps/mobile/src/componentes/CampoCupom.tsx`, `apps/mobile/app/(onboarding)/planos.tsx`, `apps/mobile/app/(tabs)/ajustes/assinatura.tsx`, testes do mobile, docs. Sem commit.
+- **Próximo passo:** usuário cria o plano base no Play Console; depois, build Android e validação com testador.

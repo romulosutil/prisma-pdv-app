@@ -14,7 +14,9 @@ import { useVoltar } from '@/util/useVoltar';
 export function BuscandoNoCatalogo() {
   const router = useRouter();
   const voltar = useVoltar('/produtos/scanner');
-  const { ean = '' } = useLocalSearchParams<{ ean?: string }>();
+  const { ean = '', origem: origemParam } = useLocalSearchParams<{ ean?: string; origem?: string }>();
+  // Vindo do Vender, o cadastro volta para a venda depois de salvar (sem "bipar o próximo").
+  const origem = origemParam === 'venda' ? 'venda' : 'camera';
 
   useEffect(() => {
     const controle = new AbortController();
@@ -22,13 +24,13 @@ export function BuscandoNoCatalogo() {
       .then((resultado) =>
         router.replace({
           pathname: '/produtos/novo',
-          params: { ean, origem: 'camera', ...(resultado.achou ? { nome: resultado.nome, ...(resultado.fonte ? { fonte: resultado.fonte } : {}), ...(resultado.categoria ? { categoria: resultado.categoria } : {}) } : {}) },
+          params: { ean, origem, ...(resultado.achou ? { nome: resultado.nome, ...(resultado.fonte ? { fonte: resultado.fonte } : {}), ...(resultado.categoria ? { categoria: resultado.categoria } : {}) } : {}) },
         }),
       )
       // Só rejeita ao sair da tela (consulta cancelada), quando não há mais o que fazer.
       .catch(() => undefined);
     return () => controle.abort();
-  }, [ean, router]);
+  }, [ean, origem, router]);
 
   return (
     <TelaBase bordas={['top']} style={estilos.tela}>
@@ -48,7 +50,7 @@ export function BuscandoNoCatalogo() {
       <Botao
         rotulo="Preencher manualmente"
         variante="terciario"
-        onPress={() => router.replace({ pathname: '/produtos/novo', params: { ean, origem: 'camera', manual: '1' } })}
+        onPress={() => router.replace({ pathname: '/produtos/novo', params: { ean, origem, manual: '1' } })}
       />
     </TelaBase>
   );

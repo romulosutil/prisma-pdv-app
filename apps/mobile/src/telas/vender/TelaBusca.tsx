@@ -174,7 +174,8 @@ export function TelaBusca() {
         onCadastrar={() => {
           const codigo = naoEncontrado;
           setNaoEncontrado(null);
-          router.push(`/produtos/novo?ean=${codigo ?? ''}`);
+          // Passa pela consulta ao catálogo nacional: o cadastro já chega com nome e tipo sugeridos.
+          router.push({ pathname: '/produtos/buscando', params: { ean: codigo ?? '', origem: 'venda' } });
         }}
       />
     </TelaBase>

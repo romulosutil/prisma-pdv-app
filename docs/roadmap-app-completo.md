@@ -1,5 +1,309 @@
 # Roadmap do PDV completo com caixa por usuário
 
+**07/12/2026 — Fechamento da fila Swaptest:** 12 provas enviadas, duas provas recebidas aprovadas e fila sem pendências; o painel indica 12/12 testadores. Aprovação dos envios e contagem oficial permanecem a acompanhar. Ver [CP 527](checkpoints-roadmap.md#cp-527-fila-07dez).
+
+**07/12/2026 — Burger Tycoon:** menu de restaurante verificado; prova enviada, total de 12 na rodada. Ver [CP 526](checkpoints-roadmap.md#cp-526-burger-07dez).
+
+**07/12/2026 — DragonDoku:** jogada verificada e prova do dia 11 enviada. Ver [CP 525](checkpoints-roadmap.md#cp-525-dragon-07dez).
+
+**07/12/2026 — Pakistani Drama:** busca verificada e prova do dia 11 enviada. Ver [CP 524](checkpoints-roadmap.md#cp-524-pak-07dez).
+
+**07/12/2026 — Smart Calculator:** código incompleto verificado e prova do dia 11 enviada. Ver [CP 523](checkpoints-roadmap.md#cp-523-calculator-07dez).
+
+**07/12/2026 — TrekViet:** validação de e-mail inválido verificada e prova do dia 2 enviada. Ver [CP 522](checkpoints-roadmap.md#cp-522-trek-07dez).
+
+**07/12/2026 — FilmyWap:** busca verificada e prova do dia 11 enviada. Ver [CP 521](checkpoints-roadmap.md#cp-521-filmy-07dez).
+
+**07/12/2026 — Motu Patlu:** busca verificada e prova do dia 11 enviada. Ver [CP 520](checkpoints-roadmap.md#cp-520-motu-07dez).
+
+**07/12/2026 — Arrow Puzzle:** jogada verificada e prova do dia 11 enviada. Ver [CP 519](checkpoints-roadmap.md#cp-519-arrow-07dez).
+
+**07/12/2026 — Flapo:** seleção de personagem verificada e prova do dia 4 enviada. Ver [CP 518](checkpoints-roadmap.md#cp-518-flapo-07dez).
+
+**07/12/2026 — Azulejo:** preenchimento verificado e prova do dia 11 enviada. Ver [CP 517](checkpoints-roadmap.md#cp-517-azulejo-07dez).
+
+**07/12/2026 — Beleaf:** frase criada e contrapartida do dia 11 enviada. Ver [CP 516](checkpoints-roadmap.md#cp-516-beleaf-07dez).
+
+**07/12/2026 — Beleaf:** captura do parceiro revisada; contrapartida pendente. Ver [CP 515](checkpoints-roadmap.md#cp-515-beleaf-revisao-07dez).
+
+**07/12/2026 — Sandooq:** troca de idioma verificada e contrapartida do dia 10 enviada. Ver [CP 514](checkpoints-roadmap.md#cp-514-sandooq-07dez).
+
+**07/12/2026 — Sandooq:** captura do parceiro revisada; Swaptest em 12/12, fila diária iniciada. Ver [CP 513](checkpoints-roadmap.md#cp-513-sandooq-revisao-07dez).
+
+**07/12/2026 — rotina diária:** Samsung conectado, mas bloqueado; testes de hoje pendentes. Ver [CP 512](checkpoints-roadmap.md#cp-512-samsung-bloqueado-07dez).
+
+**06/12/2026 — fila diária:** 13 provas enviadas, fila e revisões zeradas; Swaptest em 13/12. Ver [CP 511](checkpoints-roadmap.md#cp-511-fila-06dez).
+
+**06/12/2026 — Smart Calculator:** configuração inicial verificada e prova enviada; 13 envios confirmados. Ver [CP 510](checkpoints-roadmap.md#cp-510-calculator-06dez).
+
+**06/12/2026 — Flapo:** tela de personagens verificada e prova enviada; 12 envios confirmados na rodada. Ver [CP 509](checkpoints-roadmap.md#cp-509-flapo-06dez).
+
+**06/12/2026 — Undangin:** validação de e-mail obrigatório verificada e prova do dia 3 enviada. Ver [CP 508](checkpoints-roadmap.md#cp-508-undangin-06dez).
+
+**06/12/2026 — FilmyWap:** busca verificada e prova do dia 10 enviada. Ver [CP 507](checkpoints-roadmap.md#cp-507-filmy-06dez).
+
+**06/12/2026 — Azulejo:** preenchimento verificado e prova do dia 10 enviada. Ver [CP 506](checkpoints-roadmap.md#cp-506-azulejo-06dez).
+
+**06/12/2026 — Motu Patlu:** busca verificada e prova do dia 10 enviada. Ver [CP 505](checkpoints-roadmap.md#cp-505-motu-06dez).
+
+**06/12/2026 — Pakistani Drama:** busca de série verificada e prova do dia 10 enviada. Ver [CP 504](checkpoints-roadmap.md#cp-504-pakistani-06dez).
+
+**06/12/2026 — TrekViet:** validação de login vazio verificada e prova do dia 1 enviada; calculadora pendente de configuração de código. Ver [CP 503](checkpoints-roadmap.md#cp-503-trek-06dez).
+
+**06/12/2026 — Arrow Puzzle:** jogada e pontuação verificadas; prova do dia 10 enviada. Ver [CP 502](checkpoints-roadmap.md#cp-502-arrow-06dez).
+
+**06/12/2026 — DragonDoku:** jogada registrada e prova do dia 10 enviada; aguardando aprovação. Ver [CP 501](checkpoints-roadmap.md#cp-501-dragon-06dez).
+
+**06/12/2026 — Burger Tycoon:** tela observada e prova do dia 10 enviada; aguardando aprovação. Ver [CP 500](checkpoints-roadmap.md#cp-500-burger-06dez).
+
+**06/12/2026 — Sandooq:** idioma verificado e prova do dia 9 enviada; aguardando aprovação. Ver [CP 499](checkpoints-roadmap.md#cp-499-sandooq-06dez).
+
+**06/12/2026 — Beleaf:** prova do parceiro revisada e teste de frase enviado; Swaptest em 13/12. Ver [CP 498](checkpoints-roadmap.md#cp-498-beleaf-06dez).
+
+**06/12/2026 — teste fechado:** Console indica 12 participantes contínuos por oito dias; Samsung não encontrado na depuração Wi-Fi. Ver [CP 497](checkpoints-roadmap.md#cp-497-console-8-dias-samsung-offline).
+
+**05/12/2026 — Console e fila:** 12 participantes contínuos por sete dias; rotina interrompida por chamada, com 12 provas a enviar e duas capturas a revisar. Ver [CP 496](checkpoints-roadmap.md#cp-496-console-chamada-05dez).
+
+**05/12/2026 — Azulejo:** captura do parceiro revisada e prova do dia 9 enviada. Ver [CP 495](checkpoints-roadmap.md#cp-495-azulejo-05dez).
+
+**04/12/2026 — fila concluída:** 14 provas enviadas no dia; zero provas a enviar e Swaptest em 14/12. Ver [CP 494](checkpoints-roadmap.md#cp-494-fila-concluida-04dez).
+
+**04/12/2026 — Smart Calculator:** tela inicial registrada e prova enviada; 14 envios confirmados no dia. Ver [CP 493](checkpoints-roadmap.md#cp-493-calculator-04dez).
+
+**04/12/2026 — Arrow Puzzle:** jogada testada e prova enviada; 13 envios confirmados no dia. Ver [CP 492](checkpoints-roadmap.md#cp-492-arrow-04dez).
+
+**04/12/2026 — DragonDoku:** jogada registrada e prova enviada; 12 envios confirmados no dia. Ver [CP 491](checkpoints-roadmap.md#cp-491-dragondoku-04dez).
+
+**04/12/2026 — Burger Tycoon:** menu de restaurante testado e prova enviada. Ver [CP 490](checkpoints-roadmap.md#cp-490-burger-04dez).
+
+**04/12/2026 — ChatApp:** navegação até cadastro testada e prova enviada. Ver [CP 489](checkpoints-roadmap.md#cp-489-chatapp-04dez).
+
+**04/12/2026 — Flapo:** rodada jogada e prova enviada. Ver [CP 488](checkpoints-roadmap.md#cp-488-flapo-04dez).
+
+**04/12/2026 — Undangin:** validação de campo testada e prova enviada. Ver [CP 487](checkpoints-roadmap.md#cp-487-undangin-04dez).
+
+**04/12/2026 — FilmyWap:** página de filme testada e prova enviada. Ver [CP 486](checkpoints-roadmap.md#cp-486-filmy-04dez).
+
+**04/12/2026 — Ryokomi:** navegação até o acesso testada e prova enviada. Ver [CP 485](checkpoints-roadmap.md#cp-485-ryokomi-04dez).
+
+**04/12/2026 — Motu Patlu:** página de vídeo testada e prova enviada. Ver [CP 484](checkpoints-roadmap.md#cp-484-motu-04dez).
+
+**04/12/2026 — Pakistani Drama:** navegação de episódio testada e prova enviada; parceiro ainda sem prova no dia. Ver [CP 483](checkpoints-roadmap.md#cp-483-drama-04dez).
+
+**04/12/2026 — fila:** 11 provas próprias pendentes e nenhuma captura a aprovar após as contrapartidas. Ver [CP 482](checkpoints-roadmap.md#cp-482-fila-04dez).
+
+**04/12/2026 — Beleaf e Flapo:** prova do Beleaf enviada e novo convite aceito; Swaptest indica 14/12. Ver [CP 481](checkpoints-roadmap.md#cp-481-beleaf-flapo-04dez).
+
+**04/12/2026 — Azulejo:** prova do parceiro revisada e teste de preenchimento enviado. Ver [CP 480](checkpoints-roadmap.md#cp-480-azulejo-04dez).
+
+**04/12/2026 — Sandooq:** prova do parceiro aprovada e troca de idioma testada; Swaptest indica 13/12. Ver [CP 479](checkpoints-roadmap.md#cp-479-sandooq-04dez).
+
+**04/12/2026 — teste fechado:** Play Console indica 12 participantes contínuos por seis dias; a verificação inicial do bloqueio usou outro Samsung, conforme correção no [CP 478](checkpoints-roadmap.md#cp-478-console-6-dias-samsung-bloqueado).
+
+**03/12/2026 — reforço de testadores:** Swaptest em 11/12; duas novas parcerias solicitadas, aguardando aceitação. Ver [CP 477](checkpoints-roadmap.md#cp-477-reforco-testadores-03dez).
+
+**03/12/2026 — acompanhamento:** sem novas capturas para revisar; oito parceiros pendentes ainda sem prova no dia. Ver [CP 476](checkpoints-roadmap.md#cp-476-acompanhamento-03dez).
+
+**03/12/2026 — fila e recrutamento:** zero capturas para revisar, oito provas próprias pendentes e nova parceria solicitada. Ver [CP 475](checkpoints-roadmap.md#cp-475-fila-parceria-03dez).
+
+**03/12/2026 — Azulejo:** captura do parceiro revisada e prova do dia 7 enviada após teste de preenchimento. Ver [CP 474](checkpoints-roadmap.md#cp-474-azulejo-dia7-03dez).
+
+**03/12/2026 — Beleaf:** captura revisada e teste de criação de frase enviado. Ver [CP 473](checkpoints-roadmap.md#cp-473-beleaf-dia7-03dez).
+
+**03/12/2026 — Sandooq:** captura do parceiro revisada e prova do dia 6 enviada; Swaptest indica 11/12. Ver [CP 472](checkpoints-roadmap.md#cp-472-sandooq-dia6-03dez).
+
+**03/12/2026 — teste fechado:** Console indica 12 testadores contínuos por 5 dias; Samsung aguardava desbloqueio. Ver [CP 471](checkpoints-roadmap.md#cp-471-console-5-dias-samsung-bloqueado).
+
+**02/12/2026 — pendências:** nenhuma captura ou mensagem nova; 11 provas próprias na fila. Ver [CP 463](checkpoints-roadmap.md#cp-463-pendencias-hoje).
+
+**02/12/2026 — acompanhamento:** Swaptest indica 14/12; Play Console atualizado mantém 12 por 4 dias. Ver [CP 462](checkpoints-roadmap.md#cp-462-fila-console-14-testadores).
+
+**02/12/2026 — acompanhamento e limpeza:** oito apps removidos após conferência; Console indica 12 participantes por 4 dias. Ver [CP 461](checkpoints-roadmap.md#cp-461-acompanhamento-limpeza).
+
+**02/12/2026 — Play Console:** 12 testadores continuamente por 4 dias; requisito de 14 dias ainda pendente. Ver [CP 460](checkpoints-roadmap.md#cp-460-console-12-testadores-4-dias).
+
+**02/12/2026 — limpeza de testes:** Non Stop Ball desinstalado após revisão do histórico. Ver [CP 459](checkpoints-roadmap.md#cp-459-nonstop-desinstalado).
+
+**02/12/2026 — limpeza de testes:** Burger Tycoon desinstalado após conferência dos dias 4 e 5. Ver [CP 458](checkpoints-roadmap.md#cp-458-burger-desinstalado).
+
+**02/12/2026 — limpeza de testes:** Arrow Puzzle desinstalado após conferência do histórico. Ver [CP 457](checkpoints-roadmap.md#cp-457-arrow-desinstalado).
+
+**02/12/2026 — limpeza de testes:** DragonDoku desinstalado após conferência dos dias 4 e 5. Ver [CP 456](checkpoints-roadmap.md#cp-456-dragondoku-desinstalado).
+
+**02/12/2026 — limpeza de testes:** Smart Calculator desinstalado após conferência do histórico. Ver [CP 455](checkpoints-roadmap.md#cp-455-calculator-desinstalado).
+
+**02/12/2026 — limpeza de testes:** Pakistani Drama desinstalado após revisão do histórico. Ver [CP 454](checkpoints-roadmap.md#cp-454-pakistani-desinstalado).
+
+**02/12/2026 — testes:** limpeza interrompida com outro jogo em primeiro plano; duas remoções confirmadas. Ver [CP 453](checkpoints-roadmap.md#cp-453-limpeza-interrompida-uso).
+
+**02/12/2026 — limpeza de testes:** Motu Patlu Video desinstalado após conferência do histórico. Ver [CP 452](checkpoints-roadmap.md#cp-452-motu-desinstalado).
+
+**02/12/2026 — limpeza de testes:** FilmyWap desinstalado após conferência de ausência de provas do parceiro. Ver [CP 451](checkpoints-roadmap.md#cp-451-filmywap-desinstalado).
+
+**02/12/2026 — fila da noite:** três provas enviadas e três capturas revisadas; 11 provas próprias pendentes. Ver [CP 450](checkpoints-roadmap.md#cp-450-fila-02dez-noite).
+
+**02/12/2026 — Beleaf:** captura de privacidade revisada e edição de frase testada, com prova enviada. Ver [CP 449](checkpoints-roadmap.md#cp-449-beleaf-dia6-02dez).
+
+**02/12/2026 — Azulejo:** prova do parceiro revisada e pintura do dia 6 enviada. Ver [CP 448](checkpoints-roadmap.md#cp-448-azulejo-dia6-02dez).
+
+**02/12/2026 — Sandooq:** prova do parceiro revisada e navegação para política testada; prova enviada. Ver [CP 447](checkpoints-roadmap.md#cp-447-sandooq-dia5-02dez).
+
+**02/12/2026 — acompanhamento:** fila atualizada sem novas capturas para revisão. Ver [CP 445](checkpoints-roadmap.md#cp-445-acompanhamento-02dez).
+
+**02/12/2026 — parceiros:** históricos pendentes consultados; sem prova recente dos parceiros examinados. Ver [CP 444](checkpoints-roadmap.md#cp-444-historicos-parceiros-02dez).
+
+**02/12/2026 — fila após Ryokomi:** 12 provas próprias pendentes e nenhuma captura aguardando revisão. Ver [CP 443](checkpoints-roadmap.md#cp-443-fila-apos-ryokomi).
+
+**02/12/2026 — Ryokomi:** tela de entrada examinada e prova enviada para parceiro com evidência anterior. Ver [CP 442](checkpoints-roadmap.md#cp-442-ryokomi-dia5-02dez).
+
+**02/12/2026 — fila Swaptest:** três provas recíprocas enviadas; 13 próprias pendentes e nenhuma revisão pendente na última consulta. Ver [CP 441](checkpoints-roadmap.md#cp-441-fila-apos-beleaf).
+
+**02/12/2026 — Beleaf:** captura do parceiro revisada e teste de fonte retribuído. Ver [CP 440](checkpoints-roadmap.md#cp-440-beleaf-dia5-02dez).
+
+**02/12/2026 — testes recíprocos:** Samsung voltou à tela de bloqueio; Beleaf ainda aguarda revisão. Ver [CP 439](checkpoints-roadmap.md#cp-439-bloqueio-02dez).
+
+**02/12/2026 — Azulejo:** prova do parceiro revisada e teste de pintura retribuído. Ver [CP 438](checkpoints-roadmap.md#cp-438-azulejo-dia5-02dez).
+
+**02/12/2026 — Sandooq:** prova do parceiro aprovada e teste de idioma retribuído, com prova enviada. Ver [CP 437](checkpoints-roadmap.md#cp-437-sandooq-dia4-02dez).
+
+**30/11/2026 — Engajamento:** rotina diária atualizada para priorizar parceiros ativos e verificar parcerias encerradas antes de desinstalar. Ver [CP 436](checkpoints-roadmap.md#cp-436-prioridade-engajamento).
+
+**30/11/2026 — Beleaf e prospecção:** prova do dia 4 enviada e pedido para Minik Kaşif registrado pelo Swaptest. Ver [CP 435](checkpoints-roadmap.md#cp-435-beleaf-nova-solicitacao).
+
+**30/11/2026 — Azulejo:** teste físico e prova do dia 4 enviada, aguardando aprovação; painel Swaptest mostra 15/12 testadores. Ver [CP 434](checkpoints-roadmap.md#cp-434-azulejo-dia4-enviado).
+
+**30/11/2026 — testes recíprocos:** Ryokomi atualizado e apresentação navegada; prova do dia 4 aguarda aprovação. [CP 433](checkpoints-roadmap.md#cp-433-ryokomi-dia4-enviado).
+
+**30/11/2026 — testes recíprocos:** prova de abertura do episódio Motu Patlu enviada sem a janela da chamada e aguardando aprovação. [CP 432](checkpoints-roadmap.md#cp-432-motu-dia4-enviado).
+
+**30/11/2026 — testes recíprocos:** Motu Patlu abriu episódio durante chamada; captura e envio aguardam ocultar a janela de vídeo. [CP 431](checkpoints-roadmap.md#cp-431-motu-chamada-sobreposta).
+
+**30/11/2026 — testes recíprocos:** retomada aguarda fim de chamada ativa no S25. [CP 430](checkpoints-roadmap.md#cp-430-swaptest-chamada-ainda-ativa).
+
+**30/11/2026 — testes recíprocos:** nove provas pendentes na consulta de leitura; S25 com câmera ativa, rotina aguardando aparelho livre. [CP 429](checkpoints-roadmap.md#cp-429-fila-samsung-camera-ativa).
+
+**30/11/2026 — testes recíprocos:** rotina interrompida ao detectar chamada no S25; fila própria ainda pendente. [CP 428](checkpoints-roadmap.md#cp-428-swaptest-interrompido-chamada).
+
+**30/11/2026 — testes recíprocos:** Pakistani Drama abriu episódio, mas reprodução retornou erro 150; capturas enviadas. [CP 427](checkpoints-roadmap.md#cp-427-pakistani-erro150-dia4).
+
+**30/11/2026 — testes recíprocos:** Burger Tycoon abriu a área de restaurante; prova do dia 4 aguarda aprovação. [CP 426](checkpoints-roadmap.md#cp-426-burger-dia4).
+
+**30/11/2026 — testes recíprocos:** capturas dos parceiros Azulejo e Beleaf aprovadas após inspeção. [CP 425](checkpoints-roadmap.md#cp-425-revisoes-azulejo-beleaf).
+
+**30/11/2026 — testes recíprocos:** provas dos parceiros ChatApp e Ryokomi aprovadas após inspeção. [CP 424](checkpoints-roadmap.md#cp-424-revisoes-chatapp-ryokomi).
+
+**30/11/2026 — testes recíprocos:** captura do parceiro Sandooq aprovada e prova de idiomas enviada; outras revisões e testes em andamento. [CP 423](checkpoints-roadmap.md#cp-423-sandooq-dia3-30nov).
+
+**30/11/2026 — testes recíprocos:** Non Stop Ball retestado e nova prova enviada; fila indicou zero pendências, com persistência a reavaliar. [CP 422](checkpoints-roadmap.md#cp-422-nonstop-fila-zero).
+
+**30/11/2026 — testes recíprocos:** LiveTalk atualizado e aberto; prova limitada do dia 3 aguarda aprovação. [CP 421](checkpoints-roadmap.md#cp-421-livetalk-dia3).
+
+**30/11/2026 — testes recíprocos:** Calculator abriu até a configuração do cofre; prova limitada do dia 3 aguarda aprovação. [CP 420](checkpoints-roadmap.md#cp-420-calculator-dia3).
+
+**30/11/2026 — testes recíprocos:** Minik abriu até a configuração para pais; prova limitada do dia 4 aguarda aprovação. [CP 419](checkpoints-roadmap.md#cp-419-minik-dia4).
+
+**30/11/2026 — testes recíprocos:** Sandooq abriu na tela de login; prova de abertura do dia 2 aguarda aprovação. [CP 418](checkpoints-roadmap.md#cp-418-sandooq-dia2).
+
+**30/11/2026 — testes recíprocos:** ChatApp abriu e navegou ao login; prova do dia 4 aguarda aprovação. [CP 417](checkpoints-roadmap.md#cp-417-chatapp-dia4).
+
+**30/11/2026 — testes recíprocos:** Arrow Puzzle nível 3 concluído; prova do dia 4 aguarda aprovação. [CP 416](checkpoints-roadmap.md#cp-416-arrow-dia4).
+
+**30/11/2026 — testes recíprocos:** DragonDoku nível 2 concluído e prova do dia 4 aguardando aprovação; Non Stop Ball voltou a exibir prova vazia. [CP 415](checkpoints-roadmap.md#cp-415-dragondoku-dia4).
+
+**30/11/2026 — testes recíprocos:** PaperInk testado com traços na nota; prova do dia 4 aguarda aprovação. [CP 414](checkpoints-roadmap.md#cp-414-paperink-dia4).
+
+**30/11/2026 — testes recíprocos:** Sudoku atualizado e testado; prova do dia 3 aguarda aprovação. [CP 413](checkpoints-roadmap.md#cp-413-sudoku-dia3).
+
+**30/11/2026 — testes recíprocos:** prova do FilmyWap (tarefa DilmyWap) enviada e aguardando aprovação. [CP 412](checkpoints-roadmap.md#cp-412-filmywap-dia3).
+
+**30/11/2026 — testes recíprocos:** prova do dia 3 do Pakistani Drama enviada e aguardando aprovação; fila e 14 dias seguem pendentes. [CP 411](checkpoints-roadmap.md#cp-411-pakistani-dia3).
+
+**Reteste do checkout às 02h37 de 30/11.** Com lista Autor habilitada, conta conferida e cache da Play zerado, o S25 ainda ofereceu só meios reais. O plano permaneceu Gratuito; a pausa automática do leitor também segue aberta. [CP 410](checkpoints-roadmap.md#cp-410-s25-reteste-final-licenca).
+
+**Reteste de licença em 30/11.** Mesmo após salvar Autor e reabrir a Play Store, a build 26 continuou oferecendo meios reais. Foi identificado um mecanismo de reinício da contagem de pausa do leitor. [CP 409](checkpoints-roadmap.md#cp-409-reteste-autor-e-pausa).
+
+**Licenciamento em 30/11.** Lista Autor habilitada com autorização do titular e persistência conferida no Play Console. Reteste do checkout em andamento. [CP 408](checkpoints-roadmap.md#cp-408-autor-licenca-explicita).
+
+**Pausa automática no S25 em 30/11.** Com 15 s selecionados, o leitor continuou ativo após 45 s sem toque. Conta do checkout confirmada e novo teste de licença autorizado. [CP 407](checkpoints-roadmap.md#cp-407-pausa-15s-e-identidade-billing).
+
+**Troco no S25 em 30/11.** Valor em centavos e os dois atalhos do formulário passaram na loja fictícia da build 26. [CP 406](checkpoints-roadmap.md#cp-406-troco-26-s25).
+
+**Leitor no S25 em 30/11.** Controles e indicador da lanterna verificados com câmera ativa, permissão ausente e entrada manual na build 26. [CP 405](checkpoints-roadmap.md#cp-405-lanterna-26-s25).
+
+**Assinatura no S25 em 30/11.** O checkout da build 26 abriu, mas não ofereceu cartão de teste. A loja permaneceu no Gratuito. [CP 404](checkpoints-roadmap.md#cp-404-checkout-26-sem-cartao-teste).
+
+**Checkout físico da build 26 em 30/11.** Loja fictícia recuperada e oferta Pro aberta no Google Play. A forma de pagamento exibida exige conferência do instrumento de teste. [CP 403](checkpoints-roadmap.md#cp-403-checkout-26-abriu).
+
+**Login no S25 em 30/11.** A versão 26 aceitou a autenticação e apresentou a recuperação do vínculo da loja fictícia. [CP 402](checkpoints-roadmap.md#cp-402-login-26-reconhecido).
+
+**Login físico da versão 26 em 30/11.** A loja fictícia recebeu uma solicitação de acesso. O S25 aguarda o código para os testes autenticados. [CP 401](checkpoints-roadmap.md#cp-401-s25-aguarda-login).
+
+**Teste no S25 em 30/11.** A versão 26 abriu pela Play, mostrou o diagnóstico de teste e chegou ao login. Fluxos autenticados em andamento. [CP 400](checkpoints-roadmap.md#cp-400-abertura-no-s25).
+
+**Entrega física em 30/11.** O S25 recebeu pela Play a atualização 24 → 26, com versão e origem verificadas por ADB. [CP 399](checkpoints-roadmap.md#cp-399-s25-play-26).
+
+**S25 em 30/11.** Primeira instalação pela Play após a publicação entregou o código 24 na conta correta. Aguardando a oferta do código 26. [CP 398](checkpoints-roadmap.md#cp-398-s25-play-ainda-24).
+
+**Swaptest em 30/11 às 02h01:** rotina interrompida por possível uso concorrente do Samsung; Pakistani Drama sem teste confirmado nesta tentativa. [CP 396C](checkpoints-roadmap.md#cp-396c-swaptest-samsung-uso-concorrente-30112026).
+
+**Google Play em 30/11.** Envio 4 publicado com a build 26 da faixa restrita e a ficha atualizada. Validação física em andamento. [CP 397](checkpoints-roadmap.md#cp-397-versao-26-publicada).
+
+**Swaptest em 30/11 às 02h00:** prova real do Non Stop Ball reenviada após reaparecer vazia; detalhe mostra aguardando aprovação, mas a lista permaneceu inconsistente. [CP 396B](checkpoints-roadmap.md#cp-396b-nonstop-reenvio-estado-inconsistente-30112026).
+
+**Swaptest em 30/11 às 01h57:** prova do catálogo Motu Patlu, anteriormente apenas anexada, foi enviada e aguarda aprovação. [CP 396A](checkpoints-roadmap.md#cp-396a-motu-envio-confirmado-30112026).
+
+**Revisão do envio 4 em 30/11.** As verificações rápidas terminaram e as nove mudanças estão em análise na Play. [CP 396](checkpoints-roadmap.md#cp-396-envio-4-em-revisao).
+
+**Adesão do S25 em 30/11.** Conta convidada presente no telefone e participação confirmada no link oficial. Entrega do código 26 pendente. [CP 395](checkpoints-roadmap.md#cp-395-opt-in-autora).
+
+**Homologação em 30/11.** Conta convidada e configuração da API conferidas. Versão 26 em análise na faixa restrita. [CP 394](checkpoints-roadmap.md#cp-394-faixa-autor-e-api).
+
+**Submissão da versão 26 em 30/11.** A Play recebeu nove mudanças da faixa restrita, da ficha e de Segurança dos dados e iniciou as verificações. [CP 393](checkpoints-roadmap.md#cp-393-build-26-submetida).
+
+**Ficha e build 26 em 30/11.** Assinatura validada, AAB em processamento, ficha pt-BR e declaração de dados gravadas para revisão. [CP 392](checkpoints-roadmap.md#cp-392-assinado-ficha-envio).
+
+**Assinatura da build 26 em 30/11.** Assinador aberto para digitação local pelo titular. [CP 391](checkpoints-roadmap.md#cp-391-assinador-26).
+
+**Build 0.1.23 (26) em 30/11.** AAB de homologação gerado e verificado. A assinatura com a chave de upload e a entrega pela Play continuam pendentes. [CP 390](checkpoints-roadmap.md#cp-390-aab-26-validado).
+
+**Play Console em 30/11.** O usuário interrompeu o controle do computador. A gravação final do formulário, o envio do código 26 e o teste físico seguem pendentes. [CP 389](checkpoints-roadmap.md#cp-389-console-interrompido).
+
+**Privacidade em 30/11.** A revisão sobre o leitor e as assinaturas passou em 11 testes locais. A URL pública aguarda atualização. [CP 388](checkpoints-roadmap.md#cp-388-politica-privacidade-revisada).
+
+**Rascunho da versão 26 em 30/11.** Nome e notas em pt-BR salvos na faixa restrita. CSV da declaração conferido com a exportação oficial. [CP 387](checkpoints-roadmap.md#cp-387-rascunho-26-exportacao).
+
+**Swaptest em 30/11 às 00h29:** Motu Patlu exibiu catálogo; retorno à Play ao abrir vídeo. Envio de captura acionado, sem confirmação após mudança de tela. [CP 385O](checkpoints-roadmap.md#cp-385o-motu-retorno-envio-sem-confirmacao-30112026).
+
+**Google Play em 30/11.** O Console mostrou dez declarações concluídas e três mudanças da faixa de homologação aguardando envio. A conciliação da telemetria do leitor com a declaração continua aberta. [CP 386](checkpoints-roadmap.md#cp-386-console-ficha-homologacao).
+
+**Swaptest em 30/11 às 00h22:** prova salva do Azulejo de 29/11 enviada ao dia 3, aguardando aprovação; fila inicial tinha 14 provas. [CP 385N](checkpoints-roadmap.md#cp-385n-azulejo-dia-tres-enviado-30112026).
+
+**Swaptest em 30/11 às 00h13:** Samsung conectado, mas bloqueou durante o carregamento; fila não confirmada e prova salva do Azulejo ainda pendente de envio. [CP 385M](checkpoints-roadmap.md#cp-385m-swaptest-samsung-bloqueado-30112026).
+
+**Swaptest em 29/11 às 22h55:** área do desenho no Azulejo preenchida e captura salva; envio interrompido por mudança inesperada da tela do Samsung. [CP 385L](checkpoints-roadmap.md#cp-385l-azulejo-captura-aguarda-envio-29112026).
+
+**Swaptest em 29/11 às 22h50:** Non Stop Ball permitiu retornar do anúncio e iniciar partida; prova enviada. [CP 385K](checkpoints-roadmap.md#cp-385k-nonstop-partida-29112026).
+
+**Swaptest em 29/11 às 22h46:** nível 2 de Arrow Puzzle concluído e prova enviada; antes do envio havia 13 provas próprias pendentes. [CP 385J](checkpoints-roadmap.md#cp-385j-arrow-nivel-dois-29112026).
+
+**Swaptest em 29/11 às 22h42:** nível 1 de DragonDoku concluído e prova enviada, aguardando aprovação. [CP 385I](checkpoints-roadmap.md#cp-385i-dragondoku-nivel-um-29112026).
+
+**Swaptest em 29/11 às 22h39:** ChatApp atualizado e navegação até login testada; prova enviada e aguardando aprovação. [CP 385H](checkpoints-roadmap.md#cp-385h-chatapp-login-dia-tres-29112026).
+
+**Swaptest em 29/11 às 22h34:** modo de uma mão do Burger Tycoon testado e prova enviada; opção anterior restaurada. [CP 385G](checkpoints-roadmap.md#cp-385g-burger-controle-dia-tres-29112026).
+
+**Play Console em 29/11 às 22h31:** 12 testadores participando continuamente há 1 dia; requisito de 14 dias ainda pendente e produção indisponível. [CP 385F](checkpoints-roadmap.md#cp-385f-console-12-um-dia-29112026).
+
+**Swaptest em 29/11 às 22h30:** parceiro PaperInk mostrou Prisma PDV aberto e sua prova foi aprovada; desenho real feito no PaperInk e prova enviada. [CP 385E](checkpoints-roadmap.md#cp-385e-paperink-dia-tres-29112026).
+
+**Swaptest em 29/11 às 22h26:** mais duas capturas de parceiros aprovadas; troca de sugestões do Beleaf testada e prova enviada. [CP 385D](checkpoints-roadmap.md#cp-385d-swaptest-beleaf-revisoes-29112026).
+
+**Swaptest em 29/11 às 22h22:** apresentação do Ryokomi avançada à terceira tela e prova enviada, aguardando aprovação. [CP 385C](checkpoints-roadmap.md#cp-385c-ryokomi-dia-tres-29112026).
+
+**Swaptest em 29/11 às 22h20:** após liberação do Samsung, duas capturas de parceiros que mostram telas do Prisma PDV foram aprovadas. Mais testes e revisões pendentes. [CP 385B](checkpoints-roadmap.md#cp-385b-swaptest-duas-provas-29112026).
+
+**Rotina Swaptest em 29/11 às 22h09:** Samsung reconectado por Wi-Fi, com WhatsApp em primeiro plano; teste adiado para preservar possível uso ativo. Nenhuma nova contagem no Console verificada. [CP 385A](checkpoints-roadmap.md#cp-385a-rotina-swaptest-aguarda-samsung-livre-29112026).
+
 **Revisão no Swaptest em 28/11:** a prova do dia 2 do Ryokomi foi aprovada com autorização do usuário após comparação com o dia 1. A fila atualizada mostrou apenas o PaperInk pendente, com mensagem de indisponibilidade na Play. [CP 356M](checkpoints-roadmap.md#cp-356m-swaptest-ryokomi-aprovado-paperink-pendente-28112026).
 
 **DragonDoku em 28/11:** tutorial concluído no Galaxy S25 Ultra e captura salva para o dia 2. A captura também está na galeria do S25 Ultra. A captura do tabuleiro resolvido foi enviada para o dia 2 no Swaptest e está aguardando aprovação. [CP 356L](checkpoints-roadmap.md#cp-356l-swaptest-dragondoku-dia-2-enviado-28112026). [CP 356I](checkpoints-roadmap.md#cp-356i-swaptest-dragondoku-tutorial-concluido-28112026) · [CP 356J](checkpoints-roadmap.md#cp-356j-swaptest-s25-aguarda-desbloqueio-28112026).
@@ -286,6 +590,7 @@ Itens de implementação foram validados localmente nos CPs 016–020. A ausênc
 - [x] Definir tratamento de estoque negativo e conflito de vendas offline; exibir divergências. Não prometer reserva global em tempo real quando os aparelhos estiverem desconectados.
 - [ ] Homologar catálogo próprio e Open Food Facts com produtos reais, prazo de resposta e cadastro manual quando a consulta falhar. Avaliar outra fonte somente se a cobertura medida justificar. **Parcial:** integração/fallback/cache validados localmente e fumaça HTTPS de três produtos aprovada; falta amostra de 100 itens físicos, conferência dos rótulos e p95 em 4G. Nenhuma fonte adicional contratada.
   - A cascata com Open Food Facts, Open Beauty Facts e Open Products Facts já foi implantada e a atribuição está na versão 0.1.23 do teste fechado. A amostra física e a medição em 4G seguem pendentes. [CP 161](checkpoints-roadmap.md#cp-161-n1-producao-zerada-api-implantada-e-0119-com-atribuicao-18112026) · [CP 190](checkpoints-roadmap.md#cp-190-integracoes-na-versao-0123-de-teste-27112026).
+  - **Reconhecimento do tipo do produto (02/12/2026, construído e validado localmente).** A cascata ganhou o UPCitemdb (base mundial gratuita, sem chave, cerca de 100 consultas/dia) como última fonte. Cada sugestão traz agora o tipo do produto em português (ex.: "Aparelho de barbear"), gravado no catálogo e exibido no cadastro do app. Um "product not found" do Open Food Facts encerra as bases irmãs, e a cascata real ficou em 1,6 s. Fumaça HTTPS: o EAN 7702018325696 (Gillette Prestobarba 3), que nenhuma Open Facts conhecia, foi reconhecido como aparelho de barbear. A fonte oficial do governo (Cadastro Centralizado de GTIN da SEFAZ) exige certificado e-CNPJ de emitente de NF-e e só cobre prefixos 789/790; ficou como conector futuro. Commit `551aa8c`, CI aprovado e API implantada na homologação em 02/12 ([CP 465](checkpoints-roadmap.md#cp-465-r4-tipo-do-produto-implantado-em-homologacao)). **Pendentes:** consulta autenticada em homologação, nova versão do app, amostra física de 100 itens e p95 em 4G. [CP 464](checkpoints-roadmap.md#cp-464-r4-tipo-do-produto-e-upcitemdb).
 - [ ] Implementar o reconhecimento automático de produtos sem código de barras pela câmera. Sugerir o produto identificado visualmente e permitir que o operador confirme ou corrija a sugestão. Oferecer busca ou cadastro manual quando não houver sugestão confiável ou a câmera estiver indisponível. [CP 333](checkpoints-roadmap.md#cp-333-r4-reconhecimento-visual-sem-codigo-de-barras-28112026).
   - **Amostra em Android físico.** 36 produtos sem código de barras (24 cadastrados e 12 fora do catálogo), com 288 tentativas no Samsung em 4G.
   - **Metas de aprovação.** Pelo menos 90% de primeiras sugestões corretas e no máximo 2% de sugestões erradas para cadastrados. Pelo menos 95% de saídas manuais sem sugestão para itens fora do catálogo. Tempo da captura até a resposta com p95 de até 2,5 s e limite de 5 s por tentativa.
@@ -375,6 +680,7 @@ Entregas locais adicionais, sem equivalência a homologação física/externa:
 **Direção desejada pelo usuário em 10/11/2026:** confirmação automática com Stone, InfinitePay e Mercado Pago. Nas documentações públicas consultadas, os avisos ao servidor valem para cobranças criadas pela integração; aviso de toda transação da conta, inclusive maquininha sem integração, não foi confirmado em nenhum dos três. Ordem proposta, ainda sem aprovação: Pix do Mercado Pago, InfiniteTap por deeplink e Stone após resposta do programa de parceiros. [CP 101](checkpoints-roadmap.md#cp-20261110-101-google-play-planos-e-integracoes-definidos).
 
 - [ ] Permitir que o lojista escolha e conecte o próprio provedor em "Conectar minha maquininha", com um único fluxo de venda e um conector por provedor. Cada provedor oferece o nível de automação que sua integração permitir; marca não integrada, falha ou ausência de internet mantém a confirmação manual identificada. Decisão do usuário em 10/11/2026; [CP 103](checkpoints-roadmap.md#cp-20261110-103-escolha-da-maquininha-pelo-lojista-decidida). **Parcial.** Tela `Ajustes > Maquininhas e pagamentos` implementada com Mercado Pago OAuth, handle InfinitePay e seleção Stone/outro manual identificada no balcão. OAuth de teste passou na simulação local, o candidato `c9549a8` passou no CI e o APK de homologação abriu no Samsung. A aplicação Mercado Pago foi ativada e as chaves, o callback HTTPS e o PKCE foram configurados na API de homologação. O APK corrigido abriu, no Samsung, o consentimento da conta vendedora de teste. O usuário autorizou o vínculo. A primeira tentativa de retorno OAuth foi recusada e o ciclo Pix no aparelho segue pendente. [CP 224A](checkpoints-roadmap.md#cp-224a-retorno-oauth-recusado-e-credenciais-conferidas-27112026). [CP 222](checkpoints-roadmap.md#cp-222-apk-corrigido-chegou-ao-consentimento-oauth-no-samsung-27112026). [CP 169](checkpoints-roadmap.md#cp-169-etapa-2-design-solar-balcao-maquininhas-pagamentos-e-play-billing-no-mobile-19112026), [CP 210](checkpoints-roadmap.md#cp-210-oauth-sandbox-preparado-e-apk-no-samsung-27112026), [CP 215](checkpoints-roadmap.md#cp-215-chaves-oauth-configuradas-na-homologacao-27112026).
+  - **Conectores Pix do lojista, 02/12/2026:** Asaas (chave de API), PicPay (client_id/secret + comprador de balcão do titular) e PagBank (token) por uma interface genérica de conector, com rotas, webhook autenticado e reconsulta, conciliação e tela "Outros provedores Pix". Construído e validado localmente (API 924, mobile 719, shared 195), desligado por padrão (`PDV_CONECTORES_PIX`). Stone segue manual até a aprovação no programa de parceiros; Efí, Cielo, Getnet e SumUp ficam no backlog. Falta sandbox dos três provedores, deploy e Android físico. [Pesquisa](pesquisa-pagamentos-conectores.md) · [Plano](plano-conectores-pix.md) · [CP 446](checkpoints-roadmap.md#cp-446-r6-conectores-pix-do-lojista-infinitetap-por-deeplink-e-estorno-real-02122026)
 - [x] Escolher o primeiro provedor conforme acesso à API/SDK, credenciais, aparelhos e fluxo de homologação. **Mercado Pago Pix** foi escolhido na sessão N2. OAuth é o caminho do lojista. O token direto continua como opção avançada e para a homologação em sandbox. [Pesquisa de pagamentos](pesquisa-pagamentos.md) · [CP 165](checkpoints-roadmap.md#cp-165-n2-conectar-com-mercado-pago-oauth-no-servidor-e-gateways-do-lojista-18112026).
 - [ ] Implementar Pix dinâmico, confirmação autenticada no servidor, expiração e conciliação. Confirmar por evento/consulta do provedor, sem botão de simulação. **Parcial:** QR do Mercado Pago, Checkout InfinitePay e consulta de confirmação estão no AAB e na API. Testes automatizados com provedores simulados passaram. Faltam ativação da configuração e validação com os provedores e no Android físico. [CP 169](checkpoints-roadmap.md#cp-169-etapa-2-design-solar-balcao-maquininhas-pagamentos-e-play-billing-no-mobile-19112026) · [CP 190](checkpoints-roadmap.md#cp-190-integracoes-na-versao-0123-de-teste-27112026).
   - Modo de sandbox preparado em código e validado localmente. A aplicação de teste foi criada e a credencial está disponível. QR, confirmação e sync passaram com a API local e sandbox externo. Configuração salva e deploy de homologação comprovado. O reteste na API hospedada confirmou QR, aprovação automática e sincronização sem duplicidade. [CP 208](checkpoints-roadmap.md#cp-208-pix-sandbox-ponta-a-ponta-homologacao-27112026). [CP 207](checkpoints-roadmap.md#cp-207-pix-remoto-qr-com-confirmacao-pendente-27112026). [CP 206](checkpoints-roadmap.md#cp-206-pix-homologacao-implantada-e-retry-email-27112026). [CP 205](checkpoints-roadmap.md#cp-205-configuracao-pix-homologacao-deploy-27112026). [CP 204](checkpoints-roadmap.md#cp-204-pix-api-local-com-sandbox-externo-27112026). [CP 203](checkpoints-roadmap.md#cp-203-aplicacao-mercado-pago-sandbox-criada-27112026). [CP 202](checkpoints-roadmap.md#cp-202-pix-roteiro-remoto-e-formulario-27112026). [CP 197](checkpoints-roadmap.md#cp-197-mercado-pago-validacao-adicional-27112026). [CP 194](checkpoints-roadmap.md#cp-194-preparo-sandbox-mercado-pago-27112026).
@@ -421,8 +727,10 @@ Entregas locais adicionais, sem equivalência a homologação física/externa:
     - A consulta somente leitura da cobrança existente confirmou `pedido_criado` com `comQr=true`, QR persistido, pagamento vinculado à venda e uma tentativa de criação. [CP 307](checkpoints-roadmap.md#cp-307-qr-pix-oauth-confirmado-no-servidor-28112026).
 - [ ] Implementar cartão integrado e Tap/NFC somente nos aparelhos e fluxos suportados pelo provedor. Usar os componentes de captura/tokenização do provedor. **Parcial:** apenas InfinitePay Checkout tem código para confirmar cartão automaticamente e aguarda ativação e validação externa. InfiniteTap exige confirmação no app com NSU ou código do comprovante. Stone, Point e outras maquininhas têm registro manual. [CP 190](checkpoints-roadmap.md#cp-190-integracoes-na-versao-0123-de-teste-27112026).
   - A API de débito e crédito pelo Point já lista os terminais da loja, cria a order e vincula a confirmação à venda. A regressão em provedor simulado passou. Faltam a tela do caixa, o deploy e a homologação externa. [CP 199](checkpoints-roadmap.md#cp-199-point-debito-credito-api-27112026).
+  - InfiniteTap por deeplink construído e validado localmente em 02/12/2026: o app abre o InfinitePay e recebe NSU/autorização em `pdv://tap-resultado`; NSU repetido em outra venda é recusado no servidor. Sem API do provedor para verificar o Tap; falta teste com o app InfinitePay no Samsung. [CP 446](checkpoints-roadmap.md#cp-446-r6-conectores-pix-do-lojista-infinitetap-por-deeplink-e-estorno-real-02122026)
 - [ ] Tratar valor divergente, confirmação tardia, pagamento duplicado, resposta perdida, venda abandonada e pagamento dividido. **Parcial ([CP 164](checkpoints-roadmap.md#cp-164-n2-servidor-do-pix-mercado-pago-construido-e-testado-com-provedor-simulado-18112026) / [CP 168](checkpoints-roadmap.md#cp-168-etapa-1-infinitepay-google-play-billing-e-manuais-no-servidor-19112026) / [CP 169](checkpoints-roadmap.md#cp-169-etapa-2-design-solar-balcao-maquininhas-pagamentos-e-play-billing-no-mobile-19112026)):** fluxos cobertos no servidor e refletidos nas telas de pagamento/divisão/polling e persistência SQLite do app; falta validação externa.
 - [ ] Implementar estorno real e seus estados; separar solicitação, confirmação financeira e cancelamento comercial.
+  - **Construído e validado localmente em 02/12/2026.** Estorno real no Mercado Pago (Orders refund total/parcial, idempotente, estado `estornada`) e nos conectores Asaas/PicPay/PagBank; InfinitePay sem API (estorno no app do provedor, registrado como `manual`). `cancelamento.estorno` separa `solicitado`, `concluido`, `recusado` e `manual`; botão do dono no detalhe da venda. Falta validação com os provedores e no Android físico, além da tela de estorno parcial. [CP 446](checkpoints-roadmap.md#cp-446-r6-conectores-pix-do-lojista-infinitetap-por-deeplink-e-estorno-real-02122026)
 - [ ] Vincular a conta recebedora ao estabelecimento correto. Vários caixas internos não significam automaticamente várias contas bancárias recebedoras.
 - [ ] Habilitar cada meio somente após homologação; manter dinheiro, Pix estático e cartão manual como alternativas identificadas.
 
@@ -506,8 +814,8 @@ O usuário autorizou a faixa fechada adicional restrita à publicadora. O AAB de
 
 - [x] Implementar e validar o acesso liberado sem cobrança conforme a política comercial vigente, sem conversão automática de contas gratuitas em pagantes. Comprovado por HTTP real e onboarding emulado. [CP 033](checkpoints-roadmap.md#cp-20261103-033-fluxo-financeiro-externo-aprovado) · [CP 077](checkpoints-roadmap.md#cp-20261103-077-cadastro-e-retomada-emulados-aprovados). Mudança futura de política exige decisão própria.
 - [ ] Definir o canal de distribuição e o mecanismo de compra aplicável; então implementar provedor real no lugar de `MockBillingProvider` e da tokenização simulada.
-- [ ] Homologar compra, renovação, falha de pagamento, cancelamento, reembolso, restauração e notificações duplicadas ou fora de ordem.
-- [ ] Validar cupom, preço vigente, licença offline e limites de usuários/lojas/aparelhos sem cortar o acesso ao histórico financeiro.
+- [ ] Homologar compra, renovação, falha de pagamento, cancelamento, reembolso, restauração e notificações duplicadas ou fora de ordem. O checkout abriu na build 26 da faixa fechada no S25. A primeira consulta às formas de pagamento exibiu apenas meios reais e a loja permaneceu no Gratuito. [CP 404](checkpoints-roadmap.md#cp-404-checkout-26-sem-cartao-teste).
+- [ ] Validar cupom, preço vigente, licença offline e limites de usuários/lojas/aparelhos sem cortar o acesso ao histórico financeiro. **Parcial:** a substituição de aparelho ao atingir o limite foi exercida no emulador e no S25, com a mesma loja reaberta online ([CP 357](checkpoints-roadmap.md#cp-357-r7-acesso-recuperado-no-apk-da-play-28112026) · [CP 403](checkpoints-roadmap.md#cp-403-checkout-26-abriu)). Faltam, para o M5, com uma loja que tenha ao menos uma venda sincronizada e duas instalações: perfil mostrando só o novo aparelho ativo, recusa 401 no aparelho substituído, produto/venda/caixa restaurados como histórico e pendências não sincronizadas preservadas no aparelho antigo, sem transferência. [CP 528](checkpoints-roadmap.md#cp-528-uat-recuperacao-local-superado). **Cupom:** revisado e com duas correções (Free preserva o cupom; selo de desconto oculto no canal Play), validado localmente; no canal Google Play o cupom passou a ser vendido como plano base próprio `mensal-vitalicio50`, conferido pela API, e foi validado localmente; faltam criar o plano base no Play Console, compilar o Android e testar com testador ([CP 529](checkpoints-roadmap.md#cp-529-revisao-cupons-mobile) · [CP 530](checkpoints-roadmap.md#cp-530-cupom-google-play)).
 - [ ] Garantir que bloqueio comercial impeça novas operações conforme a política, preservando consulta, recuperação e exportação permitidas.
 - [ ] Publicar o artefato verificado com assinatura de distribuição, versão rastreável e implantação da API compatível. **Parcial ([CP 171](checkpoints-roadmap.md#cp-171-modulo-nativo-play-billing-0121-e-deploy-producao-20112026) / [CP 172](checkpoints-roadmap.md#cp-172-fase-1-hardening-play-billing-compliance-0122-21112026) / [CP 180](checkpoints-roadmap.md#cp-180-aab-producao-0123-billing-830-gerado-e-verificado-21112026) / [CP 181](checkpoints-roadmap.md#cp-181-teste-fechado-0123-enviado-para-revisao-21112026) / [CP 183](checkpoints-roadmap.md#cp-183-teste-fechado-grupo-google-testadores-26112026)):** `f689089` em produção (`pdv-api`, CI `44945141630`), **AAB `0.1.23` (`versionCode 24`, `billingclient 8.3.0`) gerado, verificado (`jarsigner` + `verificar-release-mobile.mjs` PASS) e publicado em `Teste fechado - Alpha` (`Ativo` / `Versão disponível para testadores selecionados` desde `21/11/2026`)**; troca para o Grupo do Google publicada; ampliação internacional publicada em 27/11, com 14 dias de teste e publicação em Produção pendentes. [CP 185](checkpoints-roadmap.md#cp-185-teste-fechado-distribuicao-mundial-publicada-27112026).
 - [ ] Implementar `GooglePlayBillingProvider` para a compra dentro do app, conforme decisão do usuário em 10/11/2026 ([CP 102](checkpoints-roadmap.md#cp-20261110-102-assinatura-por-play-billing-decidida)), validar compra no servidor, confirmar em até três dias, tratar notificações e retirar o formulário de cartão da assinatura no build da Play. **Parcial ([CP 168](checkpoints-roadmap.md#cp-168-etapa-1-infinitepay-google-play-billing-e-manuais-no-servidor-19112026) / [CP 169](checkpoints-roadmap.md#cp-169-etapa-2-design-solar-balcao-maquininhas-pagamentos-e-play-billing-no-mobile-19112026) / [CP 171](checkpoints-roadmap.md#cp-171-modulo-nativo-play-billing-0121-e-deploy-producao-20112026) / [CP 172](checkpoints-roadmap.md#cp-172-fase-1-hardening-play-billing-compliance-0122-21112026) / [CP 179](checkpoints-roadmap.md#cp-179-upgrade-play-billing-830-e-versao-0123-21112026) / [CP 180](checkpoints-roadmap.md#cp-180-aab-producao-0123-billing-830-gerado-e-verificado-21112026)):** hardening na API, consulta/oferta/compra nativas em `com.android.billingclient:billing:8.3.0` (`QueryProductDetailsResult`) ativas no AAB `0.1.23 (24)` do teste fechado Alpha. Faltam configuração da validação e das notificações no servidor e teste com testador de licença em Android físico. [CP 190](checkpoints-roadmap.md#cp-190-integracoes-na-versao-0123-de-teste-27112026).
@@ -531,7 +839,6 @@ Priorizar esta frente após validar o MVP, conforme decisão do usuário em 01/1
 Corte do MVP decidido pelo usuário em 16/11/2026 ([CP 149](checkpoints-roadmap.md#cp-20261116-149-prompts-simplificados-para-o-mvp-com-testes-automatizados)). Estes itens também saem do caminho até o piloto, sem apagar as evidências já registradas. O caminho até o piloto está em [prompts por sessão](prompts-sessoes-entrega.md) (M1–M5, com E1–E4 inseridas em 17/11/2026).
 
 - [ ] Acessibilidade e layout em fonte grande e tela pequena (F18; defeitos de layout dos CPs 144 e 145; TalkBack não testado). Especificação consolidada nas ondas W1–W2 do [pacote escalável de melhorias de design](pacote-melhorias-design.md) ([CP 159](checkpoints-roadmap.md#cp-159-pacote-escalavel-de-melhorias-de-design-ux-ui-visual-e-branding-17112026)) e implementada em código **B · Solar Balcão** no app (`CP 169`: limites `maxFontSizeMultiplier`, `Banner` compacto, `TecladoNumerico` flexível em 360dp, rótulos legíveis e `CodigoCurto`), pendente apenas confirmação visual em aparelho físico / TalkBack.
-  - **Conectores Pix do lojista, 02/12/2026:** Asaas (chave de API), PicPay (client_id/secret + comprador de balcão do titular) e PagBank (token) por uma interface genérica de conector, com rotas, webhook autenticado e reconsulta, conciliação e tela "Outros provedores Pix". Construído e validado localmente (API 924, mobile 719, shared 195), desligado por padrão (`PDV_CONECTORES_PIX`). Stone segue manual até a aprovação no programa de parceiros; Efí, Cielo, Getnet e SumUp ficam no backlog. Falta sandbox dos três provedores, deploy e Android físico. [Pesquisa](pesquisa-pagamentos-conectores.md) · [Plano](plano-conectores-pix.md) · [CP 446](checkpoints-roadmap.md#cp-446-r6-conectores-pix-do-lojista-infinitetap-por-deeplink-e-estorno-real-02122026)
 - ~~Cobertura do catálogo por EAN em amostra de 100 produtos (antigo bloco 12)~~ — **saiu do backlog em 17/11/2026 e virou obrigatória no MVP (sessão E2)**, com as fontes pagas ou gratuitas incorporadas ao plano pago e o custo por loja calculado ([CP 158](checkpoints-roadmap.md#cp-158-escopo-do-mvp-ampliado-e-aceite-parcial-do-usuario-17112026)).
 - [ ] Disco cheio (F10) e mudança de relógio com pendências.
 - [ ] F13 com dois Androids físicos (hoje: um Android e um segundo aparelho simulado por HTTP, CPs 147 e 148). Cobertura de dispositivos fora do MVP por decisão do usuário em 17/11/2026, que testa pessoalmente.
@@ -542,9 +849,9 @@ Corte do MVP decidido pelo usuário em 16/11/2026 ([CP 149](checkpoints-roadmap.
 - [ ] Investigar a demora de 1–3 min até "Venda concluída" vista uma vez no Samsung, sem duplicidade (CP 151).
 - [ ] Criar a 3ª loja no cenário HTTP do CI (limite de lojas e escrita da filial ainda em SKIP, CP 150).
 - [ ] Lacunas automatizáveis fora do M1 listadas na [matriz](testes-automatizados-mvp.md): restam o fluxo do primeiro produto (CP 115), a abertura offline recusada sem aviso e a mensagem da sangria.
-  - [x] CP130-a. Aplicar e testar a máscara monetária no troco do fechamento. [CP 382C](checkpoints-roadmap.md#cp-382c-r5-troco-fechamento).
+  - [x] CP130-a. Aplicar e testar a máscara monetária no troco do fechamento. No S25, a build 26 exibiu R$ 2,50 após digitação e os dois atalhos retornaram R$ 7,15 e R$ 0,00. [CP 382C](checkpoints-roadmap.md#cp-382c-r5-troco-fechamento) · [CP 406](checkpoints-roadmap.md#cp-406-troco-26-s25).
   - [x] F01-g. Verificar as permissões finais do leitor em APK e AAB. [CP 382B](checkpoints-roadmap.md#cp-382b-r5-permissoes-android).
-  - [x] F01-h. Corrigir e testar localmente o controle da lanterna com a câmera indisponível. [CP 382A](checkpoints-roadmap.md#cp-382a-r5-lanterna-camera).
+  - [x] F01-h. Corrigir e testar o controle da lanterna com a câmera indisponível. Permissão, entrada manual e alternância do indicador também foram verificadas no S25 com a versão 26 da Play. [CP 382A](checkpoints-roadmap.md#cp-382a-r5-lanterna-camera) · [CP 405](checkpoints-roadmap.md#cp-405-lanterna-26-s25).
 
 Nomes dos futuros serviços do PDV começam com `pdv-`. Backups locais, teste de restauração e healthchecks já realizados permanecem registrados nos relatórios de R0.
 
@@ -578,10 +885,8 @@ Os registros abaixo preservam o estado de cada instante, inclusive preparações
 - [x] Construir os 18 tratamentos, validar regressões/CI, implantar a API compatível de cadastro verificado somente em homologação e gerar/inspecionar APK 0.1.9 com diagnóstico/R8. [Matriz de correções](correcoes-auditoria-0.1.9.md) · [CP 045](checkpoints-roadmap.md#cp-20261103-045-apk-019-pronto-para-reteste). Correções de UI/nativas seguem para confirmação física; este item não conclui o aceite do piloto.
 - [ ] Executar o reteste físico da 0.1.9 no Samsung, incluindo leitura real com R8, teclado/fonte/TalkBack, OTP novo, compartilhamento e ciclo financeiro/offline; registrar evidência e aceite nos cenários afetados.
 - [x] Construir o tratamento dos 18 achados nos fontes 0.1.9/10 e executar validação local: API 538/PGlite, mobile 575 + 3 casos adicionais, shared 172, duas ferramentas e tipos PASS. Cadastro com prova anterior à sessão construído; backup pré-migração comprovado. Estado intermediário documentado no [CP 042](checkpoints-roadmap.md#cp-20261103-042-cadastro-verificado-e-regressoes-locais), sucedido pelo CI/implantação/artefato dos CP 043–045.
-  - InfiniteTap por deeplink construído e validado localmente em 02/12/2026: o app abre o InfinitePay e recebe NSU/autorização em `pdv://tap-resultado`; NSU repetido em outra venda é recusado no servidor. Sem API do provedor para verificar o Tap; falta teste com o app InfinitePay no Samsung. [CP 446](checkpoints-roadmap.md#cp-446-r6-conectores-pix-do-lojista-infinitetap-por-deeplink-e-estorno-real-02122026)
 - [x] Executar CI PostgreSQL 17/imagem no commit df41823 e implantar a API compatível somente em homologação, preservando ambiente/fonte/backups. Saúde/hora e recusa de cadastro sem prova conferidas por HTTPS, sem envio de e-mail/conta; [CP 043](checkpoints-roadmap.md#cp-20261103-043-ci-e-api-019-em-homologacao). APK R8 e reteste físico continuam pendentes.
 - [x] Gerar e inspecionar APK interno 0.1.9/10 com diagnóstico, R8/shrink, mapping, assinatura, manifesto/permissões, bundle e 299 fontes sem divergência; hash e limites no [CP 044](checkpoints-roadmap.md#cp-20261103-044-apk-019-otimizado-gerado). Export de produção sem diagnóstico e conferência documental final concluídos no CP 045; nenhum checkbox físico/aceite encerrado.
-  - **Construído e validado localmente em 02/12/2026.** Estorno real no Mercado Pago (Orders refund total/parcial, idempotente, estado `estornada`) e nos conectores Asaas/PicPay/PagBank; InfinitePay sem API (estorno no app do provedor, registrado como `manual`). `cancelamento.estorno` separa `solicitado`, `concluido`, `recusado` e `manual`; botão do dono no detalhe da venda. Falta validação com os provedores e no Android físico, além da tela de estorno parcial. [CP 446](checkpoints-roadmap.md#cp-446-r6-conectores-pix-do-lojista-infinitetap-por-deeplink-e-estorno-real-02122026)
 
 **Candidato em execução, 03/11:** 0.1.10/11 no commit e350da7; CI manual 41688629339 disparado e backup pré-atualização comprovado. API/APK novos em preparação; [CP 051](checkpoints-roadmap.md#cp-20261103-051-candidato-0110-e-ci-disparado).
 

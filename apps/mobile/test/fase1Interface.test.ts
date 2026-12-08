@@ -128,6 +128,15 @@ describe('cobrança manual na interface', () => {
     expect(ui.provider).not.toHaveBeenCalled();
   });
 
+  it('acesso direto à rota do Pix automático em produção sem cobrança pelo servidor abre só o Pix manual', () => {
+    vi.stubEnv('EXPO_PUBLIC_AMBIENTE', 'producao');
+    ui.params = { provedor: 'mercadopago', valor: '1000', dividir: '1' };
+    expect(TelaPix().type).toBe('PixEstatico');
+    ui.params = { provedor: 'asaas', valor: '1000', dividir: '1' };
+    expect(TelaPix().type).toBe('PixEstatico');
+    expect(ui.provider).not.toHaveBeenCalled();
+  });
+
   it('oferece acesso a Maquininhas e pagamentos nos ajustes preservando os meios de recebimento', () => {
     const elementosAjustes = elementos(Ajustes());
     const recebimentos = elementosAjustes.filter((e) => e.type === 'TilePagamento');

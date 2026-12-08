@@ -6332,3 +6332,20 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
 - **Plano e roadmap:** P0-03-A segue `[ ]`. Falta só a homologação externa (passos 6 e 7 do [roteiro Resend](operacao-email-resend.md)).
 - **Arquivos:** `apps/api/src/rotas/cadastro.ts`, `apps/api/test/cadastroVerificado.test.ts`, `apps/mobile/test/cadastroInicialTela.test.ts`, `docs/plano-implementacao-producao.md` e este registro. Sem commit.
 - **Próximo passo:** publicar a API na homologação e rodar os passos 6 e 7 do roteiro Resend, incluindo o cadastro com um e-mail que já tem conta, para fechar P0-03-A.
+
+## CP 537 — P0-06-B: rota do Pix automático travada e artefato de produção verificado
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** P0-06-B. O item estava aberto só "até verificar o artefato de produção". O AAB `0.1.23` já tinha passado no [CP 180](#cp-180-aab-producao-0123-billing-830-gerado-e-verificado-21112026), mas o R6 (`bdada82`, conectores Pix) mudou o checkout depois disso. Esta rodada conferiu o código atual.
+- **Lacuna encontrada:** `TelaPix` abria `PixDinamico` para qualquer `?provedor=` da URL, sem conferir plano, conexão nem o gate de ambiente que o checkout aplica. Em release conectado sem cobrança pelo servidor, a tela caía no caminho do simulador (stub de release, que lança erro).
+- **Construído:**
+  - `apps/mobile/src/telas/pagar/selecaoProvedorPix.ts`: `provedorPixDaRota` aplica à rota as mesmas regras dos botões (plano com `integracao_pagamentos`, provedor conectado, conectores só em homologação). Em homologação e produção, exige a cobrança pelo servidor: acesso direto nunca abre o simulador.
+  - `apps/mobile/src/telas/pagar/TelaPix.tsx`: provedor recusado cai no Pix manual (`PixEstatico`).
+- **Validação local:**
+  - Testes novos em `conectoresPixMobile.test.ts` (regras da rota) e `fase1Interface.test.ts` (rota direta em produção sem servidor abre o Pix manual). Falharam antes da mudança e passam depois.
+  - Suíte do mobile completa: 92 arquivos e 769 testes PASS. `tsc --noEmit` do mobile sem erros. `git diff --check` limpo.
+  - `npx expo export --platform android --source-maps` com `EXPO_PUBLIC_AMBIENTE=producao`, API de produção e `FERRAMENTAS_TESTE=0` (saída no scratchpad, apagada ao final). `node scripts/verificar-release-mobile.mjs <bundle.hbc> aladdin-pdv-api.jicnzg.easypanel.host <mapa>`: **PASS**, 4.440.328 bytes, 1.907 fontes, SHA256 `a7471af85e417448c301a34ccd073186b092c4d3f3dc9b728b1476de6ab6f4d1`. O mapa mostra `src/release/provedoresPagamento.ts` no lugar do simulador e nenhuma das implementações de demo no grafo.
+- **Limitações:** o bundle verificado é o JS que o Metro gera para o perfil de produção; não é um AAB assinado. O próximo AAB (`scripts/build-android.ps1 -Perfil producao -Aab`, com a senha da chave digitada pelo usuário) repete a mesma verificação automaticamente. Nada foi testado no Android físico.
+- **Plano e roadmap:** P0-06-B marcado `[x]`. AC-P0-06-1 segue `[ ]`, validado localmente, à espera da conferência no Android com o próximo AAB. Roadmap sem item correspondente a alterar.
+- **Arquivos:** `apps/mobile/src/telas/pagar/{selecaoProvedorPix.ts,TelaPix.tsx}`, `apps/mobile/test/{conectoresPixMobile,fase1Interface}.test.ts`, `docs/plano-implementacao-producao.md` e este registro. Sem commit.
+- **Próximo passo:** P0-06-C (homologar dinheiro, troco, cartão manual, Pix estático e pagamento dividido no Android com recuperação de P0-01), aproveitando o próximo AAB para fechar AC-P0-06-1.

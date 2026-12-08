@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BackendHttp } from '../src/servicos/backendHttp';
 import { SimuladorProvedores } from '../src/servicos/provedoresPagamento';
 import { ehProvedorPix, rotuloDaParcela } from '../src/telas/pagar/rotulos';
-import { atalhosDePixAutomatico, provedorDoPixAutomatico } from '../src/telas/pagar/selecaoProvedorPix';
+import { atalhosDePixAutomatico, provedorDoPixAutomatico, provedorPixDaRota } from '../src/telas/pagar/selecaoProvedorPix';
 import { CONECTORES_PIX, montarReqConexao, rotuloWebhook, situacaoDoConector } from '../src/util/conectoresPix';
 import { PROVEDORES } from '../src/util/provedores';
 
@@ -127,6 +127,20 @@ describe('Pix automático por provedor conectado', () => {
     const todos = PROVEDORES.filter((p) => ['infinitepay', 'asaas'].includes(p.id));
     expect(atalhosDePixAutomatico(todos, 'producao').map((p) => p.id)).toEqual(['infinitepay']);
     expect(atalhosDePixAutomatico(todos, 'homologacao').map((p) => p.id)).toEqual(['infinitepay', 'asaas']);
+  });
+
+  it('a rota do Pix automático aplica plano, conexão, ambiente e nunca cai no simulador em release conectado', () => {
+    const conectados = PROVEDORES.filter((p) => ['mercadopago', 'asaas'].includes(p.id));
+    const base = { comProvedor: true, conectados, ambiente: 'producao', servidor: true };
+    expect(provedorPixDaRota('mercadopago', base)).toBe('mercadopago');
+    expect(provedorPixDaRota('asaas', base)).toBeNull();
+    expect(provedorPixDaRota('asaas', { ...base, ambiente: 'homologacao' })).toBe('asaas');
+    expect(provedorPixDaRota('picpay', { ...base, ambiente: 'homologacao' })).toBeNull();
+    expect(provedorPixDaRota('mercadopago', { ...base, comProvedor: false })).toBeNull();
+    expect(provedorPixDaRota('stone', base)).toBeNull();
+    expect(provedorPixDaRota(undefined, base)).toBeNull();
+    for (const ambiente of ['producao', 'homologacao']) expect(provedorPixDaRota('mercadopago', { ...base, ambiente, servidor: false })).toBeNull();
+    for (const ambiente of ['demo', undefined]) expect(provedorPixDaRota('mercadopago', { ...base, ambiente, servidor: false })).toBe('mercadopago');
   });
 
   it('reconhece e rotula os provedores novos', () => {

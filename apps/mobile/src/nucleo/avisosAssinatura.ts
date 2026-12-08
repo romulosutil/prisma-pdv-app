@@ -20,6 +20,15 @@ export function avisoDeAssinatura(assinatura: Assinatura | null, agora: Date, op
 
   if (deveLembrarFimTeste(assinatura, agora)) {
     const dias = diasRestantesTeste(assinatura, agora);
+    const sufixoDias = `${dias} ${dias === 1 ? 'dia' : 'dias'}`;
+    // Na Google Play quem cobra e renova é a Play: sem preço nem data de cobrança locais.
+    if (opcoes.canalGooglePlay) {
+      return {
+        tipo: 'info',
+        texto: `Seu teste grátis termina em ${sufixoDias}. Depois, a Google Play renova a assinatura Pro automaticamente, a menos que você cancele.`,
+        acao: { rotulo: 'Gerenciar na Google Play', destino: '/ajustes/assinatura' },
+      };
+    }
     const preco = formatarBRL(valorMensalAssinatura(assinatura));
     return {
       tipo: 'info',
@@ -45,6 +54,13 @@ export function avisoDeAssinatura(assinatura: Assinatura | null, agora: Date, op
   }
 
   if (assinatura.status === 'cancelada' && assinatura.acessoAte && temAcesso(assinatura, agora)) {
+    if (opcoes.canalGooglePlay) {
+      return {
+        tipo: 'atencao',
+        texto: `Sua assinatura Pro termina em ${formatarDataCurta(assinatura.acessoAte)}. Para continuar, reative pela Google Play.`,
+        acao: { rotulo: 'Gerenciar na Google Play', destino: '/ajustes/assinatura' },
+      };
+    }
     return {
       tipo: 'atencao',
       texto: `Sua assinatura termina em ${formatarDataCurta(assinatura.acessoAte)}. Reative para continuar vendendo depois dessa data.`,

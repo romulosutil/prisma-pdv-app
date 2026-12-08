@@ -137,13 +137,30 @@ Hoje o job de cobranças (`processarCobrancas`, em `apps/api/src/servicos/cobran
 
 Limites conhecidos: sem `PDV_PAGAMENTOS_CHAVE` o token não é guardado e não há reconciliação; compras anteriores ao CP 544 só passam a ter o token na próxima confirmação ou RTDN; uma revogação com RTDN perdida e período ainda vigente só é percebida quando o período vence; trocar a chave impede decifrar os tokens já guardados.
 
+## 10. Textos no canal Play (P0-05-F, CP 549)
+
+Regra: no canal `google_play` os textos dizem quem faz cada coisa. O app não cobra, não tenta de novo, não troca plano e não cancela; a Google Play faz tudo isso. O canal vem de `apps/mobile/src/servicos/canalCobranca.ts`. Os textos do canal de cartão (demonstração) não mudam.
+
+| Assunto | Texto no canal Play | Onde |
+| --- | --- | --- |
+| Preço e período | Preço e teste grátis da oferta da Play (`formattedPrice`, fase gratuita), "com renovação automática". Sem oferta carregada, só como "valor de referência", e o valor final aparece na Play Store antes da compra | Planos, Ajustes › Assinatura, cupom |
+| Quem cobra | "A assinatura Pro é cobrada e renovada pela Google Play"; renovação e fim do teste atribuídos à Google Play, sem "cobraremos" | Planos, Ajustes › Assinatura, aviso do Início |
+| Carência | "A Google Play está tentando cobrar de novo", com a data-limite de 7 dias | Ajustes › Assinatura, aviso do Início |
+| Cancelamento | Na Google Play; o Pro continua até o fim do período pago; reativar também pela Play | Ajustes › Assinatura, aviso do Início, políticas |
+| Reembolso | Pedido pela Google Play; compra não confirmada é estornada pela Play em até 3 dias. Sem prazo de arrependimento até a revisão jurídica | Ajustes › Assinatura, políticas, erro de confirmação |
+| Teste grátis | Elegibilidade decidida pela Google Play | Políticas |
+| Compra não confirmada | Orienta Ajustes › Suporte e privacidade com o ID do pedido (GPA…) do recibo | Erro de confirmação |
+| Oferta | Só Free e Pro; nenhum texto cita planos legados | Folha de upgrade |
+
+Atendimento para compra não refletida no acesso: [atendimento-compra-play.md](atendimento-compra-play.md). Homologação dos textos e do ciclo com contas de teste: matriz P05F de [roteiro-piloto-android.md](roteiro-piloto-android.md).
+
 ## Pendências
 
 | Pendência | Responsável | Observação |
 | --- | --- | --- |
 | Revisar juridicamente o direito de arrependimento de 7 dias via reembolso na Play (seção 6) | Usuário / jurídico | |
 | Conferir no Console: carência de 7 dias, account hold padrão, pausa desativada (seção 7) | Titular da conta Play | Não verificado |
-| P0-05-B: compra e restauração no Android; troca do formulário de cartão mock no fluxo Play | Implementação | Compra pendente, cancelada pelo usuário, serviço indisponível |
+| P0-05-B: homologar compra e restauração no Android | Homologação | Implementado localmente no CP 548; falta a matriz P05B-01 a 09 |
 | P0-05-C: homologar o vínculo exclusivo com a Play real | Homologação | Concluído localmente no CP 545 (seção 2a) |
 | P0-05-D: homologar RTDN e reconciliação com a Play real | Homologação | Concluído localmente no CP 544 (webhook autenticado por token, idempotência, ordem, reconciliação); exige `PDV_PAGAMENTOS_CHAVE` em produção |
-| P0-05-F: textos, testes com contas de teste da Play e fluxo de atendimento para compra não refletida no acesso | Implementação | |
+| P0-05-F: textos, testes com contas de teste da Play e fluxo de atendimento para compra não refletida no acesso | Homologação | Textos (seção 10) e atendimento ([atendimento-compra-play.md](atendimento-compra-play.md)) feitos localmente no CP 549; falta a matriz P05F-01 a 10 com contas de teste de licença |

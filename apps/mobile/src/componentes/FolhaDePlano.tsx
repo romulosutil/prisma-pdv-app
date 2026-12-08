@@ -10,7 +10,7 @@ export interface FolhaDePlanoProps {
   onFechar: () => void;
   titulo: string;
   texto: string;
-  /** Nome do plano que libera o recurso ("Negócio"). */
+  /** Nome do plano que libera o recurso (vem do catálogo, ex.: planoMinimoPara). */
   planoNome: string;
 }
 

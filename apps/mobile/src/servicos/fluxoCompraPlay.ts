@@ -82,7 +82,7 @@ export function respostaDaVerificacaoPlay(resultado: ResultadoReconciliacaoPlay)
         tom: 'erro',
       };
     case 'recusada':
-      return { ativada: false, mensagem: 'Não foi possível confirmar esta compra. Se a cobrança apareceu, fale com o suporte.', tom: 'erro' };
+      return { ativada: false, mensagem: 'Não foi possível confirmar esta compra. Se houve cobrança, fale com o suporte em Ajustes › Suporte e privacidade e informe o ID do pedido (GPA…) do recibo da Google Play. Compra não confirmada é devolvida pela Google Play em até 3 dias.', tom: 'erro' };
     default:
       return { ativada: false, mensagem: 'Nenhum pagamento pendente foi encontrado na Google Play.', tom: 'info' };
   }

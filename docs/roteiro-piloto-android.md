@@ -232,3 +232,32 @@ Homologação no Android da tarefa P0-05-B e parte de AC-P0-05-1 ([plano, P0-05]
 | P05B-09 | **Cartão fora do fluxo Play.** Percorrer Ajustes › Assinatura, tela de bloqueio (se possível com assinatura inadimplente/cancelada) e avisos do Início. | Nenhum "Atualizar cartão"; ações levam à Google Play ou a Ajustes › Assinatura. | ____ |
 
 **Limitação:** o código nativo da ponte (`withPdvPlayBilling.js`) não foi compilado localmente no CP 548; um erro de compilação aparece na build, antes desta matriz.
+
+## P0-05-F — Textos, ciclo da assinatura e atendimento com contas de teste da Play
+
+Homologação da tarefa P0-05-F e do restante de AC-P0-05-1 a 4 ([plano, P0-05](plano-implementacao-producao.md)). Complementa a matriz P0-05-B: rodar depois dela, na mesma build. Usar **contas de teste de licença** (Play Console › Configuração › Teste de licença), que não pagam e têm o ciclo acelerado: na documentação do Google, o mês de assinatura dura cerca de 5 minutos, o teste grátis cerca de 3, a carência cerca de 5 e a suspensão de conta cerca de 10, com no máximo 6 renovações. Conferir os tempos vigentes na documentação antes de cronometrar. A API de homologação precisa de RTDN configurada (`PDV_PLAY_WEBHOOK_TOKEN`) e de `PDV_PAGAMENTOS_CHAVE` para a reconciliação. Não registrar tokens de compra nem dados de cartão.
+
+**Estado inicial: todos os cenários P05F-01 a P05F-10 PENDENTES.**
+
+| Campo | Valor |
+|---|---|
+| Versão do app | a mesma da matriz P0-05-B, com os textos do CP 549. Versão/versionCode: ____ |
+| API de homologação | versão/commit: ____ · RTDN recebida em `/webhooks/pdv-google-play`: sim/não · reconciliação ativa: sim/não |
+| Contas de teste da Play | G1 (nunca assinou), G2 (para cupom): ____ |
+| Contas Prisma | empresas descartáveis A, B e C: ____ |
+| Executor/data | ____ / ____ (America/Sao_Paulo) |
+
+| ID | Passos | Esperado | Resultado / evidência |
+|---|---|---|---|
+| P05F-01 | **Textos antes da compra.** Conta A, G1 › **Planos** (e o bloqueio, se aparecer). | Preço vindo da Play (R$ 49,90/mês), "7 dias grátis" só quando a Play oferecer o teste, cobrança mensal depois do teste, cancelamento pela Google Play. Nenhum texto de cartão, "cancele pelo app" ou lembrete "cobraremos". | ____ |
+| P05F-02 | **Teste grátis e primeira cobrança.** Assinar com G1. Aguardar o fim do teste acelerado sem abrir o app. Abrir. | Durante o teste: "Teste grátis" e data de término em Ajustes › Assinatura. Depois: Pro ativo, nova data de renovação, sem ação do app (RTDN ou reconciliação). Console: pedido de teste e primeira renovação. | ____ |
+| P05F-03 | **Renovação com o app fechado.** Deixar renovar 2 vezes com o app fechado; abrir. | Data do período atualizada; nenhum aviso de pagamento; eventos `play_rtdn` ou `play_reconciliada` no banco. | ____ |
+| P05F-04 | **Cancelamento pela Play.** Ajustes › Assinatura › **Gerenciar na Google Play** › cancelar. Voltar ao app. | O app abre a central de assinaturas da Play. Depois: "Cancelada, acesso até <data>", Pro ainda ativo; sem opção de cancelar pelo app. Após o fim do período: sem Pro, oferta de reassinar ou ativar o Free. | ____ |
+| P05F-05 | **Reassinar depois do fim.** Com A expirada, assinar de novo pela Play. | Pro volta uma vez; sem teste grátis (a Play já usou o de G1). | ____ |
+| P05F-06 | **Carência e suspensão.** Na Play, trocar o pagamento de G1 para o cartão de teste que recusa e aguardar a renovação. | Carência: aviso de pagamento na Google Play, app vende normalmente, ação leva à Play. Suspensão: tela de bloqueio sem novas vendas, consulta e exportação possíveis, ação leva à Play. Voltar ao cartão que aprova: Pro volta sozinho. | ____ |
+| P05F-07 | **Reembolso e revogação.** No Console › Gerenciamento de pedidos, reembolsar o pedido de A com revogação. | Sem Pro logo depois (REVOKED/EXPIRED), sem ação do app; mensagem de assinatura encerrada. | ____ |
+| P05F-08 | **Cupom.** Conta C, G2 › Planos › aplicar `VITALICIO50` › assinar. | Preço R$ 24,95/mês antes da compra; Ajustes › Assinatura mostra o cupom; Console: plano base `mensal-vitalicio50`. | ____ |
+| P05F-09 | **Licença offline.** Com A ativa, modo avião por mais tempo que um ciclo acelerado; vender. Depois, com a licença vencida (7 dias sem sincronizar, se der para esperar, ou relógio do aparelho adiantado). | Dentro da validade: vende sem rede. Vencida: pede conexão antes de nova venda, sem interromper venda em andamento nem apagar dados. | ____ |
+| P05F-10 | **Atendimento.** Reproduzir o caso C do [atendimento](atendimento-compra-play.md) (compra de A restaurada na conta B, P05B-08) e seguir o roteiro com o ID do pedido. | As consultas da seção 3 localizam o pedido e a conta A; o diagnóstico chega ao caso C; nenhuma alteração manual no banco. | ____ |
+
+**Fecha:** P05F-01 e 04 cobrem a parte de textos de AC-P0-05-3; 02, 03, 04, 06 e 07 cobrem AC-P0-05-2; 09 cobre AC-P0-05-4; com a matriz P0-05-B, AC-P0-05-1. Pendentes de decisão humana e fora desta matriz: revisão jurídica do arrependimento e conferência da carência de 7 dias no Console.

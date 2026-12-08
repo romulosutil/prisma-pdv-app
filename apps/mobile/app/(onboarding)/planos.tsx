@@ -179,7 +179,7 @@ export default function Planos() {
           </Texto>
         </View>
         {canalGooglePlay ? (
-          <Banner tipo="info" texto="A cobrança do plano Pro é processada com segurança pela Google Play Store." />
+          <Banner tipo="info" texto="A assinatura Pro é cobrada e renovada pela Google Play. Cancelamento e reembolso também são feitos na Google Play." />
         ) : null}
         {canalGooglePlay ? (
           <AvisoCompraPlay
@@ -207,7 +207,7 @@ export default function Planos() {
           })}
         </View>
         {canalGooglePlay && !ehFree ? (
-          <CampoCupom estado={cupomEstado} detalhe={`Na Google Play: ${descricaoPlay.precoPorPeriodo}.`} />
+          <CampoCupom estado={cupomEstado} detalhe={ofertaPlay ? `Na Google Play: ${descricaoPlay.precoPorPeriodo}.` : `Valor de referência: ${descricaoPlay.precoPorPeriodo}.`} />
         ) : null}
       </View>
     </TelaBase>

@@ -1,4 +1,4 @@
-import { aplicarDesconto, basePlanPlayDoCupom, formatarBRL, formatarData, formatarDataCurta, PLANOS, PLANOS_DISPONIVEIS, valorMensalAssinatura, type PlanoId } from '@pdv/shared';
+import { adicionarDias, aplicarDesconto, basePlanPlayDoCupom, CARENCIA_INADIMPLENCIA_DIAS, formatarBRL, formatarData, formatarDataCurta, PLANOS, PLANOS_DISPONIVEIS, valorMensalAssinatura, type PlanoId } from '@pdv/shared';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
@@ -172,8 +172,28 @@ export default function Assinatura() {
     }
   };
 
+  // Na Play o valor vem da oferta real; sem oferta não se exibe valor local como se fosse da Play.
+  const precoOfertaPlay = ofertaPlay ? `${descricaoPlay.precoFormatado} por ${descricaoPlay.periodoLabel}` : null;
+
+  const linhaDaCobrancaPlay = (): string | null => {
+    switch (assinatura.status) {
+      case 'em_teste':
+        return `Teste grátis até ${formatarData(assinatura.testeTerminaEm)}. Depois, a Google Play cobra ${precoOfertaPlay ?? 'o valor exibido na Play Store'}.`;
+      case 'ativa':
+        if (assinatura.planoId === 'free') return null;
+        return `Renovação automática pela Google Play em ${formatarData(assinatura.periodoAtualFim)}${precoOfertaPlay ? `: ${precoOfertaPlay}.` : '. O valor aparece na Play Store.'}`;
+      case 'inadimplente':
+        return `A Google Play está tentando cobrar de novo. Regularize a forma de pagamento na Play Store até ${formatarData(adicionarDias(assinatura.inadimplenteDesde ?? agora, CARENCIA_INADIMPLENCIA_DIAS))} para não perder o acesso.`;
+      case 'cancelada':
+        return assinatura.acessoAte ? `Você tem acesso até ${formatarData(assinatura.acessoAte)}. Para continuar, reative pela Google Play.` : null;
+      default:
+        return null;
+    }
+  };
+
   const linhaDaCobranca = (): string | null => {
-    const valorCobranca = mostrarPrecoPlay ? descricaoPlay.precoFormatado : formatarBRL(precoDaProxima);
+    if (modoGooglePlay) return linhaDaCobrancaPlay();
+    const valorCobranca = formatarBRL(precoDaProxima);
     switch (assinatura.status) {
       case 'em_teste':
         return `Primeira cobrança em ${formatarData(assinatura.testeTerminaEm)}: ${valorCobranca}.`;
@@ -241,7 +261,7 @@ export default function Assinatura() {
             {aviso}
           </Texto>
         ) : null}
-        {assinatura.planoAgendado ? (
+        {assinatura.planoAgendado && !modoGooglePlay ? (
           <Texto estilo="corpo" cor={cores.ink2}>
             {`Na renovação o plano muda para ${PLANOS[assinatura.planoAgendado].nome}.`}
           </Texto>
@@ -280,7 +300,7 @@ export default function Assinatura() {
             {assinatura.planoId === 'free' || assinatura.status === 'suspensa' || assinatura.status === 'cancelada' ? (
               <>
                 {assinatura.planoId === 'free' ? (
-                  <CampoCupom estado={cupomEstado} detalhe={`Na Google Play: ${descricaoPlay.precoPorPeriodo}.`} />
+                  <CampoCupom estado={cupomEstado} detalhe={ofertaPlay ? `Na Google Play: ${descricaoPlay.precoPorPeriodo}.` : `Valor de referência: ${descricaoPlay.precoPorPeriodo}.`} />
                 ) : null}
                 <Botao
                   rotulo={descricaoPlay.rotuloBotaoAssinatura}
@@ -307,7 +327,7 @@ export default function Assinatura() {
                   onPress={() => void abrirGerenciamentoPlay(packageName, sku)}
                 />
                 <Texto estilo="legenda" cor={cores.ink3}>
-                  Para cancelar ou alterar a forma de pagamento, gerencie a assinatura diretamente na Google Play.
+                  Para cancelar, trocar a forma de pagamento ou pedir reembolso, gerencie a assinatura na Google Play. Cancelando, o Pro continua até o fim do período já pago.
                 </Texto>
               </>
             )}

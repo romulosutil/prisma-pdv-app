@@ -59,3 +59,34 @@ export function agendarConciliacaoPix(
     await ativa;
   };
 }
+
+export const INTERVALO_RECONCILIACAO_PLAY_MS = 60 * 60_000;
+
+/** Reconciliação das assinaturas da Google Play (RTDN perdida). A cada hora; uma passada nunca se sobrepõe à seguinte. */
+export function agendarReconciliacaoPlay(
+  processar: (deveParar: () => boolean) => Promise<{ verificadas: number; atualizadas: number; falhas: number; ignoradas: number }>,
+  registrar: (mensagem: string) => void,
+  intervaloMs = INTERVALO_RECONCILIACAO_PLAY_MS,
+): () => Promise<void> {
+  let ativa: Promise<void> | undefined;
+  let parado = false;
+  const registrarSeguro = (mensagem: string) => { try { registrar(mensagem); } catch { /* logger não interrompe o ciclo */ } };
+  const executar = () => {
+    if (parado || ativa) return;
+    ativa = (async () => {
+      try {
+        const resumo = await processar(() => parado);
+        if (resumo.verificadas > 0) registrarSeguro(`[play] ${JSON.stringify(resumo)}`);
+      } catch {
+        // Sem a mensagem original: pode carregar SQL ou dados da Play.
+        registrarSeguro('[play] Passada abortada.');
+      }
+    })().finally(() => { ativa = undefined; });
+  };
+  const timer = setInterval(executar, intervaloMs);
+  return async () => {
+    parado = true;
+    clearInterval(timer);
+    await ativa;
+  };
+}

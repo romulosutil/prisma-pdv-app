@@ -649,6 +649,9 @@ export const assinaturasPlay = pgTable('assinaturas_play', {
   packageName: text('package_name').notNull(),
   productId: text('product_id').notNull(),
   purchaseTokenHash: text('purchase_token_hash').notNull().unique(),
+  /** Token da compra cifrado (AES-256-GCM, AAD: conta + linha + campo). Permite reconsultar a Play sem RTDN. */
+  purchaseTokenCifrado: jsonb('purchase_token_cifrado').$type<EnvelopePagamento>(),
+  ultimaReconciliacaoEm: instante('ultima_reconciliacao_em'),
   orderId: text('order_id'),
   estadoPlay: text('estado_play').notNull(),
   acknowledgedEm: instante('acknowledged_em'),

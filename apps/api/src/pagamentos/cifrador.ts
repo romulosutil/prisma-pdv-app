@@ -7,7 +7,7 @@ export interface ContextoCifra {
   lojaId: string;
   /** Id do registro dono do campo: a conexão, ou o `state` do OAuth no caso do `pkce_verificador`. */
   conexaoId: string;
-  campo: 'token' | 'segredo_webhook' | 'refresh_token' | 'pkce_verificador';
+  campo: 'token' | 'segredo_webhook' | 'refresh_token' | 'pkce_verificador' | 'purchase_token';
 }
 
 export interface CifradorPagamentos {

@@ -26,7 +26,7 @@ As migrações em `drizzle/` são aplicadas na inicialização.
 | `BILLING_PROVIDER` | `mock` por padrão (recusado em produção). `disabled` concede acesso gratuito sem cobrança (padrão inicial em produção). `google_play` ativa a assinatura Free + Pro pela Google Play Billing sem novo binário. |
 | `JOBS=off` | Não agenda o job de cobrança (que roda a cada hora) nem a conciliação de pagamentos. |
 | `PDV_API_PUBLIC_URL` | Origem HTTPS pública desta API (usada como `redirect_url` no Checkout Integrado da InfinitePay). |
-| `PDV_PAGAMENTOS_CHAVE` | Base64 de 32 bytes (AES-256-GCM) que cifra as credenciais de pagamento de cada loja. Ausente: a API sobe e as rotas de pagamento respondem 503 `pagamentos_indisponiveis`. Formato inválido impede a partida. |
+| `PDV_PAGAMENTOS_CHAVE` | Base64 de 32 bytes (AES-256-GCM) que cifra as credenciais de pagamento de cada loja e o token de compra da Google Play. Ausente: a API sobe, as rotas de pagamento respondem 503 `pagamentos_indisponiveis` e a reconciliação horária das assinaturas Play não roda. Formato inválido impede a partida. Trocar a chave impede decifrar o que já foi guardado. |
 | `PDV_MP_CLIENT_ID`, `PDV_MP_CLIENT_SECRET`, `PDV_MP_REDIRECT_URI` | Aplicação da plataforma para o OAuth do Mercado Pago. Juntas ou nenhuma; sem elas, as rotas de OAuth respondem 503 `oauth_indisponivel` e o modo token continua. |
 | `PDV_MP_WEBHOOK_SECRET` | Assinatura secreta do webhook da aplicação da plataforma (`POST /webhooks/pdv-mercadopago`). |
 | `PDV_MP_OAUTH_PKCE`, `PDV_MP_OAUTH_TEST_TOKEN` | PKCE (padrão `true`, igual ao painel) e credenciais de teste na troca (só fora de produção). |

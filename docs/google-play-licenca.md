@@ -118,7 +118,9 @@ Hoje o job de cobranças (`processarCobrancas`, em `apps/api/src/servicos/cobran
 | RTDN | Só altera a assinatura se o token for o vigente da conta; de token substituído (nova compra, cartão ou Free) atualiza apenas `assinaturas_play` e registra `play_rtdn_ignorada`. |
 | Confirmar/restaurar compra Play | 409 `assinatura_cartao_ativa` se houver assinatura por cartão em teste, ativa, em carência ou suspensa: sem acknowledge, a Play estorna e não há cobrança dupla. |
 
-Limites conhecidos: sem RTDN de renovação, a assinatura fica `ativa` com período vencido e a licença expira 7 dias depois do fim do período; não há reconciliação ativa com a Play. Contas que ativaram o Free antes do CP 543 mantêm o vínculo `play:` antigo.
+**Reconciliação ativa (P0-05-D, CP 544).** O token de compra é guardado cifrado (`assinaturas_play.purchase_token_cifrado`, AES-256-GCM com `PDV_PAGAMENTOS_CHAVE`; AAD = conta + linha + `purchase_token`). A cada hora, com `BILLING_PROVIDER=google_play`, credencial da Play e a chave configuradas, a API reconsulta na Play as linhas do token vigente (não Free) que estejam com período vencido, em carência, suspensas, pausadas, pendentes ou sem acknowledge, no máximo uma vez a cada 6 horas por linha e 50 por passada. A RTDN e a reconciliação usam o mesmo núcleo (`sincronizarCompraPlay`). Token recusado pela Play (404/410) sai do lote de vez. Uma conta Free nunca é alterada por um token Play, mesmo com vínculo `play:` antigo.
+
+Limites conhecidos: sem `PDV_PAGAMENTOS_CHAVE` o token não é guardado e não há reconciliação; compras anteriores ao CP 544 só passam a ter o token na próxima confirmação ou RTDN; uma revogação com RTDN perdida e período ainda vigente só é percebida quando o período vence; trocar a chave impede decifrar os tokens já guardados.
 
 ## Pendências
 
@@ -128,6 +130,5 @@ Limites conhecidos: sem RTDN de renovação, a assinatura fica `ativa` com perí
 | Conferir no Console: carência de 7 dias, account hold padrão, pausa desativada (seção 7) | Titular da conta Play | Não verificado |
 | P0-05-B: compra e restauração no Android; troca do formulário de cartão mock no fluxo Play | Implementação | Compra pendente, cancelada pelo usuário, serviço indisponível |
 | P0-05-C: validação no backend, vínculo exclusivo à conta e confirmação no provedor | Implementação / homologação | O catálogo da seção 1 e os 409 `produto_play_desconhecido`, `plano_base_play_desconhecido` e `plano_play_divergente` já estão no código (CP 541); falta conferir o restante do item e homologar com a Play |
-| P0-05-D: RTDN autenticado, idempotente e tolerante a eventos fora de ordem | Implementação / homologação | A tabela da seção 3, com EXPIRED → `cancelada`, já está no código (CP 541); falta conferir a autenticação do endpoint e homologar |
-| Reconciliação ativa: reconsultar na Play assinaturas `ativa` com período vencido sem RTDN | Implementação (P0-05-D) | Seção 9; P0-05-E concluído localmente no CP 543 |
+| P0-05-D: homologar RTDN e reconciliação com a Play real | Homologação | Concluído localmente no CP 544 (webhook autenticado por token, idempotência, ordem, reconciliação); exige `PDV_PAGAMENTOS_CHAVE` em produção |
 | P0-05-F: textos, testes com contas de teste da Play e fluxo de atendimento para compra não refletida no acesso | Implementação | |

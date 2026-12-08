@@ -20,7 +20,8 @@ import type { EmissaoCodigo } from './email/tiposEntrega';
 import { fontesEanGratuitas } from './fontes/openFoodFacts';
 import { agendarCobranca } from './jobs';
 import { agendarEntregasCodigo } from './jobsEmail';
-import { agendarConciliacaoPix, agendarRenovacaoOAuth } from './jobsPagamentos';
+import { agendarConciliacaoPix, agendarReconciliacaoPlay, agendarRenovacaoOAuth } from './jobsPagamentos';
+import { ambienteGooglePlay, reconciliarAssinaturasPlay } from './servicos/assinaturaPlay';
 import { renovarTokensOAuth } from './servicos/conexoesMercadoPago';
 import { montarConectoresPix } from './pagamentos/conectores/catalogo';
 import { criarCifradorPagamentos } from './pagamentos/cifrador';
@@ -74,6 +75,7 @@ export async function iniciarApi(): Promise<{ app: FastifyInstance; parar: () =>
   let pararPix: (() => Promise<void>) | undefined;
   let pararConectores: (() => Promise<void>) | undefined;
   let pararOAuth: (() => Promise<void>) | undefined;
+  let pararPlay: (() => Promise<void>) | undefined;
   let parada: Promise<void> | undefined;
   const parar = (): Promise<void> => {
     if (parada) return parada;
@@ -84,6 +86,7 @@ export async function iniciarApi(): Promise<{ app: FastifyInstance; parar: () =>
       try { await pararPix?.(); } catch { falhou = true; }
       try { await pararConectores?.(); } catch { falhou = true; }
       try { await pararOAuth?.(); } catch { falhou = true; }
+      try { await pararPlay?.(); } catch { falhou = true; }
       try { await pararEmail?.(); } catch { falhou = true; }
       try { await app?.close(); } catch { falhou = true; }
       try { await conexao?.fechar(); } catch { falhou = true; }
@@ -133,6 +136,10 @@ export async function iniciarApi(): Promise<{ app: FastifyInstance; parar: () =>
         if (amb.oauth) pararOAuth = agendarRenovacaoOAuth((deveParar) => renovarTokensOAuth(amb, { deveParar }), registrar);
       }
       if (configuracao.billingProvider === 'mock') pararCobranca = agendarCobranca(db, billing, relogio, registrar);
+      if (configuracao.billingProvider === 'google_play' && configGooglePlay.credencial && pagamentos.cifrador) {
+        const ambPlay = ambienteGooglePlay({ db, relogio, googlePlay: { verificador: criarVerificadorGooglePlay(configGooglePlay.credencial), packageName: configGooglePlay.packageName, skuProMensal: configGooglePlay.skuProMensal }, cobrancaDesativada, pagamentos });
+        pararPlay = agendarReconciliacaoPlay((deveParar) => reconciliarAssinaturasPlay(ambPlay, { deveParar }), registrar);
+      }
       if (entrega.modo === 'smtp' && emissao.modo === 'email' && canal) {
         pararEmail = agendarEntregasCodigo(() => processarEntregasCodigo(db, { chaves: entrega.chaves, canal, dominioRemetente: emissao.dominioRemetente, relogio }), registrar);
       }

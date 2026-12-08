@@ -78,6 +78,7 @@ export default function Ajustes() {
         <LinhaLista titulo="Estoque e movimentos" subtitulo="Entradas, devoluções e divergências" onPress={() => router.push('/gestao/estoque')} />
         {dados.pode('vender') ? <LinhaLista titulo="Clientes e fiado" subtitulo="Saldos, vencimentos e recebimentos" onPress={() => router.push('/gestao/fiado')} /> : null}
         <LinhaLista titulo="Relatórios e CSV" subtitulo="Por período, usuário, turno, loja e meio" onPress={() => router.push('/gestao/relatorios')} />
+        {dono ? <LinhaLista titulo="Revisões de vendas" subtitulo="Vendas offline fora do prazo aguardando sua decisão" onPress={() => router.push('/gestao/revisoes' as Href)} /> : null}
         <LinhaLista titulo="Lojas e vínculos" subtitulo="Selecionar loja e administrar filiais" onPress={() => router.push('/ajustes/lojas')} />
       </Secao> : null}
 

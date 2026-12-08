@@ -2,6 +2,7 @@ import type { OpcoesRelatorio, ComandoGestao, FiltrosRelatorio, Relatorio, Fiado
 import type { z } from 'zod';
 import type { PerfilResSchema, AparelhosResSchema } from '@pdv/shared';
 import { ErroDeDominio, mensagemDeArmazenamento } from '../dados/erros';
+import { descreverBloqueioAceite } from './motivosSync';
 import type {
   AssinaturaRes,
   Caixa,
@@ -42,6 +43,10 @@ import type {
   SyncPushRes,
   SyncPullRes,
   Vinculo,
+  SolicitarRevisaoVendaReq,
+  DecidirRevisaoVendaReq,
+  EstadoRevisaoVenda,
+  RevisaoVenda,
 } from '@pdv/shared';
 
 export type CodigoErroBackend =
@@ -61,6 +66,8 @@ export type CodigoErroBackend =
   | 'recuperacao_indisponivel'
   | 'resposta_invalida'
   | 'permissao_negada' | 'limite_operadores' | 'vinculo_existente' | 'convite_pendente' | 'vinculo_desligado' | 'aceitar_convite' | 'selecionar_vinculo'
+  | 'revisao_divergente' | 'venda_ja_confirmada' | 'revisao_desnecessaria' | 'revisao_ja_decidida' | 'revisao_nao_encontrada'
+  | 'aceite_bloqueado' | 'origem_invalida'
   | 'desconhecido';
 
 export class ErroBackend extends Error {
@@ -68,6 +75,8 @@ export class ErroBackend extends Error {
     readonly codigo: CodigoErroBackend,
     mensagem: string,
     readonly status?: number,
+    /** Código complementar do servidor (ex.: `motivo` de `aceite_bloqueado`). */
+    readonly detalhe?: string,
   ) {
     super(mensagem);
     this.name = 'ErroBackend';
@@ -104,11 +113,19 @@ const MENSAGENS: Record<CodigoErroBackend, string> = {
   vinculo_desligado: 'Envie um novo convite para retomar o acesso.',
   aceitar_convite: 'Confirme o aceite do convite para entrar nesta loja.',
   selecionar_vinculo: 'Escolha a empresa e a loja para entrar.',
+  revisao_divergente: 'Já existe um pedido de revisão desta venda com outro conteúdo. Exporte as pendências e procure o atendimento.',
+  venda_ja_confirmada: 'Esta venda já está confirmada no servidor. Sincronize para atualizar o aparelho.',
+  revisao_desnecessaria: 'A venda está dentro do prazo. Basta sincronizar.',
+  revisao_ja_decidida: 'Esta revisão já foi decidida. Atualize a lista.',
+  revisao_nao_encontrada: 'Revisão não encontrada. Atualize a lista.',
+  aceite_bloqueado: 'A venda não pôde ser aceita por outra validação. Nada foi gravado e a revisão continua pendente.',
+  origem_invalida: 'Só o aparelho e o usuário que fizeram a venda podem pedir a revisão.',
   desconhecido: 'Algo deu errado. Tente de novo em instantes.',
 };
 
 /** Mensagem pt-BR para mostrar ao usuário; a do servidor só entra quando já vem pronta para ele. */
 export function mensagemDeErro(erro: unknown): string {
+  if (erro instanceof ErroBackend && erro.codigo === 'aceite_bloqueado') return descreverBloqueioAceite(erro.detalhe);
   if (erro instanceof ErroBackend) return erro.codigo === 'conflito' && erro.message ? erro.message : MENSAGENS[erro.codigo];
   const armazenamento = mensagemDeArmazenamento(erro);
   if (armazenamento) return armazenamento;
@@ -153,6 +170,12 @@ export interface Backend {
   alterarVinculo?(id: string, req: AlterarVinculoReq): Promise<Vinculo>;
   enviarMutacoes?(req: SyncPushReq, token?: string): Promise<SyncPushRes>;
   receberMudancas?(desde: string, token?: string): Promise<SyncPullRes>;
+  /** Aparelho de origem: envia a mutação rejeitada, intacta, para o dono revisar. Não aplica nada. */
+  solicitarRevisaoVenda?(req: SolicitarRevisaoVendaReq, token?: string): Promise<RevisaoVenda>;
+  /** Dono: todas as revisões da loja. Demais papéis: só as próprias. */
+  listarRevisoesVenda?(estado?: EstadoRevisaoVenda, token?: string): Promise<RevisaoVenda[]>;
+  /** Só o dono. O aceite grava a venda guardada na revisão; a recusa é definitiva. */
+  decidirRevisaoVenda?(id: string, req: DecidirRevisaoVendaReq, token?: string): Promise<RevisaoVenda>;
   obterPerfil(token?: string): Promise<Perfil>;
   listarAparelhos(): Promise<Aparelhos>;
   revogarAparelho(id: string): Promise<void>;

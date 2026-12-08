@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { STATUS_ASSINATURA, type AssinaturaSerializada } from './assinatura';
 import { BANDEIRAS } from './cartao';
 import { ehProvedorConectorPix, PROVEDORES_CONECTOR_PIX } from './conectoresPix';
-import type { LicencaSerializada } from './licenca';
+import { OFFLINE_MAX_DIAS, type LicencaSerializada } from './licenca';
 import { PLANOS_ORDEM, RECURSOS } from './planos';
 import { PapelSchema, PermissoesSchema } from './equipe';
 
@@ -535,7 +535,9 @@ export type SyncPushReq = z.infer<typeof SyncPushReqSchema>;
 /**
  * `motivo` é um código estável. Pagamentos: `pagamento_indisponivel` (provedor/meio sem integração ou
  * cobrança inexistente nesta loja) e `pagamento_nao_confirmado` (cobrança Pix do Mercado Pago que não está
- * `paga`, é de outra venda, tem outro valor, troco ou já foi usada).
+ * `paga`, é de outra venda, tem outro valor, troco ou já foi usada). Venda fora da janela offline:
+ * `venda_fora_da_janela_offline`, `venda_em_revisao` (o dono ainda não decidiu a revisão pedida para essa
+ * mutação) e `venda_recusada_na_revisao` (o dono recusou definitivamente). Ver `MOTIVOS_REVISAO_VENDA`.
  */
 export const SyncPushResSchema = z.object({
   aceitas: z.array(IdSchema),
@@ -549,3 +551,69 @@ export const SyncPullResSchema = z.object({
   mudancas: z.array(MudancaSchema),
 });
 export type SyncPullRes = z.infer<typeof SyncPullResSchema>;
+
+// ---------- Revisão de venda fora da janela offline ----------
+
+/**
+ * Motivos de rejeição do push ligados à revisão autenticada de uma venda fora da janela offline.
+ * O push nunca aceita essa venda por conta própria: só o aceite do dono em `/sync/revisoes/:id/decisao`.
+ */
+export const MOTIVOS_REVISAO_VENDA = ['venda_fora_da_janela_offline', 'venda_em_revisao', 'venda_recusada_na_revisao'] as const;
+export type MotivoRevisaoVenda = (typeof MOTIVOS_REVISAO_VENDA)[number];
+export const ROTULOS_MOTIVO_REVISAO_VENDA: Record<MotivoRevisaoVenda, string> = {
+  venda_fora_da_janela_offline: `Venda com mais de ${OFFLINE_MAX_DIAS} dias sem sincronizar: precisa de revisão do dono.`,
+  venda_em_revisao: 'Venda em revisão: aguardando a decisão do dono.',
+  venda_recusada_na_revisao: 'Venda recusada pelo dono na revisão.',
+};
+
+/** Frase que o dono confirma, literalmente, para aceitar excepcionalmente uma venda fora da janela. */
+export const CONFIRMACAO_ACEITE_EXCEPCIONAL = 'Confirmo que esta venda aconteceu na data original';
+
+export const ESTADOS_REVISAO_VENDA = ['pendente', 'aceita', 'recusada'] as const;
+export const EstadoRevisaoVendaSchema = z.enum(ESTADOS_REVISAO_VENDA);
+export type EstadoRevisaoVenda = z.infer<typeof EstadoRevisaoVendaSchema>;
+
+/** Registro de auditoria da revisão. `id` é o ID da mutação original; depois de decidida não muda. */
+export const RevisaoVendaSchema = z.object({
+  id: IdSchema,
+  vendaId: IdSchema,
+  lojaId: IdSchema,
+  aparelhoId: IdSchema,
+  operadorId: IdSchema,
+  vendaCriadaEm: DataIsoSchema,
+  totalCentavos: CentavosNaoNegativosSchema,
+  estado: EstadoRevisaoVendaSchema,
+  observacao: z.string().nullable(),
+  solicitadaEm: DataIsoSchema,
+  decididaEm: DataIsoSchema.nullable(),
+  /** `operadorId` do dono que decidiu. */
+  decididaPor: IdSchema.nullable(),
+  justificativa: z.string().nullable(),
+  venda: VendaSchema,
+});
+export type RevisaoVenda = z.infer<typeof RevisaoVendaSchema>;
+
+/** Enviado pelo aparelho de origem, por escolha explícita do usuário. Só registra o pedido; não aplica nada. */
+export const SolicitarRevisaoVendaReqSchema = z.object({
+  aparelhoId: IdSchema,
+  mutacao: MutacaoSchema,
+  observacao: z.string().trim().max(500).optional(),
+}).strict();
+export type SolicitarRevisaoVendaReq = z.infer<typeof SolicitarRevisaoVendaReqSchema>;
+
+const JustificativaRevisaoSchema = z.string().trim().min(10).max(500);
+export const DecidirRevisaoVendaReqSchema = z.discriminatedUnion('decisao', [
+  z.object({
+    decisao: z.literal('aceitar'),
+    justificativa: JustificativaRevisaoSchema,
+    confirmacao: z.literal(CONFIRMACAO_ACEITE_EXCEPCIONAL),
+  }).strict(),
+  z.object({
+    decisao: z.literal('recusar'),
+    justificativa: JustificativaRevisaoSchema,
+  }).strict(),
+]);
+export type DecidirRevisaoVendaReq = z.infer<typeof DecidirRevisaoVendaReqSchema>;
+
+export const ListaRevisoesVendaResSchema = z.object({ revisoes: z.array(RevisaoVendaSchema) });
+export type ListaRevisoesVendaRes = z.infer<typeof ListaRevisoesVendaResSchema>;

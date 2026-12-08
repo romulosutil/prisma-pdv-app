@@ -6555,3 +6555,61 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
 - **Plano e roadmap:** P0-05-F mantido `[ ]` com o avanço registrado em `docs/plano-implementacao-producao.md`. Roadmap sem alteração.
 - **Arquivos:** os de `apps/mobile` e `packages/shared` acima, `docs/{atendimento-compra-play,google-play-licenca,roteiro-piloto-android,plano-implementacao-producao}.md` e este registro. Sem commit.
 - **Próximo passo:** gerar a próxima build e executar as matrizes P05B-01 a 09 e P05F-01 a 10 com contas de teste de licença e a API de homologação com RTDN e `PDV_PAGAMENTOS_CHAVE`; isso fecha P0-05-B, P0-05-F e AC-P0-05-1 a 4 se tudo passar.
+
+## CP 550 — P0-02-F: revisão autenticada e aceite excepcional de venda antiga
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** P0-02-F ([plano](plano-implementacao-producao.md)). A parte local da fase 3 já preservava a venda rejeitada, mostrava o motivo, exportava sem credenciais e reenviava sem alterar nada. Faltavam o aceite excepcional no servidor e o canal real de revisão. O item segue `[ ]`: falta a validação contra PostgreSQL real e a homologação na API implantada e no Android.
+- **Construído (contrato e API):**
+  - `packages/shared/src/contrato.ts`:
+    - motivos `venda_em_revisao` e `venda_recusada_na_revisao`, com `ROTULOS_MOTIVO_REVISAO_VENDA`;
+    - `CONFIRMACAO_ACEITE_EXCEPCIONAL` ("Confirmo que esta venda aconteceu na data original");
+    - schemas `RevisaoVenda`, `SolicitarRevisaoVendaReq`, `DecidirRevisaoVendaReq` (aceitar com justificativa de 10 a 500 caracteres e a confirmação literal; recusar com justificativa) e `ListaRevisoesVendaRes`.
+  - `apps/api/src/db/schema.ts` e a migração `apps/api/drizzle/0018_flimsy_network.sql`: tabela `revisoes_venda`, que é o registro de auditoria.
+    - Colunas: PK (loja, ID da mutação), conta, venda, aparelho e operador de origem, data original, total, mutação original em jsonb, hash sha256, observação, estado, sessão e instante do pedido, dono, aparelho e instante da decisão e justificativa.
+    - Um CHECK garante a coerência entre o estado e os campos da decisão.
+    - O gatilho `revisoes_venda_imutavel` recusa alterar o pedido, alterar uma revisão já decidida e qualquer DELETE. A única exceção é `pdv.remocao_conta_autorizada`, gravado por `set_config(..., true)` só dentro de `scripts/zerar-conta-teste-producao.sql`, porque o teste desse script exige toda tabela nova e proíbe ALTER. A API nunca grava esse valor.
+  - `apps/api/src/servicos/revisoesVenda.ts` e `rotas/revisoesVenda.ts` (novos):
+    - `POST /sync/revisoes`: só o aparelho e o operador de origem, com a permissão `vender`, e só para venda fora da janela; idempotente por hash. Devolve 409 `revisao_divergente`, `venda_ja_confirmada` ou `revisao_desnecessaria`.
+    - `GET /sync/revisoes`: o dono vê a loja; os demais, só as próprias revisões.
+    - `POST /sync/revisoes/:id/decisao`: só o papel dono revalidado (403 para os outros); outra loja ou conta recebe 404. O aceite aplica a venda guardada por `upsertVenda` com `dispensarJanelaOffline`, e as demais validações continuam valendo. Se uma delas recusar, devolve 409 `aceite_bloqueado` com `motivo`, sem gravar nada. O aceite grava venda, ACK e decisão na mesma transação, com as travas do push. A recusa é definitiva.
+  - `apps/api/src/servicos/sync.ts`: extraí `travarSync` e `criarContexto`. Com uma revisão de mesmo hash, o push troca o motivo para `venda_em_revisao` ou `venda_recusada_na_revisao`, mas nunca aceita sozinho.
+  - `erros.ts` e `servidor.ts`: o `ErroApi` ganhou `dados` no corpo da resposta.
+  - Também mudaram `scripts/zerar-conta-teste-producao.sql` (e o teste dele), `reconciliarMigracoesProducao.test.ts` (19 migrações) e `apps/api/README.md`.
+- **Construído (mobile):**
+  - `backend.ts` e `backendHttp.ts`: `solicitarRevisaoVenda`, `listarRevisoesVenda` e `decidirRevisaoVenda`, com códigos de erro próprios e o `detalhe` do aceite bloqueado.
+  - `sincronizacao.ts`:
+    - `pedirRevisao` funciona só por ação explícita, para venda com `venda_fora_da_janela_offline`, e envia a mutação intacta;
+    - `listarRevisoes`;
+    - o ciclo reabre somente as entradas cuja revisão foi aceita, que saem da fila só com o ACK idempotente. Pendentes e recusadas continuam guardadas e exportáveis.
+  - `retentarRejeitadas(ids?)` agora reabre só as entradas indicadas (SQLite e navegador).
+  - Telas:
+    - `motivosSync.ts` traz os textos em português;
+    - `StatusSincronizacao.tsx` ganhou "Pedir revisão ao dono" com observação opcional, o estado da revisão e o atalho do dono;
+    - nova tela `src/telas/gestao/RevisoesVenda.tsx`, na rota `app/gestao/revisoes.tsx`, visível só para o dono. Mostra data original, dias além do prazo, total, itens, pagamentos, operador e aparelho, e oferece Aceitar (justificativa e confirmação) e Recusar definitivamente;
+    - item em Ajustes › Gestão.
+  - Documentação: `docs/revisao-pendencias-sync.md` (item 5 reescrito como procedimento operacional), `docs/roadmap-app-completo.md` e o plano.
+- **Validação local (08/12/2026), em PGlite:**
+  - Trabalhadores: shared com 23 arquivos e 226 testes PASS; API completa com 74 arquivos e 1006 testes PASS (`--maxWorkers=1`); mobile completo com 105 arquivos e 916 testes PASS (eram 102/896).
+  - Conferência do orquestrador: `tsc` limpo em shared, API e mobile. API `syncRevisaoVenda`, `sync`, `zerarContaTesteProducao` e `reconciliarMigracoesProducao`: 4 arquivos e 43 testes PASS. Mobile `syncRevisaoIntegracao`, `syncIntegracao`, `revisaoVenda` e `revisaoVendaTelas`: 4 arquivos e 25 testes PASS.
+  - A integração mobile/API com HTTP real cobre:
+    - (a) venda de 8 dias com pedido de revisão: o push segue rejeitando (`venda_em_revisao`), o servidor fica sem venda nem ACK e a entrada local mantém ID, data e payload;
+    - o vizinho válido é confirmado;
+    - (b) aceite do dono: a sincronização normal retira a entrada, o servidor fica com 1 venda com a data original e 1 ACK, e a sincronização forçada e o replay não alteram vendas, itens, pagamentos, mudanças nem ACKs;
+    - (c) recusa definitiva: `venda_recusada_na_revisao`, nada no servidor, venda local preservada e exportada sem token.
+  - Os testes da API cobrem ainda: 403 para gerente e operador, 404 para outra conta, idempotência e conflito da decisão, `aceite_bloqueado` por assinatura e por caixa, e o gatilho recusando UPDATE e DELETE.
+- **Não validado:**
+  - PostgreSQL real: não há Docker nem PostgreSQL nesta máquina, e o download dos binários portáteis foi bloqueado pela política de permissões da sessão; falta aprovação do usuário.
+  - API implantada e Android físico: nenhum dos dois foi exercitado.
+- **Limitações:**
+  - "Tentar novamente após revisão" ainda reabre também as entradas em revisão e as recusadas. O servidor rejeita de novo com o mesmo motivo e nada se perde.
+  - Uma entrada bloqueada esconde outra mutação posterior da mesma venda (comportamento anterior).
+  - `scripts/limpar-homologacao-piloto.sql` não inclui `revisoes_venda`; o script já estava defasado.
+  - A listagem não tem paginação.
+  - A tela usa `as Href` porque a rota não está nos tipos gerados.
+- **Plano e roadmap:** P0-02-F mantido `[ ]` com o avanço registrado; o roadmap foi atualizado no item de recuperação e conflitos.
+- **Próximo passo:**
+  1. Rodar `syncRevisaoVenda`, `syncIntegracao` e `syncRevisaoIntegracao` com `PDV_TEST_POSTGRES_URL` num PostgreSQL 17 local dedicado (`pdv_test`) ou no CI.
+  2. Aplicar a migração 0018 na homologação.
+  3. Executar o fluxo pedir → aceitar/recusar num Android com a API implantada.
+  4. Marcar `[x]` se tudo passar.

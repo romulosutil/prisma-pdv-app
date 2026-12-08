@@ -11,6 +11,7 @@ import { rotasCatalogo } from './rotas/catalogo';
 import { rotasConta, rotasContaProtegidas } from './rotas/conta';
 import { rotasDev } from './rotas/dev';
 import { rotasSync } from './rotas/sync';
+import { rotasRevisoesVenda } from './rotas/revisoesVenda';
 import { rotasRecuperacao } from './rotas/recuperacao';
 import { rotasEquipe } from './rotas/equipe';
 import { rotasGestao } from './rotas/gestao';
@@ -97,7 +98,7 @@ export async function criarApp(config: ConfigApp): Promise<FastifyInstance> {
   });
 
   app.setErrorHandler((erro, request, reply) => {
-    if (erro instanceof ErroApi) return reply.status(erro.status).send({ erro: erro.codigo, mensagem: erro.message });
+    if (erro instanceof ErroApi) return reply.status(erro.status).send({ ...erro.dados, erro: erro.codigo, mensagem: erro.message });
     if (erro instanceof z.ZodError) {
       return reply.status(400).send({ erro: 'requisicao_invalida', mensagem: descreverErroZod(erro) });
     }
@@ -146,6 +147,7 @@ export async function criarApp(config: ConfigApp): Promise<FastifyInstance> {
     rotasSuporte(privado, deps);
     rotasAssinatura(privado, deps);
     rotasSync(privado, deps);
+    rotasRevisoesVenda(privado, deps);
     rotasCatalogo(privado, deps);
     rotasPagamentos(privado, deps);
     rotasConectoresPix(privado, deps);

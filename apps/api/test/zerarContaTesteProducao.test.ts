@@ -24,7 +24,7 @@ const LOJA_TESTE = 'Loja Teste M4';
 const TABELAS_DA_CONTA = [
   'contas', 'lojas', 'operadores', 'aparelhos', 'sessoes', 'recuperacoes_aparelho', 'produtos', 'vendas',
   'itens_venda', 'pagamentos_venda', 'detalhes_pagamentos_venda', 'caixas', 'movimentos_caixa', 'auditoria_caixa', 'catalogo_ean_confirmacoes',
-  'mudancas', 'mutacoes_aplicadas', 'assinaturas', 'assinaturas_play', 'faturas', 'eventos_cobranca', 'testes_usados',
+  'mudancas', 'mutacoes_aplicadas', 'revisoes_venda', 'assinaturas', 'assinaturas_play', 'faturas', 'eventos_cobranca', 'testes_usados',
   'movimentos_estoque', 'clientes', 'eventos_fiado', 'solicitacoes_suporte', 'usuarios', 'codigos_login', 'entregas_codigo',
   'conexoes_pagamento', 'cobrancas_pagamento', 'eventos_cobranca_pagamento', 'estados_oauth_pagamento',
 ];
@@ -159,6 +159,10 @@ async function semearContaTeste() {
     INSERT INTO assinaturas_play (id, conta_id, assinatura_id, package_name, product_id, purchase_token_hash, estado_play, expira_em, criado_em, atualizado_em)
       SELECT '${gerarId()}', conta_id, id, 'br.com.pdv.mobile', 'prisma_pro_mensal', 'hash-play-${gerarId()}', 'SUBSCRIPTION_STATE_ACTIVE', ${agora}, ${agora}, ${agora}
         FROM assinaturas WHERE conta_id = '${c.contaId}';
+    INSERT INTO revisoes_venda (id, loja_id, conta_id, venda_id, aparelho_id, operador_id, venda_criada_em, total_centavos, mutacao, hash, estado,
+        solicitada_em, solicitada_por_sessao, decidida_em, decidida_por, decidida_por_aparelho, justificativa)
+      VALUES ('${gerarId()}', '${c.lojaId}', '${c.contaId}', '${gerarId()}', '${c.aparelhoId}', '${c.operadorId}', ${agora}, 700, '{}', 'h', 'recusada',
+        ${agora}, '${sessao!.id}', ${agora}, '${c.operadorId}', '${c.aparelhoId}', 'Venda em duplicidade');
   `);
   return c;
 }

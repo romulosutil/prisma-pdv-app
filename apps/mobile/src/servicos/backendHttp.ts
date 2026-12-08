@@ -17,6 +17,8 @@ import {
   InicioOAuthMercadoPagoSchema,
   RestaurarCompraPlayReqSchema,
   SyncPushReqSchema, SyncPushResSchema, SyncPullResSchema,
+  SolicitarRevisaoVendaReqSchema, DecidirRevisaoVendaReqSchema, EstadoRevisaoVendaSchema, ListaRevisoesVendaResSchema, RevisaoVendaSchema,
+  type SolicitarRevisaoVendaReq, type DecidirRevisaoVendaReq, type EstadoRevisaoVenda, type RevisaoVenda,
   PerfilResSchema,
   AparelhosResSchema,
   CriarContaResSchema,
@@ -93,7 +95,24 @@ interface OpcoesChamada {
   nuloSe404?: boolean;
   token?: string;
   espera204?: boolean;
+  /** Rotas de revisão de venda: lê os códigos próprios (inclusive em 403/404) e o `motivo` do aceite bloqueado. */
+  revisao?: boolean;
 }
+
+/** Código do corpo das rotas `/sync/revisoes` → código do app. */
+const CODIGOS_REVISAO: Record<string, CodigoErroBackend> = {
+  revisao_divergente: 'revisao_divergente',
+  venda_ja_confirmada: 'venda_ja_confirmada',
+  revisao_desnecessaria: 'revisao_desnecessaria',
+  revisao_ja_decidida: 'revisao_ja_decidida',
+  revisao_nao_encontrada: 'revisao_nao_encontrada',
+  aceite_bloqueado: 'aceite_bloqueado',
+  origem_invalida: 'origem_invalida',
+  aparelho_invalido: 'origem_invalida',
+  loja_invalida: 'origem_invalida',
+  permissao_negada: 'permissao_negada',
+  mutacao_invalida: 'valor_invalido',
+};
 
 export class BackendHttp implements Backend {
   pedirCodigoCadastro(email: string, aparelhoId: string) {
@@ -155,6 +174,22 @@ export class BackendHttp implements Backend {
   receberMudancas(desde: string, token?: string) {
     if (!/^\d+$/.test(desde)) throw new ErroBackend('valor_invalido', 'Cursor inválido.');
     return this.chamar('GET', `/sync/pull?desde=${encodeURIComponent(desde)}`, SyncPullResSchema, { token });
+  }
+
+  /** A mutação vai exatamente como está na fila: mesmo ID, data e conteúdo. */
+  async solicitarRevisaoVenda(req: SolicitarRevisaoVendaReq, token?: string): Promise<RevisaoVenda> {
+    return this.chamar('POST', '/sync/revisoes', RevisaoVendaSchema, { corpo: SolicitarRevisaoVendaReqSchema.parse(req), token, revisao: true });
+  }
+
+  async listarRevisoesVenda(estado?: EstadoRevisaoVenda, token?: string): Promise<RevisaoVenda[]> {
+    const filtro = estado === undefined ? '' : `?estado=${encodeURIComponent(EstadoRevisaoVendaSchema.parse(estado))}`;
+    return (await this.chamar('GET', `/sync/revisoes${filtro}`, ListaRevisoesVendaResSchema, { token, revisao: true })).revisoes;
+  }
+
+  /** A confirmação do aceite vai literalmente como `CONFIRMACAO_ACEITE_EXCEPCIONAL`. */
+  async decidirRevisaoVenda(id: string, req: DecidirRevisaoVendaReq, token?: string): Promise<RevisaoVenda> {
+    if (!z.uuid().safeParse(id).success) throw new ErroBackend('valor_invalido', 'Identificador de revisão inválido.');
+    return this.chamar('POST', `/sync/revisoes/${encodeURIComponent(id)}/decisao`, RevisaoVendaSchema, { corpo: DecidirRevisaoVendaReqSchema.parse(req), token, revisao: true });
   }
 
   obterPerfil(token?: string) {
@@ -357,7 +392,7 @@ export class BackendHttp implements Backend {
     const erroResposta = resposta.ok ? null
       : resposta.status === 401 && opcoes.publica && opcoes.codigoLoginEm401
         ? new ErroBackend('codigo_invalido', '', 401)
-        : erroDaResposta(resposta.status, json);
+        : erroDaResposta(resposta.status, json, opcoes.revisao);
     registrarHttp(metodo, caminho, inicio, resposta.status, resposta.ok ? 'pronto' : 'falha', erroResposta?.codigo);
     if (resposta.status === 401 && token && !opcoes.publica) {
       try { await this.aoSessaoInvalida?.(token); } catch { /* Preserva o erro de autenticação. */ }
@@ -410,9 +445,13 @@ const MENSAGENS_PAGAMENTO_CONFLITO = new Set([
   'assinatura_cartao_ativa',
 ]);
 
-function erroDaResposta(status: number, corpo: unknown): ErroBackend {
+function erroDaResposta(status: number, corpo: unknown, revisao = false): ErroBackend {
   if (status === 429) return new ErroBackend('limite_autenticacao', '', status);
   const campos = typeof corpo === 'object' && corpo !== null ? (corpo as Record<string, unknown>) : {};
+  if (revisao && status >= 400 && status < 500 && status !== 401 && typeof campos.erro === 'string' && Object.prototype.hasOwnProperty.call(CODIGOS_REVISAO, campos.erro)) {
+    const detalhe = typeof campos.motivo === 'string' && /^[a-z_]{1,64}$/.test(campos.motivo) ? campos.motivo : undefined;
+    return new ErroBackend(CODIGOS_REVISAO[campos.erro]!, '', status, detalhe);
+  }
   if (status === 403 && campos.erro === 'proibido') return new ErroBackend('permissao_negada', '', status);
   if (
     (status === 409 || status === 503) &&

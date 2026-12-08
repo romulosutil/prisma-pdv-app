@@ -61,6 +61,6 @@ export class RepositorioSyncSqlite implements RepositorioSync {
   aplicarPagina(p: SyncPullRes): Promise<void> { return this.executar((e, particao, caixasComVenda) => paginaEnvelope(e, p, particao, caixasComVenda)); }
   finalizar(em: string): Promise<void> { return this.executar((e, _p, caixasComVenda) => { liberarDiferidos(e, caixasComVenda); e.ultimaSincronizacaoEm = em; }); }
   atualizarVisibilidade(operadorId: string | null): Promise<void> { return this.executar(e => visibilidadeEnvelope(e, operadorId)); }
-  retentarRejeitadas(): Promise<void> { return this.executar((e) => { for (const x of e.entradas) if (x.bloqueada) { x.bloqueada = false; x.motivo = null; x.tentativas = 0; x.proximaTentativaEm = null; } }); }
+  retentarRejeitadas(ids?: readonly string[]): Promise<void> { return this.executar((e) => { for (const x of e.entradas) if (x.bloqueada && (!ids || ids.includes(x.mutacao.id))) { x.bloqueada = false; x.motivo = null; x.tentativas = 0; x.proximaTentativaEm = null; } }); }
   exportar(): Promise<string> { return this.executar((e) => JSON.stringify({ entradas: e.entradas, cursor: e.cursor, ultimaSincronizacaoEm: e.ultimaSincronizacaoEm })); }
 }

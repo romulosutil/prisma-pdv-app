@@ -1,4 +1,4 @@
-import { SyncPullResSchema, SyncPushResSchema, type Sessao } from '@pdv/shared';
+import { SyncPullResSchema, SyncPushResSchema, type EstadoRevisaoVenda, type RevisaoVenda, type Sessao } from '@pdv/shared';
 import { Observavel } from '../dados/observavel';
 import type { EntradaSync, RepositorioSync } from '../dados/syncTipos';
 import { ErroBackend, type Backend } from './backend';
@@ -72,6 +72,64 @@ export class SincronizacaoServico extends Observavel<EstadoSincronizacao> {
     return arquivo;
   }
 
+  private exigirMesmoContexto(ctx: ReturnType<SincronizacaoServico['contexto']>): void {
+    try { this.conferir(ctx); } catch { throw new ErroBackend('conflito', 'O usuário mudou. Retome o perfil original para continuar.'); }
+  }
+
+  /** Revisões visíveis a esta sessão (dono: toda a loja; demais: as próprias). Vazio fora do modo conectado. */
+  async listarRevisoes(estado?: EstadoRevisaoVenda): Promise<RevisaoVenda[]> {
+    const ctx = this.contexto();
+    if (this.op.backend.modo !== 'http' || !ctx.sessao || !ctx.vinculo || !this.op.backend.listarRevisoesVenda) return [];
+    const lista = await this.op.backend.listarRevisoesVenda(estado, ctx.sessao.token);
+    this.exigirMesmoContexto(ctx);
+    return lista;
+  }
+
+  /**
+   * Por ação explícita do usuário, envia ao dono a venda que o servidor recusou por estar fora da janela offline.
+   * A mutação vai intacta (mesmo ID, data e conteúdo) e continua na fila; depois reenvia só essa entrada para o
+   * servidor devolver o motivo atualizado (`venda_em_revisao`). Nada é aceito sem a decisão do dono.
+   */
+  async pedirRevisao(mutacaoId: string, observacao?: string): Promise<RevisaoVenda> {
+    const ctx = this.contexto();
+    const solicitar = this.op.backend.solicitarRevisaoVenda;
+    if (this.op.backend.modo !== 'http' || !ctx.sessao || !ctx.vinculo || !solicitar) throw new ErroBackend('conflito', 'Entre na conta conectada para pedir a revisão.');
+    const sessao = ctx.sessao;
+    const entrada = (await this.op.repositorio.estado()).entradas.find(e => e.mutacao.id === mutacaoId);
+    this.exigirMesmoContexto(ctx);
+    if (!entrada || !entrada.bloqueada || entrada.motivo !== 'venda_fora_da_janela_offline' || entrada.mutacao.entidade !== 'venda' || entrada.mutacao.operacao !== 'upsert') {
+      throw new ErroBackend('conflito', 'Só uma venda recusada por estar fora do prazo pode ser enviada para revisão.');
+    }
+    const texto = observacao?.trim();
+    const revisao = await solicitar.call(this.op.backend, { aparelhoId: sessao.aparelhoId, mutacao: entrada.mutacao, ...(texto ? { observacao: texto } : {}) }, sessao.token);
+    this.exigirMesmoContexto(ctx);
+    if (revisao.id !== entrada.mutacao.id) throw new ErroBackend('resposta_invalida', 'Revisão divergente da pendência.');
+    await this.op.aplicarLocal(async () => { this.exigirMesmoContexto(ctx); await this.op.repositorio.retentarRejeitadas([mutacaoId]); });
+    this.exigirMesmoContexto(ctx);
+    await this.sincronizar({ forcar: true });
+    return revisao;
+  }
+
+  /** Reabre só as vendas da fila cuja revisão o dono aceitou: o reenvio é confirmado pelo ACK idempotente. */
+  private async liberarRevisoesAceitas(ctx: ReturnType<SincronizacaoServico['contexto']>, sessao: Sessao): Promise<void> {
+    if (!this.op.backend.listarRevisoesVenda) return;
+    const emRevisao = (await this.op.repositorio.estado()).entradas.filter(e => e.bloqueada && e.motivo === 'venda_em_revisao');
+    this.conferir(ctx);
+    if (!emRevisao.length) return;
+    let aceitas: RevisaoVenda[];
+    try { aceitas = await this.op.backend.listarRevisoesVenda('aceita', sessao.token); }
+    catch (erro) {
+      // Sem a consulta, as entradas continuam bloqueadas e preservadas; rede e sessão seguem o tratamento do ciclo.
+      if (erro instanceof ErroBackend && erro.codigo !== 'rede' && erro.codigo !== 'nao_autorizado') return;
+      throw erro;
+    }
+    this.conferir(ctx);
+    const ids = new Set(aceitas.filter(r => r.estado === 'aceita').map(r => r.id));
+    const liberar = emRevisao.map(e => e.mutacao.id).filter(id => ids.has(id));
+    if (liberar.length) await this.op.aplicarLocal(async () => { this.conferir(ctx); await this.op.repositorio.retentarRejeitadas(liberar); });
+    this.conferir(ctx);
+  }
+
   private async executar(opcoes: { forcar?: boolean }): Promise<void> {
     const ctx = this.contexto();
     if (this.op.backend.modo === 'demo' || !ctx.sessao || !ctx.vinculo) { await this.atualizarEstado(); return; }
@@ -87,6 +145,7 @@ export class SincronizacaoServico extends Observavel<EstadoSincronizacao> {
       this.conferir(ctx);
       await this.op.aplicarLocal(async () => { this.conferir(ctx); await this.op.repositorio.preparar(); });
       this.conferir(ctx);
+      await this.liberarRevisoesAceitas(ctx, sessao);
       while (true) {
         const estado = await this.op.repositorio.estado();
         this.conferir(ctx);

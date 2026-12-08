@@ -25,8 +25,11 @@ export interface RepositorioSync {
   finalizar(em: string): Promise<void>;
   /** Recomeça a leitura após mudança de permissão; pendências mantêm o conteúdo original. */
   atualizarVisibilidade?(operadorId: string | null): Promise<void>;
-  /** Reabre a tentativa, sem mudar ID, conteúdo ou data da operação original. */
-  retentarRejeitadas(): Promise<void>;
+  /**
+   * Reabre a tentativa, sem mudar ID, conteúdo ou data da operação original. Com `ids`, só reabre essas
+   * entradas bloqueadas (ex.: venda cuja revisão o dono aceitou); as demais continuam como estão.
+   */
+  retentarRejeitadas(ids?: readonly string[]): Promise<void>;
   /** JSON local para revisão; nunca contém token/sessão/credencial. */
   exportar(): Promise<string>;
 }

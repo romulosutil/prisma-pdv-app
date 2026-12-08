@@ -25,9 +25,9 @@ import {
   type Venda,
   type Papel, type Permissao,
 } from '@pdv/shared';
-import { autorizacaoAtual, revalidarSessaoSync, type SessaoAutenticada } from '../auth';
+import { autorizacaoAtual, revalidarSessaoSync, sha256, type SessaoAutenticada } from '../auth';
 import type { Db } from '../db/conexao';
-import { contas, sessoes, caixas, clientes, detalhesPagamentosVenda, eventosFiado, movimentosEstoque, itensVenda, movimentosCaixa, mudancas, mutacoesAplicadas, pagamentosVenda, produtos, vendas } from '../db/schema';
+import { contas, sessoes, caixas, clientes, detalhesPagamentosVenda, eventosFiado, movimentosEstoque, itensVenda, movimentosCaixa, mudancas, mutacoesAplicadas, pagamentosVenda, produtos, revisoesVenda, vendas } from '../db/schema';
 import { ErroApi } from '../erros';
 import { carregarAssinatura } from './assinatura';
 import { validarPagamentoInfinitePay } from './cobrancasInfinitePay';
@@ -75,6 +75,10 @@ const noMaximoAgora = (iso: string, agora: Date): Date => {
   const data = new Date(iso);
   return data > agora ? agora : data;
 };
+
+/** O app não deixa vender offline além da janela: `criadaEm` mais antigo que isso é retroação. */
+export const foraDaJanelaOffline = (criadaEm: string, agora: Date): boolean =>
+  noMaximoAgora(criadaEm, agora) < adicionarDias(agora, -OFFLINE_MAX_DIAS);
 
 const eventoIgual = (a: NonNullable<Venda['cancelamento']>, b: NonNullable<Venda['cancelamento']>) =>
   a.id === b.id && a.em === b.em && a.operadorId === b.operadorId && a.motivo === b.motivo && a.estorno === b.estorno;
@@ -149,8 +153,12 @@ async function excluirProduto(c: Contexto, id: string, criadaEm: string): Promis
 
 // ---------- Venda ----------
 
-/** Vendas são imutáveis: a única mudança aceita em uma venda existente é concluída -> cancelada. */
-async function upsertVenda(c: Contexto, v: Venda): Promise<Resultado> {
+/**
+ * Vendas são imutáveis: a única mudança aceita em uma venda existente é concluída -> cancelada.
+ * `dispensarJanelaOffline` existe só para o aceite excepcional do dono (`aplicarVendaRevisada`):
+ * dispensa a verificação da janela offline e nenhuma outra.
+ */
+async function upsertVenda(c: Contexto, v: Venda, opcoes: { dispensarJanelaOffline?: boolean } = {}): Promise<Resultado> {
   if (v.lojaId !== c.sessao.lojaId) return 'loja_invalida';
   const [atual] = await c.tx.select().from(vendas).where(eq(vendas.id, v.id));
 
@@ -199,8 +207,7 @@ async function upsertVenda(c: Contexto, v: Venda): Promise<Resultado> {
   if (v.cancelamento && !eventoValido(v.cancelamento, criadoEm, c.agora)) return 'cancelamento_invalido';
   const cancelamento = v.status === 'cancelada' ? (v.cancelamento ?? { id: randomUUID(), em: c.agora.toISOString(), operadorId: c.sessao.operadorId, motivo: 'Cancelamento solicitado pelo operador', estorno: 'nao_realizado' as const }) : null;
   if (c.vendaPermitidaAte === null || criadoEm > c.vendaPermitidaAte) return 'assinatura_suspensa';
-  // O app não deixa vender offline além da janela: criadaEm mais antigo que isso é retroação.
-  if (criadoEm < adicionarDias(c.agora, -OFFLINE_MAX_DIAS)) return 'venda_fora_da_janela_offline';
+  if (!opcoes.dispensarJanelaOffline && foraDaJanelaOffline(v.criadaEm, c.agora)) return 'venda_fora_da_janela_offline';
   if (!vendaConsistente(v)) return 'venda_inconsistente';
   // Manual (provedor null/stone/outro ou confirmação manual, exceto Tap), Tap confirmado no aparelho com NSU, ou integrado validado no servidor.
   const cobrancasIntegras: string[] = [];
@@ -441,33 +448,69 @@ async function aplicar(c: Contexto, m: Mutacao): Promise<Resultado> {
   }
 }
 
+async function criarContexto(tx: Db, sessao: SessaoAutenticada, papel: Papel, permissoes: Permissao[], agora: Date): Promise<Contexto> {
+  const { assinatura: salva } = await carregarAssinatura(tx, sessao.contaId, agora);
+  const assinatura = avaliar(salva, agora);
+  const licenca = licencaDe(assinatura, agora);
+  return {
+    tx,
+    sessao,
+    papel,
+    permissoes,
+    agora,
+    licenca,
+    vendaPermitidaAte: vendaPermitidaAte(assinatura, licenca),
+    produtosAtivos: await tx.$count(produtos, and(eq(produtos.lojaId, sessao.lojaId), isNull(produtos.excluidoEm))),
+  };
+}
+
+/**
+ * Mesmas travas do push, na mesma ordem: conta e sessão `for update`, depois o lock advisory da loja.
+ * Devolve o instante da operação e o papel revalidado da sessão.
+ */
+export async function travarSync(tx: Db, sessaoId: string, sessao: SessaoAutenticada, relogio: Relogio): Promise<{ agora: Date; papel: Papel }> {
+  const [conta] = await tx.select({ id: contas.id }).from(contas).where(eq(contas.id, sessao.contaId)).for('update');
+  const [linha] = await tx.select({ id: sessoes.id }).from(sessoes).where(eq(sessoes.id, sessaoId)).for('update');
+  if (!conta || !linha) throw new ErroApi(401, 'nao_autenticado', 'Sessão inválida. Entre novamente.');
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${sessao.lojaId}))`);
+  const agora = relogio.agora();
+  const papel = await revalidarSessaoSync(tx, sessaoId, sessao, agora);
+  return { agora, papel };
+}
+
+/** SHA-256 do JSON canônico (chaves ordenadas) da mutação, como validada pelo contrato. */
+export const hashMutacao = (m: Mutacao): string => sha256(JSON.stringify(canonico(m)));
+
+/**
+ * Aceite excepcional do dono: aplica a venda guardada na revisão pelo MESMO caminho do push, só sem a
+ * verificação da janela offline. `origem` é a identidade de quem fez a venda (aparelho/operador da
+ * revisão); `permissoes` são as do dono. Devolve o motivo de rejeição ou `null` se a venda foi gravada.
+ */
+export async function aplicarVendaRevisada(tx: Db, origem: SessaoAutenticada, papel: Papel, permissoes: Permissao[], agora: Date, v: Venda): Promise<string | null> {
+  const contexto = await criarContexto(tx, origem, papel, permissoes, agora);
+  if (!contexto.permissoes.length) return 'permissao_negada';
+  return upsertVenda(contexto, v, { dispensarJanelaOffline: true });
+}
+
+/** Venda fora da janela com revisão pedida para a MESMA mutação: o motivo passa a dizer em que pé ela está. */
+async function motivoDaRevisao(tx: Db, lojaId: string, m: Mutacao): Promise<string | null> {
+  const [revisao] = await tx.select({ estado: revisoesVenda.estado, hash: revisoesVenda.hash }).from(revisoesVenda)
+    .where(and(eq(revisoesVenda.lojaId, lojaId), eq(revisoesVenda.id, m.id)));
+  if (!revisao || revisao.hash !== hashMutacao(m)) return null;
+  if (revisao.estado === 'pendente') return 'venda_em_revisao';
+  if (revisao.estado === 'recusada') return 'venda_recusada_na_revisao';
+  return null;
+}
+
 /**
  * Aplica o lote numa transação por loja (lock advisory): os `seq` de uma loja
  * são gravados em ordem de commit, então nenhum pull enxerga um buraco que depois se preenche.
  */
 export function aplicarPush(db: Db, sessaoId: string, sessao: SessaoAutenticada, req: SyncPushReq, relogio: Relogio): Promise<SyncPushRes> {
   return db.transaction(async (tx) => {
-    const [conta] = await tx.select({ id: contas.id }).from(contas).where(eq(contas.id, sessao.contaId)).for('update');
-    const [linha] = await tx.select({ id: sessoes.id }).from(sessoes).where(eq(sessoes.id, sessaoId)).for('update');
-    if (!conta || !linha) throw new ErroApi(401, 'nao_autenticado', 'Sessão inválida. Entre novamente.');
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${sessao.lojaId}))`);
-    const agora = relogio.agora();
-    const papel = await revalidarSessaoSync(tx, sessaoId, sessao, agora);
+    const { agora, papel } = await travarSync(tx, sessaoId, sessao, relogio);
     const { permissoes } = await autorizacaoAtual(tx, sessao.operadorId);
-
-    const { assinatura: salva } = await carregarAssinatura(tx, sessao.contaId, agora);
-    const assinatura = avaliar(salva, agora);
-    const licenca = licencaDe(assinatura, agora);
-    const contexto: Contexto = {
-      tx,
-      sessao,
-      papel,
-      permissoes,
-      agora,
-      licenca,
-      vendaPermitidaAte: vendaPermitidaAte(assinatura, licenca),
-      produtosAtivos: await tx.$count(produtos, and(eq(produtos.lojaId, sessao.lojaId), isNull(produtos.excluidoEm))),
-    };
+    const contexto = await criarContexto(tx, sessao, papel, permissoes, agora);
 
     const ids = req.mutacoes.map((m) => m.id);
     const jaAplicadas = new Set<string>(
@@ -494,7 +537,8 @@ export function aplicarPush(db: Db, sessaoId: string, sessao: SessaoAutenticada,
       }
       const motivo = await aplicar(contexto, m);
       if (motivo) {
-        resultados.set(i, motivo);
+        // O push nunca aceita venda fora da janela, nem com revisão pendente: só o aceite do dono a grava.
+        resultados.set(i, motivo === 'venda_fora_da_janela_offline' ? (await motivoDaRevisao(tx, sessao.lojaId, m)) ?? motivo : motivo);
         continue;
       }
       jaAplicadas.add(m.id);

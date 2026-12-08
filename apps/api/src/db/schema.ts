@@ -4,6 +4,7 @@ import {
   bigint,
   bigserial,
   boolean,
+  check,
   index,
   integer,
   jsonb,
@@ -25,6 +26,8 @@ import {
   type Permissao,
   type Caixa, type MovimentoCaixa,
   ESTADOS_COBRANCA_PIX,
+  ESTADOS_REVISAO_VENDA,
+  type Mutacao,
 } from '@pdv/shared';
 import type { EnvelopeCodigo } from '../email/cifrador';
 import type { MotivoEntregaCodigo } from '../email/tiposEntrega';
@@ -372,6 +375,50 @@ export const mutacoesAplicadas = pgTable(
     criadoEm: criadoEm(),
   },
   (t) => [primaryKey({ columns: [t.lojaId, t.id] })],
+);
+
+/**
+ * Revisão autenticada de uma venda rejeitada por estar fora da janela offline. `id` é o ID da mutação
+ * original, guardada intacta em `mutacao` (com `hash` do JSON canônico). É registro de auditoria: o
+ * trigger `revisoes_venda_imutavel` (migração 0018) só deixa a linha passar de `pendente` para a decisão,
+ * sem mexer nos dados do pedido, e recusa DELETE (exceto na remoção autorizada da conta inteira).
+ */
+export const revisoesVenda = pgTable(
+  'revisoes_venda',
+  {
+    id: uuid('id').notNull(),
+    lojaId: uuid('loja_id')
+      .notNull()
+      .references(() => lojas.id),
+    contaId: uuid('conta_id')
+      .notNull()
+      .references(() => contas.id),
+    vendaId: uuid('venda_id').notNull(),
+    aparelhoId: uuid('aparelho_id').notNull(),
+    operadorId: uuid('operador_id').notNull(),
+    vendaCriadaEm: instante('venda_criada_em').notNull(),
+    totalCentavos: inteiro('total_centavos').notNull(),
+    mutacao: jsonb('mutacao').$type<Mutacao>().notNull(),
+    hash: text('hash').notNull(),
+    observacao: text('observacao'),
+    estado: text('estado', { enum: ESTADOS_REVISAO_VENDA }).notNull(),
+    solicitadaEm: instante('solicitada_em').notNull(),
+    solicitadaPorSessao: uuid('solicitada_por_sessao').notNull(),
+    decididaEm: instante('decidida_em'),
+    /** `operadorId` do dono que decidiu. */
+    decididaPor: uuid('decidida_por'),
+    decididaPorAparelho: uuid('decidida_por_aparelho'),
+    justificativa: text('justificativa'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.lojaId, t.id] }),
+    index('revisoes_venda_loja_estado_idx').on(t.lojaId, t.estado),
+    check(
+      'revisoes_venda_decisao_check',
+      sql`(${t.estado} = 'pendente' AND ${t.decididaEm} IS NULL AND ${t.decididaPor} IS NULL AND ${t.decididaPorAparelho} IS NULL AND ${t.justificativa} IS NULL)
+        OR (${t.estado} IN ('aceita', 'recusada') AND ${t.decididaEm} IS NOT NULL AND ${t.decididaPor} IS NOT NULL AND ${t.decididaPorAparelho} IS NOT NULL AND ${t.justificativa} IS NOT NULL)`,
+    ),
+  ],
 );
 
 // ---------- Assinatura e cobrança ----------

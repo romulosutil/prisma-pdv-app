@@ -13,7 +13,8 @@
 -- O QUE APAGA (DELETE em ordem segura de FK; nunca TRUNCATE)
 --   Por loja da conta: movimentos_estoque, eventos_fiado, auditoria_caixa, movimentos_caixa,
 --     itens_venda, pagamentos_venda, vendas, caixas, clientes, produtos,
---     catalogo_ean_confirmacoes, mudancas, mutacoes_aplicadas,
+--     catalogo_ean_confirmacoes, mudancas, mutacoes_aplicadas, revisoes_venda (auditoria imutável:
+--     o trigger só aceita o DELETE com pdv.remocao_conta_autorizada = ID da conta, nesta transação),
 --     eventos_cobranca_pagamento, cobrancas_pagamento, conexoes_pagamento, estados_oauth_pagamento (Pix do Mercado Pago).
 --   Por conta: recuperacoes_aparelho, solicitacoes_suporte, sessoes, aparelhos, operadores,
 --     usuarios (os ligados aos operadores da conta e o do e-mail da conta, se nenhum outro
@@ -117,7 +118,7 @@ BEGIN
     public.codigos_login, public.entregas_codigo, public.recuperacoes_aparelho,
     public.produtos, public.vendas, public.itens_venda, public.detalhes_pagamentos_venda, public.pagamentos_venda, public.caixas,
     public.movimentos_caixa, public.auditoria_caixa, public.catalogo_ean_confirmacoes,
-    public.mudancas, public.mutacoes_aplicadas, public.assinaturas_play, public.assinaturas, public.faturas,
+    public.mudancas, public.mutacoes_aplicadas, public.revisoes_venda, public.assinaturas_play, public.assinaturas, public.faturas,
     public.eventos_cobranca, public.testes_usados, public.movimentos_estoque, public.clientes,
     public.eventos_fiado, public.solicitacoes_suporte,
     public.conexoes_pagamento, public.cobrancas_pagamento, public.eventos_cobranca_pagamento,
@@ -202,6 +203,9 @@ BEGIN
   DELETE FROM public.catalogo_ean_confirmacoes WHERE loja_id = ANY (v_lojas);
   DELETE FROM public.mudancas WHERE loja_id = ANY (v_lojas);
   DELETE FROM public.mutacoes_aplicadas WHERE loja_id = ANY (v_lojas);
+  -- Revisões de venda são auditoria imutável: o trigger só libera o DELETE da conta marcada aqui (local à transação).
+  PERFORM set_config('pdv.remocao_conta_autorizada', v_conta::text, true);
+  DELETE FROM public.revisoes_venda WHERE conta_id = v_conta OR loja_id = ANY (v_lojas);
 
   DELETE FROM public.aparelhos WHERE id = ANY (v_aparelhos);
   DELETE FROM public.operadores WHERE conta_id = v_conta OR loja_id = ANY (v_lojas);
@@ -226,7 +230,7 @@ BEGIN
   FOREACH tabela IN ARRAY ARRAY[
     'contas', 'lojas', 'operadores', 'aparelhos', 'sessoes', 'recuperacoes_aparelho',
     'produtos', 'vendas', 'itens_venda', 'detalhes_pagamentos_venda', 'pagamentos_venda', 'caixas', 'movimentos_caixa',
-    'auditoria_caixa', 'catalogo_ean_confirmacoes', 'mudancas', 'mutacoes_aplicadas',
+    'auditoria_caixa', 'catalogo_ean_confirmacoes', 'mudancas', 'mutacoes_aplicadas', 'revisoes_venda',
     'assinaturas_play', 'assinaturas', 'faturas', 'eventos_cobranca', 'testes_usados', 'movimentos_estoque',
     'clientes', 'eventos_fiado', 'solicitacoes_suporte',
     'conexoes_pagamento', 'cobrancas_pagamento', 'eventos_cobranca_pagamento', 'estados_oauth_pagamento'

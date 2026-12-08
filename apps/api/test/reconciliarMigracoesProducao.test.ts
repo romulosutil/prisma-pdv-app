@@ -198,7 +198,7 @@ describe('reconciliação das migrações de produção (estado deixado pela mai
       esperado = await fotoSchema(referencia);
       historicoEsperado = await historico(referencia);
     } finally { await referencia.fechar(); }
-    expect(historicoEsperado).toHaveLength(18); // 0000-0017 (0013: MP; 0014: OAuth; 0015: InfinitePay, Play Billing, detalhes pagamento; 0016: tipo do produto no catálogo EAN; 0017: token cifrado e reconciliação da Play)
+    expect(historicoEsperado).toHaveLength(19); // 0000-0018 (0013: MP; 0014: OAuth; 0015: InfinitePay, Play Billing, detalhes pagamento; 0016: tipo do produto no catálogo EAN; 0017: token cifrado e reconciliação da Play; 0018: revisões de venda fora da janela offline)
 
     const banco = await bancoNoEstadoDaMain('pdv');
     try {

@@ -6349,3 +6349,53 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
 - **Plano e roadmap:** P0-06-B marcado `[x]`. AC-P0-06-1 segue `[ ]`, validado localmente, à espera da conferência no Android com o próximo AAB. Roadmap sem item correspondente a alterar.
 - **Arquivos:** `apps/mobile/src/telas/pagar/{selecaoProvedorPix.ts,TelaPix.tsx}`, `apps/mobile/test/{conectoresPixMobile,fase1Interface}.test.ts`, `docs/plano-implementacao-producao.md` e este registro. Sem commit.
 - **Próximo passo:** P0-06-C (homologar dinheiro, troco, cartão manual, Pix estático e pagamento dividido no Android com recuperação de P0-01), aproveitando o próximo AAB para fechar AC-P0-06-1.
+
+## CP 538 — P0-03-D: token no cofre nativo e revogação no servidor conferidos
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** P0-03-D. O plano de produção listava o item como próximo passo com o diagnóstico antigo ("o token fica no armazenamento comum", "sem expiração/revogação"). A conferência do código mostrou que tudo já estava implementado em rodadas anteriores (roadmap R1, itens de SecureStore e token vencido/revogado já `[x]`). Faltava só a marcação no plano e uma prova executável atual.
+- **Encontrado no código (nada alterado):**
+  - **Cofre nativo:** `apps/mobile/src/dados/cofre.native.ts` usa `expo-secure-store` com `WHEN_UNLOCKED_THIS_DEVICE_ONLY`; `app.json` liga `configureAndroidBackup`. `armazenamentoSessaoSegura.ts` guarda no AsyncStorage/SQLite só metadados e uma referência; o token vai para o cofre, com journal contra falha no meio da troca. O estado legado com token no AsyncStorage é migrado uma vez para o cofre. Não existe fallback: cofre indisponível bloqueia a carga e preserva os dados.
+  - **Duração:** `SESSAO_VALIDADE_MS` de 30 dias (`apps/api/src/auth.ts`). Não há renovação: ao vencer, o app pede nova autenticação, como o item permite ("renovação ou nova autenticação").
+  - **Revogação no servidor:** `POST /auth/logout` revoga a sessão atual; `DELETE /aparelhos/:id` (só o dono) revoga o aparelho e suas sessões; `exigirSessao` e `revalidarSessaoSync` recusam sessão revogada, vencida, de aparelho revogado ou de operador inativo.
+  - **Offline:** um 401 marca reautenticação, retira só o token rejeitado e preserva vendas, rascunho e identidade. Logout sem conexão encerra o uso local na hora e guarda a revogação pendente no cofre (`saidas_pendentes`). `apps/mobile/app/_layout.tsx` reenvia a revogação ao abrir o app, ao voltar ao primeiro plano e a cada 15 s.
+  - **Logs:** o logger da API redige `authorization`, cookie e códigos (CP 535); a telemetria do app usa lista fechada de campos, sem token.
+- **Validação local (08/12/2026):**
+  - API: `sessoes`, `conta`, `migracaoSessoes`, `syncSessao` e `recuperacaoAparelho`, 5 arquivos e 64 testes PASS. Cobrem expiração exata aos 30 dias, logout que revoga só o token atual, revogação de aparelho restrita à loja e login que aguarda a revogação.
+  - Mobile: `sessaoSegura`, `acessoMobile`, `backendAcesso`, `recuperacaoDados`, `isolamentoConta`, `trocaContasApi` e `equipeApiIntegracao`, 7 arquivos e 118 testes PASS. Cobrem token nunca gravado na base, migração do legado, 401 que preserva o rascunho, e logout offline com o token só no cofre e revogado no servidor ao processar a pendência (`equipeApiIntegracao.test.ts:195`).
+- **Limitações:** o cofre aparece nos testes como adapter; o comportamento do Keystore em Android físico não foi homologado nesta rodada. AC-P0-03-3 e AC-P0-03-5 seguem `[ ]`: dependem de Android e, no caso do AC-5, também do perfil real de P0-03-F.
+- **Plano e roadmap:** P0-03-D marcado `[x]` em `docs/plano-implementacao-producao.md`. Roadmap sem alteração: os itens correspondentes já estavam `[x]`.
+- **Arquivos:** `docs/plano-implementacao-producao.md` e este registro. Sem código alterado, sem commit.
+- **Próximo passo:** P0-03-E (isolar dados por conta/loja sem perder pendências na troca de conta), conferindo antes se também já está implementado, como aconteceu aqui.
+
+## CP 539 — P0-03-E: isolamento por conta e troca sem perda conferidos
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** P0-03-E, logo após o [CP 538](#cp-538--p0-03-d-token-no-cofre-nativo-e-revogação-no-servidor-conferidos). Como no P0-03-D, o item já estava implementado (R1–R4, CPs de isolamento de 01–02/11/2026) e só faltava a marcação no plano e uma prova executável atual.
+- **Encontrado no código (nada alterado):**
+  - **Dados financeiros:** no SQLite, agregados, `outbox` e `rascunhos` são particionados por `conta_id`/`loja_id` e as consultas filtram pela partição (`sqlite/syncSqlite.ts`); o schema rejeita referências cruzadas. No navegador, `syncNavegador.ts` grava em `sync_v1:<escopo>` e recusa operar se o escopo mudar durante a operação.
+  - **Metadados:** `ArmazenamentoEscopo` separa por conta/loja licença, preferências, atalhos, chave Pix, cache EAN e operações de caixa/gestão pendentes; o legado é atribuído só à primeira conta, sem apagar a origem.
+  - **Envio:** `SincronizacaoServico` confere sessão e vínculo antes e depois de cada etapa e aborta com `ContextoAlterado`, então pendências de A não são enviadas com a credencial de B.
+  - **Troca de conta:** `preflightTroca` (`dados.ts:683`) bloqueia gravações, espera as que estão em curso e recusa a troca, antes de qualquer chamada de autenticação, se houver cobrança iniciada, carrinho ou pendência de sync. Alternar entre perfis da mesma equipe mantém cada fila na partição do próprio perfil.
+  - **Sessão em memória:** `sair()` e o 401 removem só a sessão; vendas, rascunhos e identidade ficam preservados.
+- **Validação local (08/12/2026):** mobile `isolamentoConta`, `trocaContasApi`, `acessoMobile`, `acessoOffline`, `recuperacaoDados`, `sincronizacao`, `sqliteSchema`, `syncNavegador`, `syncPersistencia`, `gestaoIntegracao`, `equipeApiIntegracao` e `suporteTela`: 12 arquivos e 117 testes PASS. Destaques: A → B → A após reiniciar com API real (`trocaContasApi.test.ts:53`), recusa de B com rascunho de A sem nenhuma chamada HTTP e com o rascunho intacto (`:87`), leitura e gravação atrasadas de A que não aparecem em B (`isolamentoConta.test.ts:60,72`).
+- **Limitações:** nenhuma execução em Android físico. AC-P0-03-4 segue `[ ]` conforme a regra desta seção de não elevar critérios globais com testes locais, embora o cenário esteja coberto localmente.
+- **Plano e roadmap:** P0-03-E marcado `[x]` em `docs/plano-implementacao-producao.md`. Roadmap sem alteração: os itens de isolamento já estavam `[x]`.
+- **Arquivos:** `docs/plano-implementacao-producao.md` e este registro. Sem código alterado, sem commit.
+- **Próximo passo:** P0-03-F. Perfil real, `GET /aparelhos` e `DELETE /aparelhos/:id` já existem; falta conferir a tela de gestão de aparelhos e a homologação da recuperação, e confirmar o que ainda depende de ação externa.
+
+## CP 540 — P0-03-F: perfil real e gestão de aparelhos conferidos
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** P0-03-F, logo após o [CP 539](#cp-539--p0-03-e-isolamento-por-conta-e-troca-sem-perda-conferidos). O item já registrava o contrato de recuperação verificado até `70886f9` e ficou aberto só por "entrega externa do código e homologação Android". A conferência confirmou que a parte de código está completa.
+- **Encontrado no código (nada alterado):**
+  - **Perfil real:** `GET /conta` devolve perfil e loja autorizados. `entrar()` (`dados.ts:467`) e a confirmação da recuperação (`dados.ts:637`) gravam nome da loja e do responsável a partir dessa resposta, validam o vínculo e, na recuperação, exigem papel dono e o mesmo e-mail do desafio. Não há derivação do nome a partir do e-mail.
+  - **Aparelhos:** `GET /aparelhos` e `DELETE /aparelhos/:id` (só dono, revalidado depois de conta e sessão) revogam o aparelho e suas sessões. A tela `app/ajustes/aparelhos.tsx`, em Ajustes → Conta e aparelhos (só para o dono), lista os aparelhos, marca o atual, pede confirmação e avisa que vendas e recebimentos do aparelho não são apagados.
+  - **Substituir aparelho perdido:** `POST /auth/recuperacao` e `/auth/recuperacao/confirmar` (prova de cinco minutos, alvo e consentimento explícitos, revogação e nova sessão na mesma transação, retry idempotente) e o fluxo "Recuperar acesso" em `app/(onboarding)/entrar.tsx`.
+- **Validação local (08/12/2026):** mobile `aparelhosTela`, `recuperacaoTela`, `aparelhosPorConta`, `recuperacaoDados` e `trocaContasApi`, 5 arquivos e 82 testes PASS. API `sessoes`, `recuperacaoAparelho` e `conta`, 3 arquivos e 61 testes PASS.
+- **Decisão de marcação:** P0-03-F marcado `[x]`, com o mesmo critério do P0-03-B, do D e do E: implementação e validação local concluídas, homologação nos critérios de aceite. A entrega real de e-mail continua rastreada no P0-03-A (aberto, passos 6 e 7 do roteiro Resend). A recuperação no Android segue no [roteiro de recuperação](roteiro-recuperacao-aparelho.md) e nos AC-P0-03-2 e AC-P0-03-5, todos `[ ]`.
+- **Limitações:** o roteiro de recuperação nunca foi executado em Android, e a recuperação com código real do Resend aguarda o checkpoint humano.
+- **Estado do P0-03 após os CPs 538–540:** tarefas B, C, D, E e F `[x]`; A `[ ]` só pela homologação externa; os cinco critérios de aceite `[ ]`, todos dependentes de Android físico ou do e-mail real.
+- **Plano e roadmap:** P0-03-F marcado `[x]` em `docs/plano-implementacao-producao.md`. Roadmap sem alteração.
+- **Arquivos:** `docs/plano-implementacao-producao.md` e este registro. Sem código alterado, sem commit.
+- **Próximo passo:** o P0-03 depende agora só de ação humana: publicar a API na homologação, rodar os passos 6 e 7 do roteiro Resend e o roteiro de recuperação num Android com o próximo AAB. Sem isso, o próximo item de código é o P0-05 (assinatura real) ou o P0-06-C.

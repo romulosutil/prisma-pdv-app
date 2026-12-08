@@ -8,6 +8,7 @@ export * from './cupons';
 export * from './datas';
 export * from './dinheiro';
 export * from './ean';
+export * from './googlePlay';
 export * from './equipe';
 export * from './ids';
 export * from './licenca';

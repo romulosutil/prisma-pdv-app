@@ -156,14 +156,14 @@ Contrato local implementado para perda do único aparelho: `POST /auth/recuperac
 
 **Tarefas**
 
-- [ ] **P0-05-A:** detalhar o mapeamento de plano/produto/período do Google para assinatura/licença interna; compatibilizar trial, upgrade, downgrade, cancelamento, carência e política comercial com o canal real.
+- [x] **P0-05-A:** detalhar o mapeamento de plano/produto/período do Google para assinatura/licença interna; compatibilizar trial, upgrade, downgrade, cancelamento, carência e política comercial com o canal real. CP 541 (08/12/2026): especificação em [google-play-licenca.md](google-play-licenca.md); mapeamento explícito em `packages/shared/src/googlePlay.ts` (`resolverProdutoPlay`, `aplicarCompraPlay`), usado na confirmação e na RTDN. Produto/plano base fora do catálogo recusados com 409 antes do acknowledge; EXPIRED/revogação vira `cancelada` sem acesso (antes `suspensa`); carência sem retentativa interna; início do ciclo derivado do `expiryTime`. Shared 226 e API Play 39 testes PASS, typecheck API/mobile limpo. Validação local. Elegibilidade do teste na Play decidida pelo Google, aceita pelo usuário em 08/12 (CP 542). Pendem a revisão jurídica do arrependimento e a conferência da carência no Console.
 - [ ] **P0-05-B:** integrar compra e restauração no Android, incluindo compra pendente, cancelada pelo usuário e indisponibilidade do serviço; substituir o formulário de cartão mock no fluxo Play.
 - [ ] **P0-05-C:** implementar validação da compra no backend, vínculo exclusivo à conta e confirmação da compra no provedor; nunca liberar assinatura paga com base apenas no estado enviado pelo cliente.
 - [ ] **P0-05-D:** receber notificações autenticadas do provedor, consultar o estado oficial e aplicar renovação, suspensão, cancelamento, expiração e reembolso de forma idempotente e tolerante a eventos fora de ordem.
 - [ ] **P0-05-E:** separar a cobrança gerenciada pelo Google do job de cobranças próprias; impedir débito adicional pelo mock/Asaas para uma assinatura Play e manter a licença offline coerente.
 - [ ] **P0-05-F:** atualizar regras/textos e testar cenários com contas de teste da Play; documentar o fluxo de atendimento para compra não refletida no acesso.
 
-**Contratos propostos:** endpoint autenticado de verificação/restauração da compra, com token de compra e identificação do produto; endpoint de notificações com autenticação do provedor. Definir nomes e schemas na tarefa P0-05-A, preservando `GET /assinatura` como leitura do estado consolidado.
+**Contratos propostos:** endpoint autenticado de verificação/restauração da compra, com token de compra e identificação do produto; endpoint de notificações com autenticação do provedor. Definir nomes e schemas na tarefa P0-05-A, preservando `GET /assinatura` como leitura do estado consolidado. Nomes registrados no CP 541: `POST /assinatura/google-play/confirmar` e `/restaurar` (`ConfirmarCompraPlayReqSchema`), `POST /webhooks/pdv-google-play` (RTDN por Pub/Sub) e `GET /assinatura/configuracao`.
 
 **Critérios de aceite**
 

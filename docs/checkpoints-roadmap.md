@@ -6399,3 +6399,30 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
 - **Plano e roadmap:** P0-03-F marcado `[x]` em `docs/plano-implementacao-producao.md`. Roadmap sem alteração.
 - **Arquivos:** `docs/plano-implementacao-producao.md` e este registro. Sem código alterado, sem commit.
 - **Próximo passo:** o P0-03 depende agora só de ação humana: publicar a API na homologação, rodar os passos 6 e 7 do roteiro Resend e o roteiro de recuperação num Android com o próximo AAB. Sem isso, o próximo item de código é o P0-05 (assinatura real) ou o P0-06-C.
+
+## CP 541 — P0-05-A: mapeamento da Google Play para a licença interna explícito e testado
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** P0-05-A, seguindo o próximo passo do [CP 540](#cp-540--p0-03-f-perfil-real-e-gestão-de-aparelhos-conferidos). O item estava `[ ]`. O código da Play já existia (`assinaturaPlay.ts`, CP 168), mas o mapeamento era implícito: toda compra virava `pro` sem conferir produto ou plano base.
+- **Lacunas encontradas:** `productId`/`basePlanId` não eram validados antes do acknowledge; EXPIRED (inclusive revogação/reembolso) virava `suspensa`, como se fosse dívida; a carência agendava retentativa interna (`proximaTentativaEm` = +1 dia), embora quem cobre de novo seja o Google; `periodoAtualInicio` usava o início da assinatura, não o do ciclo vigente.
+- **Construído:**
+  - `packages/shared/src/googlePlay.ts` (novo, exportado no índice): `PLAY_PRODUTO_PRO`, `PLAY_BASE_PLAN_PADRAO`, catálogo `PLANOS_BASE_PLAY` (`mensal` e o plano base de cada cupom, derivado de `BASE_PLAN_PLAY_POR_CUPOM`), `resolverProdutoPlay`, `estadoPlayLiberaCompra` e `aplicarCompraPlay`, a tabela oficial de estados.
+  - `apps/api/src/servicos/assinaturaPlay.ts`: confirmação e RTDN usam o módulo. Produto ou plano base fora do catálogo e `planoId` divergente respondem 409 (`produto_play_desconhecido`, `plano_base_play_desconhecido`, `plano_play_divergente`) antes do acknowledge e sem escrita; a RTDN de produto desconhecido não processa. `GOOGLE_PLAY_SKU_PRO_PADRAO` passa a vir do shared.
+  - `apps/mobile/src/servicos/backendHttp.ts`: os três códigos novos repassam a mensagem do servidor, como `compra_nao_ativa`.
+  - `docs/google-play-licenca.md` (novo): catálogo, período, tabela de estados com RTDN e acesso offline, teste grátis, upgrade/downgrade, cancelamento/reembolso, carência no Console, licença offline e o risco do job de cobranças próprias (P0-05-E).
+- **Tabela aplicada:** ACTIVE+teste → `em_teste`; ACTIVE → `ativa`; IN_GRACE → `inadimplente` sem retentativa interna; ON_HOLD/PAUSED → `suspensa`; CANCELED → `cancelada` com acesso até `expiryTime`; EXPIRED → `cancelada` sem acesso; PENDING → inalterada.
+- **Validação local (08/12/2026):** pelo trabalhador, shared 23 arquivos/226 testes e API 70 arquivos/958 testes PASS. Na conferência do orquestrador: shared 226 PASS; API `assinaturaGooglePlay`, `revisorPlay` e `configuracao`, 3 arquivos e 39 testes PASS; `tsc --noEmit` limpo em API e mobile. Testes novos: `packages/shared/test/googlePlay.test.ts` e 5 casos na API (produto errado e plano base desconhecido sem acknowledge nem linha em `assinaturas_play`, `planoId` divergente, RTDN EXPIRED → `cancelada` sem acesso, RTDN de produto desconhecido). Um teste existente que esperava `suspensa` para EXPIRED passou a esperar `cancelada`.
+- **Limitações:** não houve teste com a Play real nem em Android. O job de cobranças próprias ainda pode cobrar uma assinatura Play vencida quando roda com `BILLING_PROVIDER=mock`; a correção fica no P0-05-E. `inadimplenteDesde` marca quando a API soube da carência, não o início exato dela na Play.
+- **Pendências de decisão (usuário):** aceitar que no canal Play a elegibilidade do teste grátis seja decidida pelo Google, sem a regra interna de CPF/CNPJ e fingerprint; revisão jurídica do arrependimento de 7 dias via reembolso da Play. **Console (titular):** carência de 7 dias, account hold padrão, pausa desativada. Nada disso foi verificado.
+- **Plano e roadmap:** P0-05-A marcado `[x]` em `docs/plano-implementacao-producao.md`, com os nomes dos endpoints registrados nos contratos propostos. Roadmap sem alteração.
+- **Arquivos:** `packages/shared/src/{googlePlay,index}.ts`, `packages/shared/test/googlePlay.test.ts`, `apps/api/src/servicos/assinaturaPlay.ts`, `apps/api/src/pagamentos/googlePlayBilling.ts`, `apps/api/test/assinaturaGooglePlay.test.ts`, `apps/mobile/src/servicos/backendHttp.ts`, `docs/google-play-licenca.md`, `docs/plano-implementacao-producao.md` e este registro. Sem commit.
+- **Próximo passo:** P0-05-E (tirar assinaturas Play do job de cobranças próprias), que é código local e fecha o risco da seção 9; depois P0-05-C/D (conferir o vínculo e a autenticação da RTDN) e a homologação com contas de teste da Play.
+
+## CP 542 — P0-05-A: elegibilidade do teste grátis na Play aceita pelo usuário
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** P0-05-A, complemento do [CP 541](#cp-541--p0-05-a-mapeamento-da-google-play-para-a-licença-interna-explícito-e-testado).
+- **Decisão do usuário:** no canal Google Play, a elegibilidade do teste grátis de 7 dias é decidida pelo Google (oferta "novo cliente", uma vez por conta Google). A regra interna de um teste por CPF/CNPJ e fingerprint de cartão continua valendo só no canal de cartão. Fica aceito que uma pessoa com outra conta Google possa obter outro teste.
+- **Registrado em:** `docs/google-play-licenca.md` (seção 4; linha retirada das pendências) e `docs/plano-implementacao-producao.md` (P0-05-A). Sem código alterado, sem commit.
+- **Continuam pendentes:** a revisão jurídica do arrependimento de 7 dias via reembolso da Play e a conferência no Play Console da carência de 7 dias, do account hold padrão e da pausa desativada.
+- **Próximo passo:** P0-05-E (tirar assinaturas Play do job de cobranças próprias).

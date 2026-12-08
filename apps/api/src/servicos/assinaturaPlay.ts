@@ -1,19 +1,20 @@
 import { createHash } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import {
-  adicionarDias,
   adicionarMeses,
+  aplicarCompraPlay,
   criarAssinaturaGratuita,
-  cupomDoBasePlanPlay,
   encontrarCupom,
+  estadoPlayLiberaCompra,
   gerarId,
   licencaDe,
+  resolverProdutoPlay,
   serializarAssinatura,
   serializarLicenca,
   type Assinatura,
   type AssinaturaRes,
   type ConfirmarCompraPlayReq,
-  type EstadoAssinaturaPlay,
+  type ProdutoPlayResolvido,
   type Relogio,
 } from '@pdv/shared';
 import type { Db } from '../db/conexao';
@@ -64,95 +65,7 @@ function respostaAssinatura(a: Assinatura, agora: Date): AssinaturaRes {
   };
 }
 
-function mapearEstadoPlayParaAssinatura(
-  atual: Assinatura,
-  compra: CompraAssinaturaPlay,
-  agora: Date,
-): Assinatura {
-  const inicio = compra.startTime ?? atual.periodoAtualInicio ?? agora;
-  const fim = compra.expiryTime;
-  const base = {
-    ...atual,
-    planoId: 'pro' as const,
-    planoAgendado: null,
-    // Na Play o desconto é o que o plano base comprado cobra de fato (null = preço cheio).
-    // Cupons do caminho antigo (cartão) continuam no histórico de eventos.
-    cupom: cupomDoBasePlanPlay(compra.basePlanId),
-  };
-
-  switch (compra.subscriptionState) {
-    case 'SUBSCRIPTION_STATE_ACTIVE':
-      if (compra.emTesteGratis) {
-        return {
-          ...base,
-          status: 'em_teste',
-          testeTerminaEm: fim,
-          periodoAtualInicio: inicio,
-          periodoAtualFim: fim,
-          acessoAte: null,
-          inadimplenteDesde: null,
-          tentativasFalhas: 0,
-          proximaTentativaEm: null,
-          canceladaEm: null,
-        };
-      }
-      return {
-        ...base,
-        status: 'ativa',
-        periodoAtualInicio: inicio,
-        periodoAtualFim: fim,
-        acessoAte: null,
-        inadimplenteDesde: null,
-        tentativasFalhas: 0,
-        proximaTentativaEm: null,
-        canceladaEm: null,
-      };
-
-    case 'SUBSCRIPTION_STATE_IN_GRACE_PERIOD':
-      return {
-        ...base,
-        status: 'inadimplente',
-        periodoAtualInicio: inicio,
-        periodoAtualFim: fim,
-        inadimplenteDesde: atual.inadimplenteDesde ?? agora,
-        tentativasFalhas: Math.max(1, atual.tentativasFalhas),
-        proximaTentativaEm: adicionarDias(agora, 1),
-        acessoAte: null,
-      };
-
-    case 'SUBSCRIPTION_STATE_CANCELED':
-      return {
-        ...base,
-        status: 'cancelada',
-        canceladaEm: atual.canceladaEm ?? agora,
-        acessoAte: fim,
-        periodoAtualInicio: inicio,
-        periodoAtualFim: fim,
-        proximaTentativaEm: null,
-      };
-
-    case 'SUBSCRIPTION_STATE_ON_HOLD':
-    case 'SUBSCRIPTION_STATE_PAUSED':
-    case 'SUBSCRIPTION_STATE_EXPIRED':
-      return {
-        ...base,
-        status: 'suspensa',
-        inadimplenteDesde: atual.inadimplenteDesde ?? agora,
-        periodoAtualInicio: inicio,
-        periodoAtualFim: fim,
-        acessoAte: null,
-        proximaTentativaEm: null,
-      };
-
-    case 'SUBSCRIPTION_STATE_PENDING':
-    default:
-      return atual;
-  }
-}
-
-function estadoComprado(estado: EstadoAssinaturaPlay): boolean {
-  return estado === 'SUBSCRIPTION_STATE_ACTIVE' || estado === 'SUBSCRIPTION_STATE_IN_GRACE_PERIOD';
-}
+const estadoComprado = estadoPlayLiberaCompra;
 
 export async function confirmarCompraGooglePlay(
   amb: AmbienteGooglePlay,
@@ -191,6 +104,19 @@ export async function confirmarCompraGooglePlay(
     }
   }
 
+  // Produto e plano base vêm da Play (não do cliente) e precisam estar no catálogo. Sem isso a
+  // compra não é confirmada nem gravada.
+  const produto = resolverProdutoPlay({ productId: compra.productId, basePlanId: compra.basePlanId, produtoEsperado: amb.skuProMensal });
+  if (!produto.ok) {
+    if (produto.motivo === 'produto_desconhecido') {
+      throw new ErroApi(409, 'produto_play_desconhecido', 'Este produto da Google Play não corresponde a nenhum plano do aplicativo. A compra não foi confirmada.');
+    }
+    throw new ErroApi(409, 'plano_base_play_desconhecido', 'Este plano base da Google Play não corresponde a nenhum plano do aplicativo. A compra não foi confirmada.');
+  }
+  if (req.planoId && req.planoId !== produto.planoId) {
+    throw new ErroApi(409, 'plano_play_divergente', 'O plano informado não corresponde à compra feita na Google Play. A compra não foi confirmada.');
+  }
+
   // Cupom: o plano base comprado define o desconto cobrado pela Play e precisa corresponder ao
   // cupom informado. Isso vem ANTES da confirmação: se divergir, a compra não é confirmada e a
   // Play a estorna sozinha após 3 dias sem confirmação.
@@ -198,7 +124,7 @@ export async function confirmarCompraGooglePlay(
   if (req.codigoCupom?.trim() && !cupomInformado) {
     throw new ErroApi(400, 'cupom_invalido', 'Cupom inválido. Confira o código e tente novamente.');
   }
-  const cupomDoPlano = cupomDoBasePlanPlay(compra.basePlanId);
+  const cupomDoPlano = produto.cupom;
   if (cupomDoPlano && cupomDoPlano.codigo !== cupomInformado?.codigo) {
     // Restauração de compra já conhecida desta conta (mesmo token) não exige reenviar o cupom:
     // o desconto vem do plano base que a Play informa. Token desconhecido exige o cupom.
@@ -240,7 +166,7 @@ export async function confirmarCompraGooglePlay(
       ? { ...atual, id: assinaturaId }
       : atual;
 
-    const nova = mapearEstadoPlayParaAssinatura(baseAtual, compra, agora);
+    const nova = aplicarCompraPlay(baseAtual, compra, produto, agora);
     await salvarAssinatura(tx, nova, agora, `play:${tokenHash.slice(0, 16)}`);
 
     const acknowledgedEm = acknowledgedAgora || compra.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED'
@@ -335,6 +261,8 @@ export async function processarRtdnGooglePlay(
 
   const compra = await amb.verificador.consultarAssinatura(notif.packageName, notif.purchaseToken);
   const agora = amb.relogio.agora();
+  const produto = resolverProdutoPlay({ productId: compra.productId, basePlanId: compra.basePlanId, produtoEsperado: amb.skuProMensal });
+  if (!produto.ok) return { processado: false, motivo: 'produto_desconhecido' };
   let acknowledgedAgora = false;
   if (estadoComprado(compra.subscriptionState) && compra.acknowledgementState !== 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED') {
     await amb.verificador.confirmarAssinatura(notif.packageName, compra.productId || registro.productId, notif.purchaseToken);
@@ -350,7 +278,7 @@ export async function processarRtdnGooglePlay(
     }
 
     const { assinatura } = await carregarAssinatura(tx, atualPlay.contaId, agora);
-    const nova = mapearEstadoPlayParaAssinatura(assinatura, compra, agora);
+    const nova = aplicarCompraPlay(assinatura, compra, produto, agora);
     await salvarAssinatura(tx, nova, agora);
 
     const novaOrdem = Math.max(atualPlay.ultimoEventoOrdem, notif.eventTimeMillis);

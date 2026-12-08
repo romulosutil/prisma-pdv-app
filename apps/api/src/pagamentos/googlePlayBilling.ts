@@ -1,8 +1,8 @@
 import { createSign } from 'node:crypto';
-import type { EstadoAssinaturaPlay } from '@pdv/shared';
+import { PLAY_PRODUTO_PRO, type EstadoAssinaturaPlay } from '@pdv/shared';
 
 export const GOOGLE_PLAY_PACOTE_PADRAO = 'br.com.pdv.mobile';
-export const GOOGLE_PLAY_SKU_PRO_PADRAO = 'prisma_pro_mensal';
+export const GOOGLE_PLAY_SKU_PRO_PADRAO = PLAY_PRODUTO_PRO;
 export const ANDROID_PUBLISHER_BASE_URL = 'https://androidpublisher.googleapis.com/androidpublisher/v3';
 
 export type EstadoConfirmacaoPlay =

@@ -1,0 +1,122 @@
+# Google Play: mapeamento de assinatura e licença (P0-05-A)
+
+Especificação da tarefa P0-05-A de [plano-implementacao-producao.md](plano-implementacao-producao.md): como plano, produto e período da Google Play viram a assinatura e a licença internas, e como teste grátis, upgrade, downgrade, cancelamento, carência e política comercial funcionam no canal real. A oferta atual é a assinatura única Pro com cupom ([assinatura-unica-e-cupons.md](assinatura-unica-e-cupons.md)); a configuração dos planos base no Console está em [play-console-cupons.md](play-console-cupons.md). O documento [produto-planos-e-cobranca.md](produto-planos-e-cobranca.md) é histórico. O mapeamento das seções 1 a 3 está implementado em `packages/shared/src/googlePlay.ts` (`resolverProdutoPlay`, `aplicarCompraPlay`) e é usado pela confirmação de compra e pela RTDN em `apps/api/src/servicos/assinaturaPlay.ts` (CP 541). Compra no Android, homologação, RTDN autenticado e separação do job de cobranças continuam nas tarefas P0-05-B a F.
+
+## 1. Catálogo
+
+| Item na Play | Valor | Equivale a (interno) |
+| --- | --- | --- |
+| Produto (assinatura) | `prisma_pro_mensal` | plano `pro` |
+| Plano base `mensal` | R$ 49,90/mês, preço cheio | `pro`, sem cupom |
+| Plano base `mensal-vitalicio50` | R$ 24,95/mês | `pro`, cupom `VITALICIO50` (50%, vitalício) |
+| Período de cobrança | mensal (P1M) nos dois planos base | ciclo de 1 mês |
+| Oferta `teste-gratis-7d` | 7 dias grátis, aquisição de novo cliente, em cada plano base | `em_teste` |
+| Free | não é produto da Play | ativado pela API, sem compra |
+
+Fonte no código: `packages/shared/src/googlePlay.ts` (`PLAY_PRODUTO_PRO`, `PLAY_BASE_PLAN_PADRAO`, `PLANOS_BASE_PLAY`, `resolverProdutoPlay`, `aplicarCompraPlay`).
+
+Regras de validação (antes de confirmar/acknowledge a compra):
+
+| Situação | Resposta da API | Efeito |
+| --- | --- | --- |
+| Produto diferente de `prisma_pro_mensal` | 409 `produto_play_desconhecido` | Não confirma; a Play estorna em 3 dias |
+| Plano base fora do catálogo | 409 `plano_base_play_desconhecido` | Idem |
+| `basePlanId` ausente na resposta do Google | tratado como `mensal` | Preço cheio |
+| `planoId` enviado pelo app diverge do mapeado | 409 `plano_play_divergente` | Não confirma |
+| Plano base de cupom sem o cupom correspondente | 409 `cupom_play_divergente` (já existe) | Não confirma; estorno em 3 dias |
+
+O que vale é o que a Play informa, nunca o que o app declara.
+
+## 2. Período
+
+| Campo interno | Origem |
+| --- | --- |
+| `periodoAtualFim` | `expiryTime` do Google |
+| `periodoAtualInicio` | `max(startTime, expiryTime - 1 mês)`, ou seja, o início do ciclo vigente |
+| `testeTerminaEm` (no teste grátis) | `expiryTime` |
+
+Assim o início não fica preso à primeira compra depois de várias renovações.
+
+## 3. Estados da Play, status interno e acesso
+
+A API sempre reconsulta o estado oficial (subscriptionsv2) ao receber uma notificação; o tipo da notificação (RTDN) é só informativo. "Acesso offline" usa `temAcesso` e `validaAteDe` de `packages/shared/src/licenca.ts`; `OFFLINE_MAX_DIAS = 7` continua valendo.
+
+| `subscriptionState` | Status interno | RTDN típico | Acesso e licença |
+| --- | --- | --- | --- |
+| PENDING | inalterado | SUBSCRIPTION_PURCHASED (4), sem confirmação | Não libera. A confirmação responde 409 `compra_pendente`. |
+| ACTIVE com fase de teste grátis | `em_teste` | PURCHASED (4), RESTARTED (7) | Acesso. `validaAte` = fim do período + 7 dias. |
+| ACTIVE | `ativa` | PURCHASED (4), RENEWED (2), RECOVERED (1), RESTARTED (7) | Acesso. `validaAte` = fim do período + 7 dias. |
+| IN_GRACE_PERIOD | `inadimplente` | IN_GRACE_PERIOD (6) | Acesso mantido até 7 dias após `inadimplenteDesde`; `validaAte` = `inadimplenteDesde` + 7 dias; depois `avaliar` suspende. Sem retentativa interna: quem tenta cobrar de novo é o Google. |
+| ON_HOLD (suspensão de conta) | `suspensa` | ON_HOLD (5) | `temAcesso` falso, `validaAte` = agora. Sem novas vendas; vê, exporta e regulariza na Play. |
+| PAUSED | `suspensa` | PAUSED (10) | Igual a ON_HOLD. |
+| CANCELED | `cancelada`, `acessoAte` = `expiryTime` | CANCELED (3) | Acesso até o fim do período pago ou do teste; `validaAte` = `acessoAte`. |
+| EXPIRED (fim após cancelamento, revogação ou reembolso) | `cancelada`, `acessoAte` = `min(expiryTime, agora)` | EXPIRED (13), REVOKED (12) | Sem acesso. O app oferece reassinar ou ativar o Free. |
+
+Observações:
+
+- EXPIRED antes ia para `suspensa`, o que confundia fim de assinatura com dívida. Agora é `cancelada` sem acesso.
+- Voltar de CANCELED para ACTIVE (RESTARTED, 7) ou de ON_HOLD/IN_GRACE para ACTIVE (RECOVERED, 1) limpa `canceladaEm`, `inadimplenteDesde` e `acessoAte`.
+- Reembolso ou revogação (Console ou Google) gera REVOKED (12), depois EXPIRED (13): sem acesso imediato.
+- Notificações repetidas ou fora de ordem não mudam o resultado, porque o estado é sempre relido no Google (P0-05-D).
+
+## 4. Teste grátis
+
+- A elegibilidade na Play é decidida pelo Google: uma vez por conta Google e por produto, na oferta "novo cliente".
+- A regra interna "um teste por CPF/CNPJ e fingerprint de cartão" vale só no canal de cartão. No canal Play não há como aplicá-la sem recusar uma compra já feita.
+- Consequência: uma mesma pessoa pode obter outro teste usando outra conta Google. **Aceito pelo usuário em 08/12/2026 (CP 542):** no canal Play vale só a elegibilidade do Google.
+
+## 5. Upgrade e downgrade
+
+| Caminho | Como funciona na Play |
+| --- | --- |
+| Free para Pro | Nova compra na Play. |
+| Pro para Free | Cancelar na central de assinaturas da Play. O acesso Pro segue até `acessoAte`; depois a conta escolhe o Free. |
+| `mensal` para `mensal-vitalicio50` (ou o inverso) | Não suportado. O cupom só vale na contratação. |
+| Planos legados (essencial, negócio) | Não são vendidos pela Play. |
+
+A prorata interna (`calcularProrata`, `trocarPlano`) não se aplica ao canal Play.
+
+## 6. Cancelamento e reembolso
+
+- O cancelamento é feito na Play; o app leva o usuário à central de assinaturas.
+- Reembolso ou revogação pelo Console ou pelo Google: REVOKED, depois EXPIRED, sem acesso imediato.
+- O direito de arrependimento de 7 dias (CDC) é atendido pelo reembolso na Play. **Ponto para revisão jurídica.**
+
+## 7. Carência e suspensão de conta no Play Console
+
+| Configuração | Valor | Motivo |
+| --- | --- | --- |
+| Período de carência | **7 dias** | Igual a `CARENCIA_INADIMPLENCIA_DIAS` |
+| Suspensão de conta (account hold) | padrão do Google | Vira `suspensa` |
+| Pausa da assinatura | desativar, ou aceitar que PAUSED = `suspensa` | Evita estado sem regra comercial |
+
+Configuração **não verificada**: conferir no Console, pelo titular da conta.
+
+## 8. Licença offline
+
+Inalterada. `OFFLINE_MAX_DIAS = 7`. A licença emitida segue as regras de `licenca.ts` para o status mapeado (coluna "Acesso" da seção 3). Vencida a janela, o app exige conexão antes de abrir nova venda, sem interromper venda já iniciada nem apagar dados.
+
+## 9. Cobrança própria e assinatura Play (conferido no código)
+
+Hoje o job de cobranças (`processarCobrancas`, em `apps/api/src/servicos/cobranca.ts`) seleciona toda assinatura `em_teste`, `ativa` ou `inadimplente`, sem distinguir o canal. Para uma assinatura Play:
+
+- `confirmarCompraGooglePlay` grava `clienteRef = "play:<hash>"`. Ou seja, **não é "sem cartão"**: a trava `Assinatura com cobrança devida e sem cartão` não dispara.
+- Se `cobrancaDevida` indicar valor devido (Play `ativa` com `periodoAtualFim` já passado, ou `em_teste` com `testeTerminaEm` já passado, antes de a notificação chegar), o job chama `billing.cobrar`. No `MockBillingProvider` o `clienteRef` `play:...` não é token válido e a cobrança é **recusada** (`token_invalido`).
+- O job então grava uma fatura `recusada` e aplica `registrarCobrancaRecusada`: a assinatura vira `inadimplente` indevidamente, embora a Play tenha renovado ou esteja em dia.
+- Em `IN_GRACE_PERIOD`, o mapeamento antigo definia `proximaTentativaEm` = agora + 1 dia, e o job tentava uma "retentativa" própria. Corrigido no CP 541: `aplicarCompraPlay` deixa `proximaTentativaEm` nulo em todos os estados.
+- `inadimplenteDesde` registra quando a API soube da carência (confirmação ou RTDN), não o início exato da carência na Play. Com carência de 7 dias no Console, a suspensão local (`avaliar`) pode ocorrer um pouco depois da Play; a próxima RTDN (ON_HOLD) acerta o estado.
+- Limite do risco: o job só é agendado quando `BILLING_PROVIDER=mock` (`iniciarApi.ts`), e produção recusa `mock` (`configuracao.ts`). Com `google_play` o job não roda hoje. O risco aparece em ambiente de homologação/dev com `mock`, e voltaria se um gateway próprio (Asaas) for habilitado junto com a Play.
+
+Correção em **P0-05-E**: o job ignora assinaturas Play (por exemplo, pela existência de registro em `assinaturas_play` ou pelo prefixo `play:` do `clienteRef`). Fora do escopo do P0-05-A.
+
+## Pendências
+
+| Pendência | Responsável | Observação |
+| --- | --- | --- |
+| Revisar juridicamente o direito de arrependimento de 7 dias via reembolso na Play (seção 6) | Usuário / jurídico | |
+| Conferir no Console: carência de 7 dias, account hold padrão, pausa desativada (seção 7) | Titular da conta Play | Não verificado |
+| P0-05-B: compra e restauração no Android; troca do formulário de cartão mock no fluxo Play | Implementação | Compra pendente, cancelada pelo usuário, serviço indisponível |
+| P0-05-C: validação no backend, vínculo exclusivo à conta e confirmação no provedor | Implementação / homologação | O catálogo da seção 1 e os 409 `produto_play_desconhecido`, `plano_base_play_desconhecido` e `plano_play_divergente` já estão no código (CP 541); falta conferir o restante do item e homologar com a Play |
+| P0-05-D: RTDN autenticado, idempotente e tolerante a eventos fora de ordem | Implementação / homologação | A tabela da seção 3, com EXPIRED → `cancelada`, já está no código (CP 541); falta conferir a autenticação do endpoint e homologar |
+| P0-05-E: separar assinatura Play do job de cobranças próprias (seção 9) | Implementação | |
+| P0-05-F: textos, testes com contas de teste da Play e fluxo de atendimento para compra não refletida no acesso | Implementação | |

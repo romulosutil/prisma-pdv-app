@@ -314,7 +314,7 @@ describe('Google Play Billing e modo gratuito', () => {
     expect(rest.status).toBe(200);
     expect(rest.corpo.assinatura.acessoAte).not.toBeNull();
 
-    // Expiração/reembolso suspende recursos Pro, mas preserva leitura (pull) e exportação!
+    // Expiração/reembolso encerra o acesso Pro (cancelada, não suspensa: não há dívida), mas preserva leitura (pull) e exportação!
     verificador.compras.set(`br.com.pdv.mobile:${tokenPro}`, {
       subscriptionState: 'SUBSCRIPTION_STATE_EXPIRED',
       acknowledgementState: 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED',
@@ -334,7 +334,11 @@ describe('Google Play Billing e modo gratuito', () => {
         subscriptionNotification: { subscriptionId: 'prisma_pro_mensal', purchaseToken: tokenPro, notificationType: 12 },
       }),
     });
-    expect(rExp.corpo.estado).toBe('suspensa');
+    expect(rExp.corpo.estado).toBe('cancelada');
+    const aposExp = await injetar('GET', '/assinatura', { token: conta.token });
+    expect(aposExp.corpo.assinatura.status).toBe('cancelada');
+    expect(new Date(aposExp.corpo.assinatura.acessoAte).getTime()).toBeLessThanOrEqual(relogio.agora().getTime());
+    expect(new Date(aposExp.corpo.licenca.validaAte).getTime()).toBeLessThanOrEqual(relogio.agora().getTime());
 
     const pull = await injetar('GET', '/sync/pull?desde=0', { token: conta.token });
     expect(pull.status).toBe(200);
@@ -623,6 +627,85 @@ describe('Google Play Billing e modo gratuito', () => {
       const res = await confirmar(conta.token, 'tok-cupom-5', { codigoCupom: 'VITALICIO50' });
       expect(res.status).toBe(200);
       expect(res.corpo.assinatura.cupom).toBeNull();
+    });
+
+    it('productId diferente do produto esperado: 409, sem confirmar e sem registro da compra', async () => {
+      const conta = await criarContaLocal();
+      verificador.compras.set(`${PACOTE}:tok-prod-1`, { ...compraComPlano('mensal', 'GPA.6001'), productId: 'outro_produto' });
+      const res = await confirmar(conta.token, 'tok-prod-1');
+      expect(res.status).toBe(409);
+      expect(res.corpo.erro).toBe('produto_play_desconhecido');
+      expect(verificador.confirmacoes).toHaveLength(0);
+      expect(await banco.db.select().from(schema.assinaturasPlay)).toHaveLength(0);
+      expect((await injetar('GET', '/assinatura', { token: conta.token })).corpo.assinatura.planoId).not.toBe('pro');
+    });
+
+    it('plano base desconhecido: 409, sem confirmar e sem registro da compra', async () => {
+      const conta = await criarContaLocal();
+      verificador.compras.set(`${PACOTE}:tok-prod-2`, compraComPlano('anual-misterioso', 'GPA.6002'));
+      const res = await confirmar(conta.token, 'tok-prod-2');
+      expect(res.status).toBe(409);
+      expect(res.corpo.erro).toBe('plano_base_play_desconhecido');
+      expect(verificador.confirmacoes).toHaveLength(0);
+      expect(await banco.db.select().from(schema.assinaturasPlay)).toHaveLength(0);
+    });
+
+    it('planoId informado diferente do mapeado: 409 plano_play_divergente antes de confirmar', async () => {
+      const conta = await criarContaLocal();
+      verificador.compras.set(`${PACOTE}:tok-prod-3`, compraComPlano('mensal', 'GPA.6003'));
+      const res = await confirmar(conta.token, 'tok-prod-3', { planoId: 'free' });
+      expect(res.status).toBe(409);
+      expect(res.corpo.erro).toBe('plano_play_divergente');
+      expect(verificador.confirmacoes).toHaveLength(0);
+      expect(await banco.db.select().from(schema.assinaturasPlay)).toHaveLength(0);
+      expect((await confirmar(conta.token, 'tok-prod-3', { planoId: 'pro' })).status).toBe(200);
+    });
+
+    it('RTDN com EXPIRED (revogação) leva a cancelada sem acesso', async () => {
+      const conta = await criarContaLocal();
+      verificador.compras.set(`${PACOTE}:tok-prod-4`, compraComPlano('mensal', 'GPA.6004'));
+      expect((await confirmar(conta.token, 'tok-prod-4')).status).toBe(200);
+      verificador.compras.set(`${PACOTE}:tok-prod-4`, {
+        ...compraComPlano('mensal', 'GPA.6004'),
+        acknowledgementState: 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED',
+        subscriptionState: 'SUBSCRIPTION_STATE_EXPIRED',
+        autoRenewing: false,
+      });
+      const rtdn = await injetar('POST', '/webhooks/pdv-google-play?token=segredo-rtdn-play', {
+        corpo: envelopeRtdn({
+          packageName: PACOTE,
+          eventTimeMillis: 1000,
+          subscriptionNotification: { subscriptionId: 'prisma_pro_mensal', purchaseToken: 'tok-prod-4', notificationType: 12 },
+        }),
+      });
+      expect(rtdn.corpo.estado).toBe('cancelada');
+      const ass = await injetar('GET', '/assinatura', { token: conta.token });
+      expect(ass.corpo.assinatura.status).toBe('cancelada');
+      expect(ass.corpo.assinatura.inadimplenteDesde).toBeNull();
+      expect(new Date(ass.corpo.licenca.validaAte).getTime()).toBeLessThanOrEqual(relogio.agora().getTime());
+    });
+
+    it('RTDN de produto desconhecido não processa nem altera a assinatura', async () => {
+      const conta = await criarContaLocal();
+      verificador.compras.set(`${PACOTE}:tok-prod-5`, compraComPlano('mensal', 'GPA.6005'));
+      expect((await confirmar(conta.token, 'tok-prod-5')).status).toBe(200);
+      verificador.confirmacoes.length = 0;
+      verificador.compras.set(`${PACOTE}:tok-prod-5`, {
+        ...compraComPlano('mensal', 'GPA.6005'),
+        productId: 'outro_produto',
+        subscriptionState: 'SUBSCRIPTION_STATE_EXPIRED',
+      });
+      const rtdn = await injetar('POST', '/webhooks/pdv-google-play?token=segredo-rtdn-play', {
+        corpo: envelopeRtdn({
+          packageName: PACOTE,
+          eventTimeMillis: 1000,
+          subscriptionNotification: { subscriptionId: 'outro_produto', purchaseToken: 'tok-prod-5', notificationType: 12 },
+        }),
+      });
+      expect(rtdn.corpo.processado).toBe(false);
+      expect(rtdn.corpo.motivo).toBe('produto_desconhecido');
+      expect(verificador.confirmacoes).toHaveLength(0);
+      expect((await injetar('GET', '/assinatura', { token: conta.token })).corpo.assinatura.status).toBe('ativa');
     });
 
     it('RTDN sobre a compra com desconto mantém o cupom', async () => {

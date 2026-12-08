@@ -8,6 +8,8 @@ import type { RegistroCheckout } from '../src/dados/checkoutTipos';
 import { ArmazenamentoSqlite } from '../src/dados/sqlite/armazenamentoSqlite';
 import { CheckoutSqlite } from '../src/dados/sqlite/checkoutSqlite';
 import { conectarTransacoes } from '../src/dados/sqlite/conexao';
+import { RepositorioSyncSqlite } from '../src/dados/sqlite/syncSqlite';
+import { liberarDiferidos, paginaEnvelope, vazioSync } from '../src/dados/syncAplicacao';
 import type { BancoSqlite } from '../src/dados/sqlite/driver';
 import { sqliteBanco } from './sqliteBanco';
 
@@ -378,6 +380,215 @@ describe('CheckoutSqlite', () => {
       expect(await checkout.concluir()).toEqual(venda);
       expect(['vendas', 'itens_venda', 'pagamentos_venda', 'outbox'].map((t) => contagem(raw, t))).toEqual([1, 1, 2, 1]);
     } finally { raw.close(); }
+  });
+
+  describe('P0-01-E: venda concluída e outbox na mesma transação', () => {
+    const caixa = { id: id(7), lojaId: sessao.lojaId, aparelhoId: sessao.aparelhoId, operadorId: sessao.operadorId, abertura: { em: registro.criadaEm, trocoInicialCentavos: 0 }, fechamento: null, movimentos: [] };
+    const idParcela = id(70);
+    const rascunho: RegistroCheckout = { ...completo, caixaId: caixa.id, estado: { ...completo.estado,
+      itens: [{ ...completo.estado.itens[0]!, precoUnitarioCentavos: 1500 }, { chave: 'linha-2', produtoId: null, descricao: 'Avulso 2', precoUnitarioCentavos: 1000, quantidadeMilesimos: 1000, unidade: 'un', ean: null }],
+      parcelas: [{ ...completo.estado.parcelas[0]!, id: idParcela }, completo.estado.parcelas[1]!] } };
+    const json = (raw: DatabaseSync, sql: string) => JSON.parse((raw.prepare(sql).get() as { payload_json: string }).payload_json);
+    const ids = (raw: DatabaseSync, tabela: string) => (raw.prepare(`SELECT id FROM ${tabela} ORDER BY posicao`).all() as { id: string }[]).map((l) => l.id);
+
+    it('grava vínculos, ids e outbox de forma idêntica e é idempotente após reabrir o arquivo', async () => {
+      const dir = mkdtempSync(join(tmpdir(), 'checkout-p001e-'));
+      const caminho = join(dir, 'db.sqlite');
+      const legado = new Memoria();
+      let raw = new DatabaseSync(caminho);
+      try {
+        await legado.gravar('caixas', [caixa]);
+        const checkout = criar(raw, legado);
+        await checkout.salvar(rascunho);
+        const venda = await checkout.concluir();
+        raw.close(); raw = new DatabaseSync(caminho);
+
+        // a. contagens e vínculo com o caixa em todas as representações
+        expect(['vendas', 'itens_venda', 'pagamentos_venda', 'outbox'].map((t) => contagem(raw, t))).toEqual([1, 2, 2, 1]);
+        const coluna = (raw.prepare('SELECT id, caixa_id FROM vendas').get() as { id: string; caixa_id: string });
+        const persistida = json(raw, 'SELECT payload_json FROM vendas');
+        const mutacao = json(raw, 'SELECT payload_json FROM outbox');
+        expect(coluna).toEqual({ id: venda.id, caixa_id: caixa.id });
+        expect(persistida.caixaId).toBe(caixa.id);
+        expect(mutacao.dados.caixaId).toBe(caixa.id);
+
+        // b. ids de pagamentos e itens coincidem entre tabelas filhas, venda e outbox
+        const idsPagamentos = ids(raw, 'pagamentos_venda');
+        expect(idsPagamentos).toEqual(persistida.pagamentos.map((p: { id: string }) => p.id));
+        expect(idsPagamentos).toEqual(mutacao.dados.pagamentos.map((p: { id: string }) => p.id));
+        expect(idsPagamentos[0]).toBe(idParcela);
+        expect(idsPagamentos[1]).not.toBe(idParcela);
+        const idsItens = ids(raw, 'itens_venda');
+        expect(idsItens).toEqual(persistida.itens.map((i: { id: string }) => i.id));
+        expect(idsItens).toEqual(mutacao.dados.itens.map((i: { id: string }) => i.id));
+        const filhos = (raw.prepare('SELECT venda_id FROM pagamentos_venda UNION ALL SELECT venda_id FROM itens_venda').all() as { venda_id: string }[]);
+        expect(filhos.every((f) => f.venda_id === venda.id)).toBe(true);
+
+        // c. outbox.dados == venda persistida e a mutação nasce com o instante da venda
+        expect(mutacao.dados).toEqual(persistida);
+        expect(persistida).toEqual(venda);
+        expect(mutacao).toMatchObject({ entidade: 'venda', operacao: 'upsert' });
+        expect(mutacao.criadaEm).toBe(venda.criadaEm);
+
+        // d. retomada devolve a mesma venda sem duplicar linhas nem mutações
+        expect(await criar(raw, legado).concluir()).toEqual(venda);
+        expect(await criar(raw, legado).concluir()).toEqual(venda);
+        expect(['vendas', 'itens_venda', 'pagamentos_venda', 'outbox'].map((t) => contagem(raw, t))).toEqual([1, 2, 2, 1]);
+        expect(json(raw, 'SELECT payload_json FROM outbox')).toEqual(mutacao);
+        expect(ids(raw, 'pagamentos_venda')).toEqual(idsPagamentos);
+        expect(ids(raw, 'itens_venda')).toEqual(idsItens);
+      } finally { raw.close(); rmSync(dir, { recursive: true, force: true }); }
+    });
+
+    // Decisão "o pull não fecha": o fechamento remoto de um caixa com venda em andamento fica adiado no envelope
+    // (cursor avança) e só é aplicado depois que a venda é concluída e confirmada, em vez de a venda cair num caixa fechado.
+    describe('fechamento remoto com venda em andamento', () => {
+      const fechado = { ...caixa, fechamento: { em: '2026-10-28T13:00:00.000Z', esperadoCentavos: 0, contadoCentavos: 0 } };
+      const pagina = (cursor = '1') => ({ cursor, mudancas: [{ entidade: 'caixa' as const, operacao: 'upsert' as const, dados: fechado }] });
+      const montar = (raw: DatabaseSync, legado: Memoria, inicio = 20) => {
+        let proximo = inicio;
+        const novoId = () => id(proximo++);
+        const storage = new ArmazenamentoSqlite(async () => sqliteBanco(raw), legado);
+        return { storage, checkout: new CheckoutSqlite(storage, novoId), sync: new RepositorioSyncSqlite(storage, novoId, () => new Date(registro.criadaEm)) };
+      };
+      const diferidos = (raw: DatabaseSync) => JSON.parse((raw.prepare("SELECT valor_json FROM estado_local WHERE chave LIKE '%sync_v2%'").get() as { valor_json: string }).valor_json).diferidos as unknown[];
+
+      it('adia o fechamento, conclui a venda no caixa aberto e aplica o fechamento depois da confirmação', async () => {
+        const raw = new DatabaseSync(':memory:');
+        const legado = new Memoria();
+        try {
+          await legado.gravar('caixas', [caixa]);
+          const { storage, checkout, sync } = montar(raw, legado);
+          await checkout.salvar({ ...completo, caixaId: caixa.id });
+          // Caminho local continua bloqueado pelo rascunho em andamento.
+          await expect(storage.gravar('caixas', [fechado])).rejects.toThrow('Conclua a venda em andamento');
+          await sync.aplicarPagina(pagina('7'));
+          expect((await sync.estado()).cursor).toBe('7');
+          expect(await storage.obter('caixas')).toEqual([caixa]);
+          expect(diferidos(raw)).toHaveLength(1);
+          // finalizar com a venda ainda em andamento não libera o fechamento.
+          await sync.finalizar('2026-10-28T12:30:00.000Z');
+          expect(await storage.obter('caixas')).toEqual([caixa]);
+          const venda = await checkout.concluir();
+          expect(venda.caixaId).toBe(caixa.id);
+          expect(raw.prepare('SELECT caixa_id FROM vendas').get()).toMatchObject({ caixa_id: caixa.id });
+          expect(contagem(raw, 'outbox')).toBe(1);
+          expect(await storage.obter('caixas')).toEqual([caixa]);
+          // Com o fechamento adiado, venda nova no mesmo caixa é recusada e não grava rascunho; em outro caixa aberto segue permitida.
+          const nova: RegistroCheckout = { ...registro, vendaId: id(11), caixaId: caixa.id };
+          await checkout.salvar(null);
+          await expect(checkout.salvar(nova)).rejects.toThrow('Este caixa foi fechado em outro aparelho. Sincronize para atualizar antes de vender.');
+          expect(contagem(raw, 'rascunhos')).toBe(0);
+          const mutacoes = (await sync.estado()).entradas.map((x) => x.mutacao.id);
+          expect(mutacoes).toHaveLength(1);
+          await sync.confirmar(mutacoes);
+          expect(await storage.obter('caixas')).toEqual([fechado]);
+          await expect(checkout.salvar(nova)).rejects.toThrow('O caixa selecionado não está aberto.');
+          expect(contagem(raw, 'rascunhos')).toBe(0);
+          expect(diferidos(raw)).toEqual([]);
+          expect(contagem(raw, 'outbox')).toBe(0);
+          expect((await sync.estado()).cursor).toBe('7');
+        } finally { raw.close(); }
+      });
+
+      it('com fechamento adiado, rascunho novo em outro caixa aberto continua permitido', async () => {
+        const raw = new DatabaseSync(':memory:');
+        const legado = new Memoria();
+        try {
+          await legado.gravar('caixas', [caixa, { ...caixa, id: id(8) }]);
+          const { checkout, sync } = montar(raw, legado);
+          await checkout.salvar({ ...completo, caixaId: caixa.id });
+          await sync.aplicarPagina(pagina());
+          await checkout.concluir();
+          await checkout.salvar(null);
+          await checkout.salvar({ ...registro, vendaId: id(12), caixaId: id(8) });
+          expect(contagem(raw, 'rascunhos')).toBe(1);
+        } finally { raw.close(); }
+      });
+
+      it('sem venda em andamento aplica o fechamento remoto na hora', async () => {
+        const raw = new DatabaseSync(':memory:');
+        const legado = new Memoria();
+        try {
+          await legado.gravar('caixas', [caixa]);
+          const { storage, sync } = montar(raw, legado);
+          await sync.aplicarPagina(pagina());
+          expect(await storage.obter('caixas')).toEqual([fechado]);
+          expect(diferidos(raw)).toEqual([]);
+        } finally { raw.close(); }
+      });
+
+      it('rascunho vazio ou de outro caixa não bloqueia o fechamento remoto', async () => {
+        const vazio: RegistroCheckout = { ...registro, caixaId: caixa.id, estado: { ...registro.estado, itens: [], parcelas: [] } };
+        const outro: RegistroCheckout = { ...completo, caixaId: id(8) };
+        for (const r of [vazio, outro]) {
+          const raw = new DatabaseSync(':memory:');
+          const legado = new Memoria();
+          try {
+            await legado.gravar('caixas', [caixa, { ...caixa, id: id(8) }]);
+            const { storage, checkout, sync } = montar(raw, legado);
+            await checkout.salvar(r);
+            await sync.aplicarPagina(pagina());
+            expect(await storage.obter('caixas')).toEqual([fechado, { ...caixa, id: id(8) }]);
+            expect(diferidos(raw)).toEqual([]);
+          } finally { raw.close(); }
+        }
+      });
+
+      it('o adiamento sobrevive a fechar e reabrir o banco em arquivo e é liberado por finalizar após a venda', async () => {
+        const dir = mkdtempSync(join(tmpdir(), 'checkout-p001e-diferido-'));
+        const caminho = join(dir, 'db.sqlite');
+        const legado = new Memoria();
+        let raw = new DatabaseSync(caminho);
+        try {
+          await legado.gravar('caixas', [caixa]);
+          let t = montar(raw, legado);
+          await t.checkout.salvar({ ...completo, caixaId: caixa.id });
+          await t.sync.aplicarPagina(pagina());
+          raw.close(); raw = new DatabaseSync(caminho);
+          t = montar(raw, legado, 40);
+          expect(diferidos(raw)).toHaveLength(1);
+          expect(await t.storage.obter('caixas')).toEqual([caixa]);
+          const venda = await t.checkout.concluir();
+          expect(venda.caixaId).toBe(caixa.id);
+          expect(await t.storage.obter('caixas')).toEqual([caixa]);
+          raw.close(); raw = new DatabaseSync(caminho);
+          t = montar(raw, legado, 60);
+          await t.sync.finalizar('2026-10-28T12:30:00.000Z');
+          expect(await t.storage.obter('caixas')).toEqual([fechado]);
+          expect(diferidos(raw)).toEqual([]);
+          expect(contagem(raw, 'outbox')).toBe(1);
+        } finally { raw.close(); rmSync(dir, { recursive: true, force: true }); }
+      });
+
+      it('paginaEnvelope e liberarDiferidos: a mudança mais recente vence e o diferido só sai sem venda em andamento', () => {
+        const p = { contaId: sessao.contaId, lojaId: sessao.lojaId };
+        const e = vazioSync();
+        e.agregados.caixas = [caixa];
+        const bloqueio = new Set([caixa.id]);
+        const fecha = (contadoCentavos: number) => ({ cursor: String(contadoCentavos + 1), mudancas: [{ entidade: 'caixa' as const, operacao: 'upsert' as const, dados: { ...fechado, fechamento: { ...fechado.fechamento, contadoCentavos } } }] });
+        paginaEnvelope(e, fecha(1), p, bloqueio);
+        paginaEnvelope(e, fecha(5), p, bloqueio);
+        expect(e.diferidos).toHaveLength(1);
+        expect((e.diferidos[0]!.dados as any).fechamento.contadoCentavos).toBe(5);
+        expect((e.agregados.caixas[0] as any).fechamento).toBeNull();
+        liberarDiferidos(e, bloqueio);
+        expect(e.diferidos).toHaveLength(1);
+        // Sem o bloqueio, uma mudança nova descarta o diferido antigo e é aplicada.
+        paginaEnvelope(e, fecha(9), p);
+        expect(e.diferidos).toEqual([]);
+        expect((e.agregados.caixas[0] as any).fechamento.contadoCentavos).toBe(9);
+        expect(e.confirmados).toEqual(['caixa:' + caixa.id]);
+        // liberarDiferidos aplica o diferido assim que o bloqueio some.
+        const f = vazioSync();
+        f.agregados.caixas = [caixa];
+        paginaEnvelope(f, fecha(2), p, bloqueio);
+        liberarDiferidos(f);
+        expect(f.diferidos).toEqual([]);
+        expect((f.agregados.caixas[0] as any).fechamento.contadoCentavos).toBe(2);
+        expect(f.confirmados).toEqual(['caixa:' + caixa.id]);
+      });
+    });
   });
 
   it.each(['aparelhoId', 'operadorId'] as const)('recusa troca de %s durante a conclusão', async (campo) => {

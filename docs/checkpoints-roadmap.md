@@ -6233,3 +6233,58 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
 - **Plano e roadmap:** P0-01-D marcado `[x]` como concluído localmente, como no P0-01-C. AC-P0-01-1 e AC-P0-01-2 continuam abertos até o roteiro em Android com este artefato. No R3, avanço local anotado sem marcar o roteiro físico.
 - **Arquivos:** `apps/mobile/src/dados/{carrinhoDuravel,carrinho}.ts`, `apps/mobile/src/telas/vender/TelaVender.tsx`, `apps/mobile/test/{carrinhoDuravel,checkoutQuedaProcesso,vendaRecuperadaTela}.test.ts`, `apps/mobile/test/fixtures/{checkoutFilho,montarCheckout}.ts`, `docs/plano-implementacao-producao.md`, `docs/roadmap-app-completo.md` e este registro. Sem commit.
 - **Próximo passo:** P0-01-E (conferir se a venda concluída e sua mutação de saída já fecham o item localmente). Depois, roteiro Android de queda durante parcela e conclusão com o novo aviso, para fechar AC-P0-01-1/2/3.
+
+<a id="cp-533-p001e-venda-outbox"></a>
+
+## CP 533 — P0-01-E: venda concluída e outbox no mesmo commit, com vínculos de pagamentos e caixa provados
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** P0-01-E ([plano de produção](plano-implementacao-producao.md), linha 58). Continua o [CP 532](#cp-532-p001d-venda-recuperada).
+- **Situação encontrada:** a gravação já estava implementada. `CheckoutSqlite.concluir()` (`apps/mobile/src/dados/sqlite/checkoutSqlite.ts`) grava numa única transação a venda (coluna `caixa_id` e JSON), `itens_venda`, `pagamentos_venda`, a mutação `venda/upsert` na outbox e o marcador `concluidaId` do rascunho. "Mutação de saída" é a mutação da outbox; a baixa de estoque é feita pelo servidor ao receber a venda (`apps/api/src/servicos/estoque.ts`, `baixarVenda`). O bloqueio anotado no relatório de execução (esperar o `caixaId` do P0-04-D) já tinha caído. Faltava a prova reunida dos vínculos.
+- **Construído:** só testes, em `apps/mobile/test/checkoutSqlite.test.ts`, no bloco `P0-01-E: venda concluída e outbox na mesma transação`. Nenhum código de produção mudou.
+  - **Vínculos, IDs e retomada:** banco SQLite em arquivo, reaberto depois da conclusão. Caixa aberto vinculado, 2 itens e 2 parcelas; a primeira parcela já tinha ID no rascunho.
+    - Ficam 1 venda, 2 itens, 2 pagamentos e 1 outbox.
+    - `caixa_id` é o mesmo na coluna, no JSON da venda e na outbox.
+    - Os IDs de pagamentos e itens são iguais nas tabelas filhas, na venda e na outbox, e a parcela recebida antes mantém o próprio ID.
+    - A outbox leva a venda inteira gravada, com o mesmo instante.
+    - Duas retomadas devolvem a mesma venda, sem linha nem mutação a mais.
+  - **Caso de borda documentado:** um teste mostra o comportamento atual quando o caixa é fechado por pull, em outro aparelho, enquanto há venda em andamento nele. O fechamento local é recusado (`financeiro.ts`, bloqueio de rascunho), mas o caminho remoto (`escreverFinanceiro` com `remoto=true`, chamado em `syncSqlite.ts`) não passa por esse bloqueio, e `concluir()` não relê o caixa. A venda é gravada no caixa já fechado. No servidor (`apps/api/src/servicos/sync.ts`, validação de `caixaId`), ela é aceita se o rascunho nasceu antes do fechamento e o caixa não está reservado; senão volta `caixa_invalido` e a mutação fica parada na outbox. Nos dois casos o esperado do fechamento já não bate com as vendas do caixa.
+- **Atomicidade (evidência já existente):** `reverte falha na fronteira de escrita 1..6` e `reverte falha antes do COMMIT` no mesmo arquivo; queda real do processo em `checkoutQuedaProcesso.test.ts` ([CP 532](#cp-532-p001d-venda-recuperada)).
+- **Validação local:** `checkoutSqlite.test.ts` com 26 testes PASS (24 antes), executado pelo trabalhador; `tsc --noEmit` do mobile sem erros. Lote repetido pelo supervisor (`checkoutSqlite`, `checkoutQuedaProcesso`, `pilotoDurabilidade`, `fase1Dominio`): 4 arquivos, 47 testes PASS. Suíte completa não executada nesta etapa.
+- **Limitações:** banco `node:sqlite` no Windows, não `expo-sqlite`; sem Android. O caso do caixa fechado remotamente não foi corrigido, porque a correção depende de decisão de produto: recusar a conclusão prende uma venda com dinheiro recebido, já que o rascunho com parcela não pode trocar de caixa nem ser descartado.
+- **Plano e roadmap:** P0-01-E marcado `[x]` como concluído localmente, com o caso de borda anotado como pendência. AC-P0-01-1/2/3 continuam abertos até o roteiro em Android.
+- **Arquivos:** `apps/mobile/test/checkoutSqlite.test.ts`, `docs/plano-implementacao-producao.md`, `docs/roadmap-app-completo.md` e este registro. Sem commit.
+- **Próximo passo:** decidir o tratamento da venda em andamento num caixa fechado em outro aparelho. Depois, roteiro Android de queda durante parcela e conclusão para fechar AC-P0-01-1/2/3.
+
+<a id="cp-534-pull-nao-fecha-caixa-com-venda"></a>
+
+## CP 534 — O pull não fecha caixa com venda em andamento
+
+- **Data:** 08/12/2026, America/Sao_Paulo.
+- **Etapa:** pendência do P0-01-E ([CP 533](#cp-533-p001e-venda-outbox)); vínculo venda–caixa conforme P0-04-E. Decisão do usuário em 08/12/2026: "Pull não fecha".
+- **Problema:** quando outro aparelho fechava o caixa e o fechamento chegava por pull com uma venda em andamento nele, o app aplicava o fechamento, e a venda era gravada depois num caixa já fechado. O fechamento local já era recusado nesse caso; o remoto não.
+- **Construído (apps/mobile/src/dados):**
+  - `syncAplicacao.ts`: o fechamento remoto de um caixa aberto aqui, com venda em andamento nele, vai para `diferidos` em vez de ser aplicado. O cursor do pull avança normalmente. Mudanças remotas seguintes do mesmo caixa substituem a adiada, e a mais recente vence. A função nova `liberarDiferidos` aplica o que não está mais preso pela outbox nem por venda em andamento. `confirmarEnvelope` passou a usá-la.
+  - `sqlite/syncSqlite.ts`: cada transação de sync lê os rascunhos da partição e monta o conjunto de caixas com venda em andamento (rascunho não concluído com itens ou parcelas). O conjunto é usado no pull, na confirmação do envio e no `finalizar`, que também libera os adiados. Rascunho ilegível gera `ErroArmazenamento('leitura_invalida')`.
+  - `sqlite/checkoutSqlite.ts`: não é possível começar venda nova num caixa com fechamento remoto adiado. A mensagem é "Este caixa foi fechado em outro aparelho. Sincronize para atualizar antes de vender." Assim o adiamento termina com a venda em andamento e não se prolonga com vendas seguintes. A venda em andamento continua podendo ser alterada e concluída.
+  - `syncNavegador.ts`: o adaptador demonstrativo do navegador não adia (não tem acesso ao rascunho) e libera os adiados em `finalizar`. Ficou anotado em comentário.
+- **Validação local:** em `apps/mobile/test/checkoutSqlite.test.ts`, o teste que documentava o comportamento antigo foi substituído pelo bloco `fechamento remoto com venda em andamento`, que passa pelo caminho real (`RepositorioSyncSqlite.aplicarPagina`). Ele cobre:
+  - o caixa continua aberto e o cursor avança;
+  - `finalizar` não libera enquanto a venda está em andamento;
+  - a venda é gravada no caixa aberto, e o fechamento é aplicado depois de `confirmar`;
+  - venda nova no caixa é recusada enquanto o fechamento está adiado, e depois da liberação a recusa vem da checagem de caixa fechado;
+  - outro caixa aberto continua aceitando venda;
+  - sem venda em andamento, o fechamento entra na hora;
+  - rascunho vazio e rascunho de outro caixa não bloqueiam;
+  - o adiamento sobrevive a fechar e reabrir o banco em arquivo;
+  - há testes unitários de `paginaEnvelope`/`liberarDiferidos`.
+  
+  Lote repetido pelo supervisor (`checkoutSqlite`, `syncPersistencia`, `syncIntegracao`, `pilotoDurabilidade`, `pilotoAtualizacao`, `syncNavegador`, `carrinhoDuravel`, `checkoutQuedaProcesso`, `fase1Dominio`, `vendaRecuperadaTela`, `erroArmazenamento`): 11 arquivos, 105 testes PASS. `tsc --noEmit` do mobile sem erros, executado pelo trabalhador. Suíte completa não executada.
+- **Limitações:**
+  - Só protege o estado local. Se o caixa foi fechado em outro aparelho e a venda foi concluída aqui antes de o pull chegar (offline, por exemplo), a venda continua vinculada ao caixa fechado. O servidor aceita essa venda quando ela começou antes do fechamento e o caixa não está reservado (`apps/api/src/servicos/sync.ts`, validação de `caixaId`); nesse caso o esperado do fechamento não inclui a venda. A API não foi alterada.
+  - Entre a conclusão e o próximo ciclo de sync, o caixa ainda aparece aberto aqui. Se o operador tentar fechá-lo localmente nesse intervalo, o fechamento local vai para a outbox e pode ser recusado pelo servidor.
+  - A mensagem de recusa chega pela mesma propagação de erro de `CarrinhoDuravel`, mas não foi vista em tela nem em Android.
+  - Adaptador do navegador sem adiamento.
+- **Plano e roadmap:** a pendência do P0-01-E foi atualizada no plano; o item continua `[x]` concluído localmente. AC-P0-01-1/2/3 seguem abertos até o roteiro Android.
+- **Arquivos:** `apps/mobile/src/dados/{syncAplicacao,syncNavegador}.ts`, `apps/mobile/src/dados/sqlite/{syncSqlite,checkoutSqlite}.ts`, `apps/mobile/test/checkoutSqlite.test.ts`, `docs/plano-implementacao-producao.md`, `docs/roadmap-app-completo.md` e este registro. Sem commit.
+- **Próximo passo:** decidir se o servidor deve tratar a venda que chega para um caixa já fechado (por exemplo, registrar como ajuste posterior ao fechamento, conforme P0-04-E). Depois, roteiro Android de queda durante parcela e conclusão para fechar AC-P0-01-1/2/3.

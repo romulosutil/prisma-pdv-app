@@ -95,6 +95,14 @@ export class CheckoutSqlite implements PersistenciaCheckout {
       if (!anterior && novo?.caixaId) {
         const caixas = await lerFinanceiro(tx, 'caixas', p) as import('@pdv/shared').Caixa[];
         if (!caixas.some((c) => c.id === novo.caixaId && c.fechamento === null)) throw new Error('O caixa selecionado não está aberto.');
+        // Fechamento remoto adiado pelo pull (venda anterior em andamento): não abre venda nova num caixa que já foi fechado em outro aparelho.
+        const meta = await tx.getFirstAsync<{ valor_json: string }>('SELECT valor_json FROM estado_local WHERE chave = ?', JSON.stringify(['sync_v2', p.contaId, lojaLocal(p)]));
+        if (meta) {
+          let diferidos: unknown;
+          try { diferidos = (JSON.parse(meta.valor_json) as { diferidos?: unknown } | null)?.diferidos; } catch { throw new ErroArmazenamento('leitura_invalida', 'Metadados de sincronização inválidos. Preserve o banco para recuperação.'); }
+          if (!Array.isArray(diferidos)) throw new ErroArmazenamento('leitura_invalida', 'Metadados de sincronização inválidos. Preserve o banco para recuperação.');
+          if (diferidos.some((d: any) => d?.entidade === 'caixa' && d.operacao === 'upsert' && d.dados?.id === novo.caixaId && d.dados.fechamento != null)) throw new Error('Este caixa foi fechado em outro aparelho. Sincronize para atualizar antes de vender.');
+        }
       }
       if (anterior?.estado.concluidaId && !novo) await vendaConcluida(tx, p, anterior);
       if (anterior?.estado.concluidaId && novo) throw new Error('Checkout concluído não pode ser alterado.');

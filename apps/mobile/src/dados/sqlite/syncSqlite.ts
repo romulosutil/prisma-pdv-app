@@ -1,12 +1,13 @@
 import { MutacaoSchema, type SyncPullRes } from '@pdv/shared';
-import { confirmarEnvelope, paginaEnvelope, prepararEnvelope, validarEnvelope, vazioSync, visibilidadeEnvelope, type EnvelopeSync } from '../syncAplicacao';
+import { ErroArmazenamento } from '../erros';
+import { confirmarEnvelope, liberarDiferidos, paginaEnvelope, prepararEnvelope, validarEnvelope, vazioSync, visibilidadeEnvelope, type EnvelopeSync } from '../syncAplicacao';
 import type { EstadoRepositorioSync, RepositorioSync } from '../syncTipos';
 import { escreverFinanceiro, lerFinanceiro, lojaLocal, type ParticaoLocal } from './financeiro';
 import type { ArmazenamentoSqlite } from './armazenamentoSqlite';
 
 export class RepositorioSyncSqlite implements RepositorioSync {
   constructor(private readonly armazenamento: ArmazenamentoSqlite, private readonly novoId: () => string, private readonly agora: () => Date) {}
-  private async executar<T>(f: (e: EnvelopeSync, p: ParticaoLocal) => T): Promise<T> {
+  private async executar<T>(f: (e: EnvelopeSync, p: ParticaoLocal, caixasComVenda: ReadonlySet<string>) => T): Promise<T> {
     let resultado!: T;
     await this.armazenamento.transacao(async (tx, p) => {
       const metaChave = JSON.stringify(['sync_v2', p.contaId, lojaLocal(p)]);
@@ -24,7 +25,15 @@ export class RepositorioSyncSqlite implements RepositorioSync {
       const metadados = new Map(e.entradas.map((x) => [x.mutacao.id, x]));
       e.entradas = linhas.map((l) => { const mutacao = MutacaoSchema.parse(JSON.parse(l.payload_json)); if (mutacao.id !== l.id) throw new Error('Outbox inválida.'); return { tentativas: 0, proximaTentativaEm: null, motivo: null, bloqueada: false, ...metadados.get(l.id), mutacao }; });
       validarEnvelope(e, p);
-      resultado = f(e, p);
+      // Caixas com venda em andamento (rascunho não concluído com itens ou parcelas): o pull não os fecha enquanto durar a venda.
+      const caixasComVenda = new Set<string>();
+      for (const linha of await tx.getAllAsync<{ payload_json: string }>('SELECT payload_json FROM rascunhos WHERE conta_id = ? AND loja_id = ?', p.contaId, lojaLocal(p))) {
+        let r: { caixaId?: unknown; estado?: { concluidaId?: unknown; itens?: unknown[]; parcelas?: unknown[] } };
+        try { r = JSON.parse(linha.payload_json); } catch { throw new ErroArmazenamento('leitura_invalida', 'Checkout inválido. Preserve o banco para recuperação.'); }
+        if (!r?.estado || !Array.isArray(r.estado.itens) || !Array.isArray(r.estado.parcelas)) throw new ErroArmazenamento('leitura_invalida', 'Checkout inválido. Preserve o banco para recuperação.');
+        if (typeof r.caixaId === 'string' && !r.estado.concluidaId && (r.estado.itens.length || r.estado.parcelas.length)) caixasComVenda.add(r.caixaId);
+      }
+      resultado = f(e, p, caixasComVenda);
       validarEnvelope(e, p);
       if (JSON.stringify(e.agregados) !== antes) {
         // Páginas e redução de visibilidade podem retirar pai/filhos no mesmo commit.
@@ -46,11 +55,11 @@ export class RepositorioSyncSqlite implements RepositorioSync {
     if (!conta?.identidade && !conta?.sessao) return { entradas: [], cursor: '0', ultimaSincronizacaoEm: null };
     return this.executar((e) => ({ entradas: e.entradas, cursor: e.cursor, ultimaSincronizacaoEm: e.ultimaSincronizacaoEm }));
   }
-  confirmar(ids: readonly string[]): Promise<void> { return this.executar((e) => confirmarEnvelope(e, ids)); }
+  confirmar(ids: readonly string[]): Promise<void> { return this.executar((e, _p, caixasComVenda) => confirmarEnvelope(e, ids, caixasComVenda)); }
   adiar(ids: readonly string[], motivo: string, proximaTentativaEm: string): Promise<void> { return this.executar((e) => { for (const x of e.entradas) if (ids.includes(x.mutacao.id)) { x.tentativas++; x.motivo = motivo; x.proximaTentativaEm = proximaTentativaEm; } }); }
   rejeitar(rejeitadas: readonly { id: string; motivo: string }[]): Promise<void> { return this.executar((e) => { for (const x of e.entradas) { const r = rejeitadas.find((r) => r.id === x.mutacao.id); if (r) { x.tentativas++; x.motivo = r.motivo; x.bloqueada = true; x.proximaTentativaEm = null; } } }); }
-  aplicarPagina(p: SyncPullRes): Promise<void> { return this.executar((e, particao) => paginaEnvelope(e, p, particao)); }
-  finalizar(em: string): Promise<void> { return this.executar((e) => { e.ultimaSincronizacaoEm = em; }); }
+  aplicarPagina(p: SyncPullRes): Promise<void> { return this.executar((e, particao, caixasComVenda) => paginaEnvelope(e, p, particao, caixasComVenda)); }
+  finalizar(em: string): Promise<void> { return this.executar((e, _p, caixasComVenda) => { liberarDiferidos(e, caixasComVenda); e.ultimaSincronizacaoEm = em; }); }
   atualizarVisibilidade(operadorId: string | null): Promise<void> { return this.executar(e => visibilidadeEnvelope(e, operadorId)); }
   retentarRejeitadas(): Promise<void> { return this.executar((e) => { for (const x of e.entradas) if (x.bloqueada) { x.bloqueada = false; x.motivo = null; x.tentativas = 0; x.proximaTentativaEm = null; } }); }
   exportar(): Promise<string> { return this.executar((e) => JSON.stringify({ entradas: e.entradas, cursor: e.cursor, ultimaSincronizacaoEm: e.ultimaSincronizacaoEm })); }

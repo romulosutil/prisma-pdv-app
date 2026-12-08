@@ -2,7 +2,7 @@ import type { SyncPullRes } from '@pdv/shared';
 import type { Armazenamento } from './armazenamento';
 import { ArmazenamentoEscopo } from './armazenamentoEscopo';
 import { escopoDoPerfil, perfilFinanceiro, type IdentidadeLocal } from './estadoConta';
-import { alterar, confirmarEnvelope, paginaEnvelope, prepararEnvelope, validarEnvelope, vazioSync, visibilidadeEnvelope, type EnvelopeSync } from './syncAplicacao';
+import { alterar, confirmarEnvelope, liberarDiferidos, paginaEnvelope, prepararEnvelope, validarEnvelope, vazioSync, visibilidadeEnvelope, type EnvelopeSync } from './syncAplicacao';
 import type { EstadoRepositorioSync, RepositorioSync } from './syncTipos';
 import { ehFinanceira, type ParticaoLocal } from './sqlite/financeiro';
 
@@ -46,8 +46,9 @@ export class ArmazenamentoSyncNavegador implements Armazenamento, RepositorioSyn
   confirmar(ids: readonly string[]): Promise<void> { return this.executar((e) => confirmarEnvelope(e, ids)); }
   adiar(ids: readonly string[], motivo: string, proximaTentativaEm: string): Promise<void> { return this.executar((e) => { for (const x of e.entradas) if (ids.includes(x.mutacao.id)) { x.tentativas++; x.motivo = motivo; x.proximaTentativaEm = proximaTentativaEm; } }); }
   rejeitar(rejeitadas: readonly { id: string; motivo: string }[]): Promise<void> { return this.executar((e) => { for (const x of e.entradas) { const r = rejeitadas.find((r) => r.id === x.mutacao.id); if (r) { x.tentativas++; x.motivo = r.motivo; x.bloqueada = true; x.proximaTentativaEm = null; } } }); }
+  // Adaptador demonstrativo: não consulta o rascunho de checkout (chave privada de CheckoutNavegador), então não adia o fechamento remoto.
   aplicarPagina(p: SyncPullRes): Promise<void> { return this.executar((e, particao) => paginaEnvelope(e, p, particao)); }
-  finalizar(em: string): Promise<void> { return this.executar((e) => { e.ultimaSincronizacaoEm = em; }); }
+  finalizar(em: string): Promise<void> { return this.executar((e) => { liberarDiferidos(e); e.ultimaSincronizacaoEm = em; }); }
   atualizarVisibilidade(operadorId: string | null): Promise<void> { return this.executar(e => visibilidadeEnvelope(e, operadorId)); }
   retentarRejeitadas(): Promise<void> { return this.executar((e) => { for (const x of e.entradas) if (x.bloqueada) { x.bloqueada = false; x.motivo = null; x.tentativas = 0; x.proximaTentativaEm = null; } }); }
   exportar(): Promise<string> { return this.executar((e) => JSON.stringify({ entradas: e.entradas, cursor: e.cursor, ultimaSincronizacaoEm: e.ultimaSincronizacaoEm }), false); }

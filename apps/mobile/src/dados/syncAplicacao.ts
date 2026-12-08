@@ -57,22 +57,34 @@ function aplicar(e: EnvelopeSync, m: Mudanca): void {
   if (m.operacao === 'delete') { if (i >= 0) itens.splice(i, 1); }
   else if (i >= 0) itens[i] = m.dados; else itens.push(m.dados);
 }
-export function paginaEnvelope(e: EnvelopeSync, pagina: SyncPullRes, p: ParticaoLocal): void {
+const sombreada = (e: EnvelopeSync, m: Mudanca) => e.entradas.some((x) => identidade(x.mutacao) === identidade(m));
+/** Fechamento remoto de caixa ainda aberto aqui, com venda em andamento nele: o pull não fecha, a mudança fica adiada. */
+function bloqueadaPorVenda(e: EnvelopeSync, m: Mudanca, caixasComVenda?: ReadonlySet<string>): boolean {
+  if (!caixasComVenda?.size || m.entidade !== 'caixa' || m.operacao !== 'upsert' || m.dados.fechamento == null || !caixasComVenda.has(m.dados.id)) return false;
+  return (e.agregados.caixas as any[]).some((c) => c.id === m.dados.id && !c.fechamento);
+}
+export function paginaEnvelope(e: EnvelopeSync, pagina: SyncPullRes, p: ParticaoLocal, caixasComVenda?: ReadonlySet<string>): void {
   const paginaValidada = SyncPullResSchema.parse(pagina);
   if (!/^\d+$/.test(paginaValidada.cursor) || BigInt(paginaValidada.cursor) < BigInt(e.cursor)) throw new Error('Cursor regressivo ou inválido.');
   for (const m of paginaValidada.mudancas) {
     if (m.operacao === 'upsert' && m.dados.lojaId !== p.lojaId) throw new Error('Partição remota inválida.');
     const k = identidade(m);
-    if (e.entradas.some((x) => identidade(x.mutacao) === k)) { e.diferidos = e.diferidos.filter((d) => identidade(d) !== k); e.diferidos.push(m); }
-    else { aplicar(e, m); if (!e.confirmados.includes(k)) e.confirmados.push(k); }
+    const anterior = e.diferidos.find((d) => identidade(d) === k);
+    // A mudança mais recente vence: um diferido por bloqueio de venda arrasta as seguintes da mesma identidade; os demais são descartados.
+    if (sombreada(e, m) || bloqueadaPorVenda(e, m, caixasComVenda) || (anterior && bloqueadaPorVenda(e, anterior, caixasComVenda))) { e.diferidos = e.diferidos.filter((d) => identidade(d) !== k); e.diferidos.push(m); }
+    else { if (anterior) e.diferidos = e.diferidos.filter((d) => d !== anterior); aplicar(e, m); if (!e.confirmados.includes(k)) e.confirmados.push(k); }
   }
   e.cursor = paginaValidada.cursor;
 }
-export function confirmarEnvelope(e: EnvelopeSync, ids: readonly string[]): void {
+/** Aplica os diferidos que não têm mais mutação local pendente nem venda em andamento no caixa. */
+export function liberarDiferidos(e: EnvelopeSync, caixasComVenda?: ReadonlySet<string>): void {
+  const aplicarAgora = e.diferidos.filter((d) => !sombreada(e, d) && !bloqueadaPorVenda(e, d, caixasComVenda));
+  for (const m of aplicarAgora) { aplicar(e, m); const k = identidade(m); if (!e.confirmados.includes(k)) e.confirmados.push(k); }
+  e.diferidos = e.diferidos.filter((d) => !aplicarAgora.includes(d));
+}
+export function confirmarEnvelope(e: EnvelopeSync, ids: readonly string[], caixasComVenda?: ReadonlySet<string>): void {
   const removidos = e.entradas.filter((x) => ids.includes(x.mutacao.id));
   e.entradas = e.entradas.filter((x) => !ids.includes(x.mutacao.id));
   for (const x of removidos) { const k = identidade(x.mutacao); if (!e.confirmados.includes(k)) e.confirmados.push(k); }
-  const aplicarAgora = e.diferidos.filter((d) => !e.entradas.some((x) => identidade(x.mutacao) === identidade(d)));
-  for (const m of aplicarAgora) aplicar(e, m);
-  e.diferidos = e.diferidos.filter((d) => !aplicarAgora.includes(d));
+  liberarDiferidos(e, caixasComVenda);
 }

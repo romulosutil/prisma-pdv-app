@@ -1,7 +1,8 @@
-const { resolverAmbiente } = require('./config/ambiente');
+const { resolverAmbiente, verificarVariaveisPublicas } = require('./config/ambiente');
 const { build } = require('./eas.json');
 
 module.exports = ({ config }) => {
+  verificarVariaveisPublicas(process.env);
   const ambiente = resolverAmbiente({
     ambiente: process.env.EXPO_PUBLIC_AMBIENTE,
     urlApi: process.env.EXPO_PUBLIC_API_URL,

@@ -1,6 +1,6 @@
 import { expect, it, vi, afterEach } from 'vitest';
 import { createRequire } from 'node:module';
-import { resolverAmbiente } from '../config/ambiente';
+import { resolverAmbiente, verificarVariaveisPublicas } from '../config/ambiente';
 import { Dados } from '@/dados/dados';
 import { ArmazenamentoMemoria } from './ambiente';
 import { gerarId } from '@pdv/shared';
@@ -56,6 +56,35 @@ it('usa o pacote da Play apenas no ensaio local contra a API de homologação', 
   expect(() => configurarExpo({ config: expo })).toThrow('API de homologação');
   vi.stubEnv('EXPO_PUBLIC_AMBIENTE', 'producao');
   expect(() => configurarExpo({ config: expo })).toThrow('API de homologação');
+});
+
+it('aceita somente as três variáveis públicas permitidas', () => {
+  expect(() => verificarVariaveisPublicas({})).not.toThrow();
+  expect(() => verificarVariaveisPublicas({
+    EXPO_PUBLIC_AMBIENTE: 'homologacao',
+    EXPO_PUBLIC_API_URL: 'https://api.example.com',
+    EXPO_PUBLIC_FERRAMENTAS_TESTE: '0',
+  })).not.toThrow();
+});
+
+it('falha com o nome, sem o valor, quando há EXPO_PUBLIC_* extra definida', () => {
+  const valorSecreto = 'sk_live_segredo_nao_pode_vazar';
+  let erro: Error | undefined;
+  try {
+    verificarVariaveisPublicas({ EXPO_PUBLIC_AMBIENTE: 'demo', EXPO_PUBLIC_CHAVE_SECRETA: valorSecreto });
+  } catch (e) {
+    erro = e as Error;
+  }
+  expect(erro).toBeInstanceOf(Error);
+  expect(erro?.message).toContain('EXPO_PUBLIC_CHAVE_SECRETA');
+  expect(erro?.message).toContain('Variáveis públicas não permitidas');
+  expect(erro?.message).not.toContain(valorSecreto);
+  expect(erro?.message).not.toContain('EXPO_PUBLIC_AMBIENTE');
+});
+
+it('ignora EXPO_PUBLIC_* extra com valor undefined e variáveis sem o prefixo', () => {
+  expect(() => verificarVariaveisPublicas({ EXPO_PUBLIC_EXTRA: undefined, OUTRO_SEGREDO: 'x', API_KEY: 'y' })).not.toThrow();
+  expect(() => verificarVariaveisPublicas({ PUBLIC_EXTRA: 'x', EXPO_PRIVADO: 'y' })).not.toThrow();
 });
 
 it('falha de rede no cadastro conectado preserva HTTP e não cria conta ou semente demo', async () => {

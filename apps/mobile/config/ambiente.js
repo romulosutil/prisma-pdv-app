@@ -17,4 +17,17 @@ function resolverAmbiente({ ambiente, urlApi, ferramentasTeste, desenvolvimento 
   if (ferramentasTeste) throw new Error('Ferramentas de teste não são permitidas em perfis conectados.');
   return { ambiente: nome, modo: 'http', urlApi: destino.origin };
 }
-module.exports = { resolverAmbiente };
+
+/** Únicas variáveis EXPO_PUBLIC_* que o app lê. Tudo com esse prefixo vai para o bundle público. */
+const VARIAVEIS_PUBLICAS_PERMITIDAS = ['EXPO_PUBLIC_AMBIENTE', 'EXPO_PUBLIC_API_URL', 'EXPO_PUBLIC_FERRAMENTAS_TESTE'];
+
+function verificarVariaveisPublicas(env) {
+  const proibidas = Object.keys(env).filter(
+    (chave) => chave.startsWith('EXPO_PUBLIC_') && env[chave] !== undefined && !VARIAVEIS_PUBLICAS_PERMITIDAS.includes(chave),
+  );
+  if (proibidas.length > 0) {
+    throw new Error(`Variáveis públicas não permitidas (vão para o bundle do app): ${proibidas.join(', ')}. Segredos não podem usar o prefixo EXPO_PUBLIC_.`);
+  }
+}
+
+module.exports = { resolverAmbiente, verificarVariaveisPublicas };

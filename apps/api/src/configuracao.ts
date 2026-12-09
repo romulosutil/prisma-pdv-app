@@ -1,3 +1,4 @@
+import { createPrivateKey } from 'node:crypto';
 import {
   GOOGLE_PLAY_PACOTE_PADRAO,
   GOOGLE_PLAY_SKU_PRO_PADRAO,
@@ -199,8 +200,20 @@ export function lerConfiguracaoGooglePlay(env: NodeJS.ProcessEnv): ConfiguracaoG
   const skuProMensal = env.PDV_PLAY_SKU_PRO?.trim() || GOOGLE_PLAY_SKU_PRO_PADRAO;
   const webhookToken = env.PDV_PLAY_WEBHOOK_TOKEN?.trim() || null;
 
+  if (webhookToken !== null && /\s/.test(webhookToken)) {
+    throw new Error('PDV_PLAY_WEBHOOK_TOKEN não pode conter espaços em branco.');
+  }
+
   let credencial: CredencialContaServicoGoogle | null = null;
   const jsonBruto = env.PDV_PLAY_SERVICE_ACCOUNT_JSON?.trim();
+  const emailPar = env.PDV_PLAY_SERVICE_ACCOUNT_EMAIL?.trim();
+  const chavePar = env.PDV_PLAY_PRIVATE_KEY?.trim();
+  if (jsonBruto && (emailPar || chavePar)) {
+    throw new Error('PDV_PLAY_SERVICE_ACCOUNT_JSON não pode ser definida junto com PDV_PLAY_SERVICE_ACCOUNT_EMAIL e PDV_PLAY_PRIVATE_KEY.');
+  }
+  if (!jsonBruto && Boolean(emailPar) !== Boolean(chavePar)) {
+    throw new Error('PDV_PLAY_SERVICE_ACCOUNT_EMAIL e PDV_PLAY_PRIVATE_KEY devem ser definidas juntas.');
+  }
   if (jsonBruto) {
     let parsed: { client_email?: unknown; private_key?: unknown };
     try {
@@ -213,14 +226,57 @@ export function lerConfiguracaoGooglePlay(env: NodeJS.ProcessEnv): ConfiguracaoG
     }
     credencial = { clientEmail: parsed.client_email, privateKey: parsed.private_key.replace(/\\n/g, '\n') };
   } else {
-    const email = env.PDV_PLAY_SERVICE_ACCOUNT_EMAIL?.trim();
-    const key = env.PDV_PLAY_PRIVATE_KEY?.trim();
-    if (email && key) {
-      credencial = { clientEmail: email, privateKey: key.replace(/\\n/g, '\n') };
+    if (emailPar && chavePar) {
+      credencial = { clientEmail: emailPar, privateKey: chavePar.replace(/\\n/g, '\n') };
     }
   }
 
   return { packageName, skuProMensal, webhookToken, credencial };
+}
+
+/**
+ * Em produção a API falha na partida, em vez de subir com uma configuração que só quebraria no uso
+ * (webhook 503, token de compra sem guarda, reconciliação parada). Junta todos os problemas numa só
+ * mensagem; ela cita só nomes de variáveis, nunca valores. Fora de produção não faz nada.
+ */
+export function validarConfiguracaoProducao(env: NodeJS.ProcessEnv): void {
+  if (env.NODE_ENV !== 'production') return;
+  const problemas: string[] = [];
+  const tentar = (fn: () => void): void => {
+    try { fn(); } catch (erro) { problemas.push((erro as Error).message); }
+  };
+
+  const provedor = env.BILLING_PROVIDER?.trim();
+  if (!provedor) problemas.push('BILLING_PROVIDER deve ser definida explicitamente (disabled ou google_play).');
+  tentar(() => {
+    if (!lerUrlPublicaApi(env)) problemas.push('PDV_API_PUBLIC_URL é obrigatória em produção.');
+  });
+
+  if (provedor === 'google_play') {
+    tentar(() => {
+      const play = lerConfiguracaoGooglePlay(env);
+      if (!play.credencial) {
+        problemas.push('Com BILLING_PROVIDER=google_play, a credencial da conta de serviço é obrigatória (PDV_PLAY_SERVICE_ACCOUNT_JSON ou PDV_PLAY_SERVICE_ACCOUNT_EMAIL e PDV_PLAY_PRIVATE_KEY).');
+      } else {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(play.credencial.clientEmail)) {
+          problemas.push('O e-mail da conta de serviço do Google Play deve ser um e-mail válido (client_email ou PDV_PLAY_SERVICE_ACCOUNT_EMAIL).');
+        }
+        try {
+          createPrivateKey(play.credencial.privateKey);
+        } catch {
+          problemas.push('A chave privada da conta de serviço do Google Play é inválida (private_key ou PDV_PLAY_PRIVATE_KEY).');
+        }
+      }
+      if (!play.webhookToken) problemas.push('Com BILLING_PROVIDER=google_play, PDV_PLAY_WEBHOOK_TOKEN é obrigatória.');
+    });
+    tentar(() => {
+      if (!lerConfiguracaoPagamentos(env).chave) problemas.push('Com BILLING_PROVIDER=google_play, PDV_PAGAMENTOS_CHAVE é obrigatória.');
+    });
+  }
+
+  if (problemas.length > 0) {
+    throw new Error(`Configuração de produção inválida:\n- ${problemas.join('\n- ')}`);
+  }
 }
 
 export interface ConfiguracaoRevisorPlay {

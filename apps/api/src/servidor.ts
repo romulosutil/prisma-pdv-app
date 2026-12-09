@@ -1,6 +1,6 @@
 import cors from '@fastify/cors';
 import { ErroTransicao } from '@pdv/shared';
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { exigirSessao } from './auth';
@@ -44,10 +44,39 @@ export const CAMINHOS_LOG_REDIGIDOS = [
   'res.headers["set-cookie"]',
 ];
 
+/** Mantém o caminho e os nomes dos parâmetros da query; cada valor vira `[redigido]` (token de webhook, `code` e `state` do OAuth). */
+export function redigirQueryDaUrl(url: string | undefined): string | undefined {
+  if (!url) return url;
+  const corte = url.indexOf('?');
+  if (corte === -1) return url;
+  const caminho = url.slice(0, corte);
+  const resto = url.slice(corte + 1);
+  const cerquilha = resto.indexOf('#');
+  const query = cerquilha === -1 ? resto : resto.slice(0, cerquilha);
+  if (!query) return caminho;
+  const pares = query.split('&').filter((par) => par !== '').map((par) => {
+    const igual = par.indexOf('=');
+    return `${igual === -1 ? par : par.slice(0, igual)}=[redigido]`;
+  });
+  return `${caminho}?${pares.join('&')}`;
+}
+
+/** Mesmos campos do serializador padrão do Fastify, mas sem valores de query string. */
+function serializarReq(req: Pick<FastifyRequest, 'method' | 'url' | 'headers' | 'host' | 'ip' | 'socket'>) {
+  return {
+    method: req.method,
+    url: redigirQueryDaUrl(req.url),
+    version: req.headers?.['accept-version'] as string | undefined,
+    host: req.host,
+    remoteAddress: req.ip,
+    remotePort: req.socket ? req.socket.remotePort : undefined,
+  };
+}
+
 function opcoesLogger(logger: ConfigApp['logger']) {
   if (!logger) return false;
   const base = logger === true ? {} : logger;
-  return { ...base, redact: { paths: CAMINHOS_LOG_REDIGIDOS } };
+  return { ...base, redact: { paths: CAMINHOS_LOG_REDIGIDOS }, serializers: { req: serializarReq } };
 }
 
 function descreverErroZod(erro: z.ZodError): string {

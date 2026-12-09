@@ -49,7 +49,7 @@ describe('bootstrap de entrega', () => {
     await parar();
   });
   it('recusa JOBS off em produção com e-mail antes de abrir banco, canal ou app', async () => {
-    env({ ...smtp, NODE_ENV: 'production', SMTP_MODE: 'starttls', SMTP_USER: 'u', SMTP_PASSWORD: 'p', DATABASE_URL: 'postgres://localhost/test', PORT: '3333', JOBS: 'off' });
+    env({ ...smtp, NODE_ENV: 'production', SMTP_MODE: 'starttls', SMTP_USER: 'u', SMTP_PASSWORD: 'p', DATABASE_URL: 'postgres://localhost/test', PORT: '3333', JOBS: 'off', BILLING_PROVIDER: 'disabled', PDV_API_PUBLIC_URL: 'https://api.exemplo.invalid' });
     await expect(iniciarApi()).rejects.toThrow('JOBS=off em produção deixaria os códigos de acesso sem envio.');
     expect(m.abrir).not.toHaveBeenCalled(); expect(m.canal).not.toHaveBeenCalled(); expect(m.criar).not.toHaveBeenCalled();
   });

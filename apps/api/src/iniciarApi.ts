@@ -10,6 +10,7 @@ import {
   lerConfiguracaoRevisorPlay,
   lerUrlPublicaApi,
   validarConfiguracao,
+  validarConfiguracaoProducao,
 } from './configuracao';
 import { abrirPglite, abrirPostgres, type Conexao } from './db/conexao';
 import { ErroMigracoes, prepararBancoPostgres } from './db/migracoes';
@@ -38,6 +39,8 @@ import { agendarRetencaoSuporte, limparSuporteConcluido } from './servicos/reten
 
 export async function iniciarApi(): Promise<{ app: FastifyInstance; parar: () => Promise<void> }> {
   const configuracao = validarConfiguracao(process.env);
+  // Fora do try: o operador precisa ver os nomes das variáveis inválidas (nunca os valores).
+  validarConfiguracaoProducao(process.env);
   const entrega = lerConfiguracaoEntregaCodigo(process.env);
   if (configuracao.ambiente === 'production' && entrega.modo === 'smtp' && process.env.JOBS === 'off') {
     throw new Error('JOBS=off em produção deixaria os códigos de acesso sem envio.');

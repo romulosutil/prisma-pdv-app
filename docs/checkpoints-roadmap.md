@@ -6821,3 +6821,22 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
 - **Não validado:** não há PostgreSQL nem Docker nesta máquina; o download de binários portáteis foi bloqueado nesta sessão. Ficaram sem execução a serialização real da trava entre duas sessões, `migracoesPostgres.test.ts`, o build da imagem com a nova tag e o passo novo do CI. Nada foi implantado e o Easypanel não foi alterado.
 - **Pendências para `[x]`:** CI verde com o passo de migração da imagem; deploy na homologação com `/saude` 200; ensaio de duas réplicas com `PDV_MIGRACOES=verificar` + `db:migrar`; ensaio de atualização e retorno (AC-P0-07-4).
 - **Próximo passo:** commitar e rodar o CI (PostgreSQL 17 + Docker). Depois, implantar na homologação e ensaiar atualização e retorno.
+<a id="cp-572-p0-07-c-configuracao-producao"></a>
+
+## CP 572 — P0-07-C: falha explícita em produção com configuração inválida
+
+- **Data:** 09/12/2026, aproximadamente 11h15, America/Sao_Paulo.
+- **Etapa:** P0-07-C ([plano](plano-implementacao-producao.md#p0-07--implantação-backups-e-operação)). Continuação do CP 571.
+- **Já existia antes deste CP:** `mock` recusado em produção; `DATABASE_URL`, `PORT` e SMTP/chaves de código obrigatórios; `JOBS=off` recusado com SMTP; perfis do app exigindo `EXPO_PUBLIC_AMBIENTE` e URL HTTPS (sem demo por ausência de URL).
+- **Construído (não commitado):**
+  - `apps/api/src/configuracao.ts`: `validarConfiguracaoProducao(env)`. Com `NODE_ENV=production`, junta todos os problemas numa única mensagem com nomes de variáveis, nunca valores. Passam a ser obrigatórias `BILLING_PROVIDER` explícita (sem o padrão implícito `disabled`) e `PDV_API_PUBLIC_URL`. Com `google_play`, também são obrigatórias a credencial da conta de serviço (e-mail válido e chave aceita por `crypto.createPrivateKey`), `PDV_PLAY_WEBHOOK_TOKEN` e `PDV_PAGAMENTOS_CHAVE`. Antes, essas faltas só apareciam em uso: webhook 503, token de compra sem guarda, reconciliação parada.
+  - `lerConfiguracaoGooglePlay`, em qualquer ambiente: recusa o par `PDV_PLAY_SERVICE_ACCOUNT_EMAIL`/`PDV_PLAY_PRIVATE_KEY` incompleto (antes virava credencial nula sem aviso), o JSON junto com o par e token de webhook com espaço.
+  - `iniciarApi.ts`: a validação nova roda antes de abrir qualquer conexão, fora do `try`, para que a mensagem chegue ao log.
+  - `servidor.ts`: serializador `req` do logger troca cada valor de query string por `[redigido]` e preserva caminho e nomes. Cobre `token` do webhook da Play e `code`/`state` do OAuth do Mercado Pago, que antes podiam ir para o log.
+  - App: `verificarVariaveisPublicas` em `apps/mobile/config/ambiente.js`, chamada por `app.config.js`. A config e o build falham se houver `EXPO_PUBLIC_*` definida fora de `AMBIENTE`, `API_URL` e `FERRAMENTAS_TESTE`, porque esse prefixo vai para o bundle.
+  - Docs: `apps/api/README.md` (corrigida a linha que dizia "`mock` por padrão") e `docs/deploy-easypanel.md`.
+  - Testes: `configuracao.test.ts` ampliado, `servidorLogQuery.test.ts` novo e `ambienteBuild.test.ts` com 3 casos. Em `bootstrapSemCobranca` e `emailBootstrap`, entraram as variáveis agora obrigatórias, sem afrouxar regra.
+- **Validado localmente:** `npm run typecheck` PASS. API: 78 arquivos, 1045 testes PASS e 3 pulados (PostgreSQL real), contra 1032 testes no CP 571. Mobile: `ambienteBuild` 7/7 PASS. Arquivos tocados reexecutados na revisão: 45/45 PASS.
+- **Não validado:** nada foi implantado nem alterado no Easypanel. Não se sabe se `pdv-api` e `pdv-api-homologacao` já definem `BILLING_PROVIDER` e `PDV_API_PUBLIC_URL`, nem se, com `google_play`, têm credencial, token e chave completos. Se faltar algo, o próximo deploy não sobe, como planejado, e o log lista as variáveis.
+- **Pendências para `[x]`:** conferir as variáveis dos dois serviços no painel antes do deploy; implantar na homologação com `/saude` 200; ensaiar uma partida com variável inválida e conferir log e falha (AC-P0-07-1); conferir no log real que a query sai redigida.
+- **Próximo passo:** commitar, rodar o CI e conferir as variáveis no Easypanel antes do deploy.

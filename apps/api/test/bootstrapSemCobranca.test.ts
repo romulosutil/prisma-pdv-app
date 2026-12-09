@@ -13,7 +13,7 @@ import { limparSuporteConcluido, agendarRetencaoSuporte } from '../src/servicos/
 import { iniciarApi } from '../src/iniciarApi';
 afterEach(() => { vi.unstubAllEnvs(); vi.clearAllMocks(); });
 it('produção disabled mantém relógio real e e-mail ativo sem job comercial', async () => {
-  for (const [k, v] of Object.entries({ NODE_ENV: 'production', BILLING_PROVIDER: 'disabled', PORT: '3333', DATABASE_URL: 'postgres://db/pdv',
+  for (const [k, v] of Object.entries({ NODE_ENV: 'production', BILLING_PROVIDER: 'disabled', PDV_API_PUBLIC_URL: 'https://api.exemplo.invalid', PORT: '3333', DATABASE_URL: 'postgres://db/pdv',
     EMAIL_CODIGO_MODE: 'smtp', SMTP_HOST: 'smtp.example.com', SMTP_PORT: '465', SMTP_MODE: 'tls', SMTP_USER: 'user', SMTP_PASSWORD: 'fixture', SMTP_FROM: 'acesso@example.com',
     EMAIL_CODIGO_KEY_ID: 'k', EMAIL_CODIGO_KEYS: JSON.stringify({ k: Buffer.alloc(32, 2).toString('base64') }) })) vi.stubEnv(k, v);
   vi.stubEnv('JOBS', undefined);

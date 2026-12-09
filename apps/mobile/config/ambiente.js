@@ -20,10 +20,16 @@ function resolverAmbiente({ ambiente, urlApi, ferramentasTeste, desenvolvimento 
 
 /** Únicas variáveis EXPO_PUBLIC_* que o app lê. Tudo com esse prefixo vai para o bundle público. */
 const VARIAVEIS_PUBLICAS_PERMITIDAS = ['EXPO_PUBLIC_AMBIENTE', 'EXPO_PUBLIC_API_URL', 'EXPO_PUBLIC_FERRAMENTAS_TESTE'];
+/**
+ * Definidas pelo próprio Expo CLI durante o Metro (ex.: `withMetroMultiPlatform` grava a raiz do projeto),
+ * antes de o app.config.js ser relido no bundle de release. Não são segredos nem vêm do ambiente do dono.
+ */
+const VARIAVEIS_PUBLICAS_DO_EXPO = ['EXPO_PUBLIC_PROJECT_ROOT'];
 
 function verificarVariaveisPublicas(env) {
   const proibidas = Object.keys(env).filter(
-    (chave) => chave.startsWith('EXPO_PUBLIC_') && env[chave] !== undefined && !VARIAVEIS_PUBLICAS_PERMITIDAS.includes(chave),
+    (chave) => chave.startsWith('EXPO_PUBLIC_') && env[chave] !== undefined
+      && !VARIAVEIS_PUBLICAS_PERMITIDAS.includes(chave) && !VARIAVEIS_PUBLICAS_DO_EXPO.includes(chave),
   );
   if (proibidas.length > 0) {
     throw new Error(`Variáveis públicas não permitidas (vão para o bundle do app): ${proibidas.join(', ')}. Segredos não podem usar o prefixo EXPO_PUBLIC_.`);

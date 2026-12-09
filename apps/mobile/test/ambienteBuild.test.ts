@@ -67,6 +67,15 @@ it('aceita somente as três variáveis públicas permitidas', () => {
   })).not.toThrow();
 });
 
+it('aceita a raiz do projeto que o Expo CLI define no Metro do build de release', () => {
+  expect(() => verificarVariaveisPublicas({
+    EXPO_PUBLIC_AMBIENTE: 'homologacao',
+    EXPO_PUBLIC_API_URL: 'https://api.example.com',
+    EXPO_PUBLIC_PROJECT_ROOT: 'C:\\p\\apps\\mobile',
+  })).not.toThrow();
+  expect(() => verificarVariaveisPublicas({ EXPO_PUBLIC_PROJECT_ROOT: 'x', EXPO_PUBLIC_OUTRA: 'y' })).toThrow('EXPO_PUBLIC_OUTRA');
+});
+
 it('falha com o nome, sem o valor, quando há EXPO_PUBLIC_* extra definida', () => {
   const valorSecreto = 'sk_live_segredo_nao_pode_vazar';
   let erro: Error | undefined;

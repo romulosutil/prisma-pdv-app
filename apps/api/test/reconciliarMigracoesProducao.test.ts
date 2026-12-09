@@ -10,13 +10,13 @@ import { drizzle as drizzlePg } from 'drizzle-orm/postgres-js';
 import { migrate as migratePg } from 'drizzle-orm/postgres-js/migrator';
 import { drizzle as drizzleLite } from 'drizzle-orm/pglite';
 import { migrate as migrateLite } from 'drizzle-orm/pglite/migrator';
-import { abrirPostgres } from '../src/db/conexao';
+import { aplicarMigracoesPostgres } from '../src/db/migracoes';
 
 /**
  * Reproduz o estado do banco de produção (migrado pela branch main: 0000-0007 + 0008_lyrical_blindfold
  * + 0009_vengeful_champions) e valida scripts/reconciliar-migracoes-producao.sql.
  * Com PDV_TEST_POSTGRES_URL (CI) usa bancos PostgreSQL descartáveis (inclusive um chamado `pdv`, exigido
- * pela trava do script) e a rota real `abrirPostgres`. Sem ela, usa PGlite em memória (a trava do nome do
+ * pela trava do script) e a rota real `aplicarMigracoesPostgres`. Sem ela, usa PGlite em memória (a trava do nome do
  * banco é ajustada para `postgres`) e o mesmo migrator do drizzle.
  */
 const AQUI = dirname(fileURLToPath(import.meta.url));
@@ -60,7 +60,8 @@ async function abrirBancoPostgres(nome: string): Promise<Banco> {
     exec: async (c) => { await cliente.unsafe(c); },
     linhas: async (c) => [...(await cliente.unsafe(c))] as Linha[],
     migrarPasta: (pasta) => migratePg(drizzlePg(cliente), { migrationsFolder: pasta }),
-    migrarBranch: async () => { await (await abrirPostgres(url)).fechar(); },
+    // Desde o CP 571 `abrirPostgres` não migra; a rota real do deploy é `aplicarMigracoesPostgres`.
+    migrarBranch: async () => { await aplicarMigracoesPostgres(url); },
     fechar: () => cliente.end(),
   };
 }

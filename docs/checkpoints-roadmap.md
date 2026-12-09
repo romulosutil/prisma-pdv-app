@@ -6913,3 +6913,17 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
   - A Visão geral da publicação tinha 2 mudanças na faixa: a versão 28 e uma pendência anterior (adicionar as listas "Testadores iniciais" e "Teste fechado MVP"). O Play Console só as envia juntas; com a delegação do usuário ("tome as decisões pragmáticas"), as duas foram enviadas para revisão. Às 19h47 estavam nas verificações rápidas (até 16 min), antes da revisão do Google.
 - **Não comprovado:** aprovação da Play, instalação da 28 no Samsung e o fluxo de revisão de venda contra a API real.
 - **Próximo passo:** acompanhar a revisão; após a aprovação, atualizar o Samsung pela Play e testar Revisões, troco/"Desfazer recebimento" e os estados da compra Play contra a homologação.
+
+<a id="cp-578-vc28-s25-instalacao"></a>
+
+## CP 578 — 0.1.23 (28) no S25: APK avulso bloqueado; instalação pela Play pendente
+
+- **Data:** 09/12/2026, aproximadamente 20h05, America/Sao_Paulo. **Etapa:** R6/R7, continuação do [CP 577](#cp-577-vc28-play-api-homologacao). Pedido do usuário: instalar a versão no S25.
+- **Estado da Play:** a versão 28 e as listas de testadores estão em revisão ("As mudanças estão sendo revisadas"); ainda não chegaram à faixa.
+- **Tentativas no S25 (SM-S938B, adb por Wi-Fi):**
+  - O S25 tinha só `br.com.pdv.mobile.homologacao`; `br.com.pdv.mobile` não estava instalado.
+  - O APK universal assinado pela Google (bundle 28) foi baixado do Pesquisador de pacotes e instalado por adb (`Success`, versionCode 28). Ao abrir, a proteção automática da Play bloqueou o uso ("Faça o download deste app no Google Play"), porque o instalador não era a Play. O APK avulso foi desinstalado e o arquivo baixado, apagado.
+  - "Instalar" na página "Prisma PDV (acesso antecipado)" falhou duas vezes com "Não foi possível baixar Prisma PDV", provavelmente porque a conta do aparelho entra na faixa pelas listas que ainda estão em revisão.
+  - Foram ativadas as Opções do desenvolvedor da Play Store e tocado o interruptor "Compartilhamento interno de apps"; o estado final não foi confirmado porque o aparelho passou a ser usado pelo titular.
+- **Não comprovado:** instalação da 28 no S25.
+- **Próximo passo:** com o compartilhamento interno ligado, abrir `https://play.google.com/apps/test/br.com.pdv.mobile/28` no S25 e instalar; ou aguardar a aprovação da revisão e instalar pela página do app.

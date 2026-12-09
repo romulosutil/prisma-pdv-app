@@ -6628,3 +6628,196 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
 - **Arquivos:** `docs/plano-implementacao-producao.md` e este registro. Sem mudança de código.
 - **Limpeza:** servidor parado e pasta do PostgreSQL apagada do scratchpad ao final.
 - **Próximo passo:** aplicar a migração 0018 na homologação e executar pedir → aceitar e pedir → recusar num Android com a API implantada. Se passar, marcar P0-02-F `[x]`.
+<a id="cp-552-swaptest-08dez"></a>
+
+## CP 552 — Revisão inicial do Swaptest em 08/12
+
+- **Data:** 08/12/2026, aproximadamente 19h25, America/Sao_Paulo.
+- **Etapa:** R7, teste fechado e parcerias; continuação do CP 527.
+- **Validado externamente:** no Samsung SM-S938B, Swaptest indicava 12/12 participantes, 11 provas a enviar, quatro capturas a aprovar, zero mensagens não lidas e nenhum pedido novo. A prova do parceiro Sandooq mostrava validação de formulário do Prisma; revisada e aprovada, com confirmação de status Aprovado.
+- **Limitações e pendências:** a captura mostra validação, não comprova autenticação nem uso contínuo. A contagem Swaptest não é a contagem oficial do Play Console. Restavam três revisões e 11 provas segundo o painel inicial; números podem mudar.
+- **Arquivos:** roadmap e este histórico; sem novo commit.
+- **Próximo passo:** testar Sandooq, enviar evidência real e revisar outras provas recebidas.
+<a id="cp-553-sandooq-08dez"></a>
+
+## CP 553 — Teste e prova de Sandooq
+
+- **Data:** 08/12/2026, aproximadamente 19h27, America/Sao_Paulo; **etapa:** R7, reciprocidade ao parceiro do CP 552.
+- **Validado externamente:** no Samsung físico, alterado o idioma do Sandooq de inglês para hindi; a tela passou a apresentar textos em hindi. Captura do resultado foi anexada e enviada no dia 11; Swaptest confirmou Prova enviada e Aguardando aprovação.
+- **Limitação:** não houve autenticação, teste de armazenamento ou validação de criptografia. A aprovação depende do parceiro; a contagem oficial do Play Console não foi consultada nesta rodada.
+- **Arquivos:** roadmap e histórico; captura do teste na galeria do celular; sem novo commit.
+- **Próximo passo:** revisar as demais provas e testar os apps dos parceiros ativos.
+<a id="cp-554-azulejo-08dez"></a>
+
+## CP 554 — Revisão e teste de Azulejo
+
+- **Data:** 08/12/2026, aproximadamente 19h32, America/Sao_Paulo; **etapa:** R7, parcerias.
+- **Validado externamente:** prova recebida do parceiro mostra tela de acesso do Prisma e foi aprovada. No Samsung físico, aberto desenho no Azulejo e testados preenchimentos com dois tons; captura do resultado enviada para dia 12 e confirmada como Aguardando aprovação.
+- **Limitações:** tela de acesso não comprova autenticação; teste não valida todas as funções do app. Aprovação do envio depende do parceiro. Contagem oficial não consultada.
+- **Arquivos:** roadmap e histórico; captura na galeria; sem novo commit.
+- **Próximo passo:** revisar provas restantes e retribuir aos parceiros ativos.
+<a id="cp-555-beleaf-flapo-08dez"></a>
+
+## CP 555 — Beleaf e captura incorreta de Flapo
+
+- **Data:** 08/12/2026, aproximadamente 19h35, America/Sao_Paulo; **etapa:** R7, parcerias.
+- **Validado externamente:** captura de Beleaf mostra Prisma PDV instalado na Play Store e foi aprovada; isso comprova a tela de instalação, não a execução. No Samsung, selecionada fonte Classic nas configurações de Beleaf; captura real enviada no dia 12 e confirmada Aguardando aprovação.
+- **Revisão pendente:** a prova de Flapo mostra o aplicativo Prism para vídeos, diferente do Prisma PDV. Não foi aprovada; rejeição solicita mensagem e a captura foi deixada pendente. Nossa prova do dia 4 de Flapo já constava aprovada.
+- **Limitações:** não foi testado o widget na tela inicial nem a contagem oficial do Play Console; aprovações de provas enviadas dependem dos parceiros.
+- **Arquivos:** roadmap e histórico; captura Beleaf na galeria; sem novo commit.
+- **Próximo passo:** acompanhar prova correta de Flapo, restantes da fila e participantes oficiais.
+<a id="cp-556-historico-08dez"></a>
+
+## CP 556 — Conferência parcial de histórico dos parceiros
+
+- **Data:** 08/12/2026, aproximadamente 19h37, America/Sao_Paulo; **etapa:** R7, reciprocidade.
+- **Validado externamente no Swaptest:** Motu Patlu e Pakistani Drama não tinham prova do parceiro nos dias 10 e 11; nossas provas desses dias estavam aguardando aprovação. TrekViet não tinha prova do parceiro nos dias 1 e 2 e nossas provas aguardavam aprovação.
+- **Limitações:** a falta dessas provas não comprova desinstalação ou abandono; o dia atual ainda pode receber envios. Outros históricos e eventual existência de outra parceria para o mesmo app não foram integralmente apurados, portanto nenhuma desinstalação foi feita.
+- **Arquivos:** roadmap e histórico; sem novo commit.
+- **Próximo passo:** revisar demais históricos, acompanhar novas provas e conferir a contagem oficial quando acessível.
+<a id="cp-557-restantes-08dez"></a>
+
+## CP 557 — Continuação da conferência da fila
+
+- **Data:** 08/12/2026, aproximadamente 19h40, America/Sao_Paulo; **etapa:** R7, reciprocidade.
+- **Validado externamente:** Calculator, DragonDoku, Arrow Puzzle, Burger Tycoon e DilmyWap apresentavam no dia 11 prova nossa aguardando aprovação e ausência de prova do parceiro. Com os três parceiros conferidos no CP 556, a fila mostrava oito provas próprias do dia atual a enviar; as telas indicavam que os parceiros ainda não haviam enviado as provas atuais. Havia uma revisão pendente, Flapo (CP 555).
+- **Limitações:** ausência de prova anterior não comprova que o parceiro deixou o teste, nem exclui envio posterior. Não foram conferidos todos os dias anteriores ou parcerias eventualmente compartilhadas; nenhuma desinstalação ou cancelamento foi realizado. Não houve teste novo para esses oito apps nesta rodada.
+- **Arquivos:** roadmap e histórico; sem novo commit.
+- **Próximo passo:** acompanhar novas evidências, reciprocidade e situação oficial do teste fechado.
+<a id="cp-558-12testers-08dez"></a>
+
+## CP 558 — Consulta ao aplicativo 12 Testers
+
+- **Data:** 08/12/2026, aproximadamente 19h41, America/Sao_Paulo; **etapa:** R7, busca de testadores.
+- **Validado externamente:** no Samsung físico, a tela inicial do 12 Testers Closed Testing mostrou oferta de serviço de 12 testadores por 14 dias e a opção Add your app. Essa tela não apresentou fila de testes de parceiros nem contagem oficial do Prisma.
+- **Limitações:** as promessas exibidas são do fornecedor, não foram verificadas; nenhum pedido, compra ou compromisso foi efetuado. A contagem oficial do Play Console segue sem nova consulta nesta rodada.
+- **Arquivos:** roadmap e histórico; sem novo commit.
+- **Próximo passo:** acompanhar as oito provas pendentes e o envio correto da prova Flapo, além da contagem oficial.
+<a id="cp-559-console-08dez"></a>
+
+## CP 559 — Contagem oficial e fila de parceiros
+
+- **Data:** 08/12/2026, aproximadamente 19h43, America/Sao_Paulo; **etapa:** R7, teste fechado, após CP 558.
+- **Validado externamente no Play Console:** painel Prisma PDV atualizado informou 12 testadores participando continuamente há 10 dias. O requisito de adesão de 12 aparece concluído, mas o requisito de 14 dias permanece pendente e Solicitar a produção está desabilitado.
+- **Validado externamente no Samsung/Swaptest:** painel ainda indicava 12/12, oito provas próprias a enviar, uma captura a aprovar, zero mensagens não lidas e nenhum novo pedido. A captura pendente é a prova incorreta Flapo descrita no CP 555; não foi aprovada. Não houve novo teste, envio, desinstalação ou cancelamento de parceria nesta conferência.
+- **Limitações:** a contagem Swaptest e a contagem oficial são fontes distintas. A continuidade por mais quatro dias é necessária segundo o painel, sujeita à manutenção dos participantes e à atualização do Google.
+- **Arquivos:** roadmap e histórico; sem novo commit.
+- **Próximo passo:** acompanhar novas provas válidas dos parceiros, retribuir aos que testarem o Prisma e verificar novamente a evolução oficial.
+<a id="cp-560-acompanhamento-08dez"></a>
+
+## CP 560 — Acompanhamento contínuo e meta de reciprocidade
+
+- **Data:** 08/12/2026, America/Sao_Paulo; **etapa:** R7, após CP 559.
+- **Validado externamente:** painel do Play Console atualizado mantém 12 testadores continuamente por 10 dias; requisito de 14 dias pendente, solicitação de produção desabilitada. Swaptest mantém 12/12, oito provas próprias a enviar, uma captura pendente de revisão e nenhum novo pedido; não surgiram novas provas válidas nessa conferência.
+- **Acompanhamento:** automação diária existente atualizada e ativa, mantendo 19h25, para continuar até confirmar pelo menos 12 participantes oficiais por 14 dias e reciprocidade comprovada com pelo menos 12 parceiros; após atingir ambos, deve ser desativada e o usuário informado.
+- **Limitações:** a captura pendente é de outro app (CP 555); ela não foi aprovada. O painel 12/12 não comprova por si só 12 provas recíprocas. Nenhum novo teste ou envio foi realizado nesta conferência.
+- **Arquivos:** roadmap e histórico; sem novo commit.
+- **Próximo passo:** acompanhar as novas evidências, retribuir a parceiros que testarem o Prisma e revisar contagem oficial nas próximas rodadas.
+<a id="cp-561-burger-08dez"></a>
+
+## CP 561 — Teste Burger Tycoon de 08/12
+
+- **Data:** 08/12/2026, America/Sao_Paulo; **etapa:** R7, após pedido do usuário para realizar os envios da fila.
+- **Validado externamente:** no Samsung físico, aberta a configuração do jogo e selecionado controle de uma mão; o app indicou seleção e instrução correspondente. Captura real enviada ao Swaptest no dia 12 e confirmada Aguardando aprovação. Este é o quarto envio da data (CP 553 a 555 e este registro).
+- **Limitações:** o parceiro ainda não tinha enviado prova do Prisma no dia 12; o envio não demonstra reciprocidade. Não foram realizadas compras nem teste completo de jogabilidade.
+- **Arquivos:** roadmap e histórico; captura na galeria; sem commit novo.
+- **Próximo passo:** continuar a fila, sem afirmar participação não comprovada dos parceiros.
+<a id="cp-562-dragon-08dez"></a>
+
+## CP 562 — Teste DragonDoku de 08/12
+
+- **Data:** 08/12/2026, America/Sao_Paulo; **etapa:** R7, continuação do CP 561.
+- **Validado externamente:** no Samsung físico, jogada de nível 1 posicionou dragão e resultou em 480 pontos. Captura enviada no dia 12 e confirmada Aguardando aprovação; quinto envio hoje.
+- **Limitações:** nível não foi concluído; parceiro ainda não havia enviado prova de Prisma no dia 12, não se confirmou reciprocidade.
+- **Arquivos:** roadmap e histórico; captura na galeria; sem commit novo.
+- **Próximo passo:** continuar fila e acompanhar provas dos parceiros.
+<a id="cp-563-arrow-08dez"></a>
+
+## CP 563 — Teste Arrow Puzzle de 08/12
+
+- **Data:** 08/12/2026, America/Sao_Paulo; **etapa:** R7, continuação do CP 562.
+- **Validado externamente:** Samsung físico, nível 4: remoção de seta elevou pontuação de 30 para 40. Captura do resultado enviada no dia 12 e confirmada Aguardando aprovação; sexto envio hoje.
+- **Limitações:** fase não concluída; parceiro ainda sem prova do Prisma no dia atual. A aprovação depende do parceiro.
+- **Arquivos:** roadmap e histórico; captura na galeria; sem commit novo.
+- **Próximo passo:** prosseguir pela fila.
+<a id="cp-564-trek-08dez"></a>
+
+## CP 564 — Teste TrekViet de 08/12
+
+- **Data:** 08/12/2026, America/Sao_Paulo; **etapa:** R7, continuação do CP 563.
+- **Validado externamente:** no Samsung, tentativa de entrada com campos vazios exibiu solicitação de e-mail. Captura enviada para o dia 3 e confirmada Aguardando aprovação; sétimo envio da data.
+- **Limitações:** não houve login nem teste das funções internas; parceiro ainda não havia enviado prova do Prisma no dia atual. A aprovação depende do parceiro.
+- **Arquivos:** roadmap e histórico; captura na galeria; sem commit novo.
+- **Próximo passo:** prosseguir pela fila.
+<a id="cp-565-calculator-08dez"></a>
+
+## CP 565 — Teste Smart Calculator de 08/12
+
+- **Data:** 08/12/2026, America/Sao_Paulo; **etapa:** R7, continuação do CP 564.
+- **Validado externamente:** no Samsung, entrada de um dígito manteve Continuer desabilitado na configuração; dígito apagado sem configurar cofre. Captura enviada para dia 12 e confirmada Aguardando aprovação; oitavo envio da data.
+- **Limitações:** operações de calculadora e cofre não foram testadas; parceiro ainda não havia enviado prova do Prisma no dia atual.
+- **Arquivos:** roadmap e histórico; captura na galeria; sem commit novo.
+- **Próximo passo:** prosseguir pela fila.
+<a id="cp-566-pak-08dez"></a>
+
+## CP 566 — Teste Pakistani Drama de 08/12
+
+- **Data:** 08/12/2026, America/Sao_Paulo; **etapa:** R7, continuação do CP 565.
+- **Validado externamente:** no Samsung, a busca por Yahya retornou episódios com esse título; captura enviada para dia 12 e confirmada Aguardando aprovação. Nono envio da data.
+- **Limitações:** reprodução não foi testada; parceiro ainda não havia enviado prova do Prisma no dia atual.
+- **Arquivos:** roadmap e histórico; captura na galeria; sem commit novo.
+- **Próximo passo:** prosseguir pela fila.
+<a id="cp-567-motu-08dez"></a>
+
+## CP 567 — Teste Motu Patlu de 08/12
+
+- **Data:** 08/12/2026, America/Sao_Paulo; **etapa:** R7, continuação do CP 566.
+- **Validado externamente:** no Samsung, busca Samosa exibiu resultados relacionados; captura enviada para dia 12 e confirmada Aguardando aprovação. Décimo envio da data.
+- **Limitações:** reprodução não foi testada; parceiro ainda não havia enviado prova do Prisma no dia atual.
+- **Arquivos:** roadmap e histórico; captura na galeria; sem commit novo.
+- **Próximo passo:** prosseguir pela fila.
+<a id="cp-568-filmy-08dez"></a>
+
+## CP 568 — Teste FilmyWap de 08/12
+
+- **Data:** 08/12/2026, America/Sao_Paulo; **etapa:** R7, continuação do CP 567.
+- **Validado externamente:** no Samsung, busca Mountain retornou dois títulos relacionados; captura enviada para dia 12 e confirmada Aguardando aprovação. Décimo primeiro envio da data. Na fila, o nome da parceria é DilmyWap; na Play Store, FilmyWap.
+- **Limitações:** reprodução não foi testada; parceiro ainda não havia enviado prova do Prisma no dia atual.
+- **Arquivos:** roadmap e histórico; captura na galeria; sem commit novo.
+- **Próximo passo:** concluir último item da fila e conferir contagem.
+<a id="cp-569-flapo-08dez"></a>
+
+## CP 569 — Teste Flapo de 08/12
+
+- **Data:** 08/12/2026, America/Sao_Paulo; **etapa:** R7, continuação do CP 568.
+- **Validado externamente:** no Samsung, navegação de personagem alterou Paper Plane para Retro Rocket e exibiu confirmação. Captura enviada no dia 5 e confirmada Aguardando aprovação; décimo segundo envio da data.
+- **Limitações:** partida não foi concluída; parceiro ainda não havia enviado prova do Prisma para o dia 5. Prova anterior mostrava outro aplicativo, conforme CP 555; não se presume reciprocidade.
+- **Arquivos:** roadmap e histórico; captura na galeria; sem commit novo.
+- **Próximo passo:** conferir a fila completa e acompanhar aprovações e testadores.
+<a id="cp-570-fechamento-08dez"></a>
+
+## CP 570 — Fechamento da rodada de 08/12
+
+- **Data:** 08/12/2026, aproximadamente 20h15, America/Sao_Paulo; **etapa:** R7, continuação dos CP 553 a 569.
+- **Validado externamente:** 12 provas reais enviadas hoje: Sandooq, Beleaf, Azulejo, Burger Tycoon, DragonDoku, Arrow Puzzle, TrekViet, Smart Calculator, Pakistani Drama, Motu Patlu, FilmyWap/DilmyWap e Flapo. Ao final, painel Swaptest mostrou 12/12 testadores, zero provas a enviar, zero capturas a aprovar, zero mensagens não lidas e nenhum novo pedido.
+- **Limitações:** envios aguardam aprovação e não comprovam reciprocidade; várias provas recentes dos parceiros não haviam sido enviadas quando conferidas. A captura incorreta anterior de Flapo consta no CP 555; o painel atual não apresenta pendência de revisão, sem prova de correção. Última consulta oficial foi a do CP 560: 12 testadores por 10 dias, faltando satisfazer 14 dias.
+- **Arquivos:** roadmap e histórico; capturas dos testes na galeria; sem commit novo.
+- **Próximo passo:** acompanhar aprovações e novas provas dos parceiros e manter a rotina diária até os critérios oficiais e de reciprocidade.
+<a id="cp-571-p0-07-b-migracao-separada"></a>
+
+## CP 571 — P0-07-B: migração controlada separada da partida das réplicas
+
+- **Data:** 09/12/2026, aproximadamente 04h20, America/Sao_Paulo.
+- **Etapa:** P0-07-B ([plano](plano-implementacao-producao.md#p0-07--implantação-backups-e-operação)), build/deploy reproduzível do monorepo.
+- **Construído (não commitado):**
+  - `apps/api/src/db/migracoes.ts`: `aplicarMigracoesPostgres` aplica as migrações numa sessão única sob `pg_advisory_lock` (chave fixa `7204050001`), de modo que réplicas que sobem juntas ficam em fila. `verificarMigracoes` compara `drizzle.__drizzle_migrations` com o journal sem alterar o banco e devolve pendentes e migrações "desconhecidas" (banco à frente do código).
+  - `PDV_MIGRACOES=aplicar|verificar` em `configuracao.ts`, com padrão `aplicar` (o deploy atual de uma réplica segue funcionando) e valor inválido falhando a partida. Em `verificar`, a API não altera o schema: falha listando as pendentes, ou sobe com aviso se o banco estiver à frente (retorno de versão). `abrirPostgres` deixou de migrar; `iniciarApi` prepara o banco antes de abrir a conexão de serviço e repassa `ErroMigracoes` ao log.
+  - CLI `apps/api/src/migrar.ts` (`npm run db:migrar -w @pdv/api` / `db:verificar`; na imagem, `node --import tsx src/migrar.ts [--verificar]`). Sai com 0 ou 1 e nunca imprime a URL.
+  - Guarda expand/contract em `test/compatibilidadeMigracoes.test.ts`: a partir da 0019, `DROP TABLE/COLUMN/CONSTRAINT`, `RENAME`, `ALTER COLUMN ... TYPE` e `SET NOT NULL` exigem o marcador `-- pdv:contracao-aprovada`.
+  - Build reproduzível: `Dockerfile` fixado em `node:24.23.0-bookworm-slim`, `setup-node` do CI em `24.23.0`, `engines` `>=24 <25` na raiz. O CI ganhou o passo "Verify controlled migration command in the image": num banco novo, verificar=1 → aplicar=0 → verificar=0 → aplicar=0.
+  - Runbook `docs/deploy-easypanel.md`, seção "Migrações e réplicas": modos, procedimento para 2+ réplicas, backup antes de migrar, política expand/contract e retorno de versão sem reverter schema.
+  - Testes novos: `migracoes`, `migrarCli`, `compatibilidadeMigracoes` e `migracoesPostgres` (este só roda com `PDV_TEST_POSTGRES_URL`). Mocks de 5 testes existentes ajustados.
+- **Validado localmente (PGlite):** `npm run typecheck` PASS; API 77 arquivos, 1032 testes PASS, 3 pulados (os de PostgreSQL real), em 362 s; `scripts/homologar-local.mjs` PASS em todos os grupos.
+- **Não validado:** não há PostgreSQL nem Docker nesta máquina; o download de binários portáteis foi bloqueado nesta sessão. Ficaram sem execução a serialização real da trava entre duas sessões, `migracoesPostgres.test.ts`, o build da imagem com a nova tag e o passo novo do CI. Nada foi implantado e o Easypanel não foi alterado.
+- **Pendências para `[x]`:** CI verde com o passo de migração da imagem; deploy na homologação com `/saude` 200; ensaio de duas réplicas com `PDV_MIGRACOES=verificar` + `db:migrar`; ensaio de atualização e retorno (AC-P0-07-4).
+- **Próximo passo:** commitar e rodar o CI (PostgreSQL 17 + Docker). Depois, implantar na homologação e ensaiar atualização e retorno.

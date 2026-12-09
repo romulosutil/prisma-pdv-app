@@ -1,5 +1,43 @@
 # Roadmap do PDV completo com caixa por usuário
 
+**08/12/2026 — Fechamento:** 12 provas próprias enviadas hoje; painel Swaptest indica 12/12 e fila zerada. Aprovação e reciprocidade continuam a acompanhar. Ver [CP 570](checkpoints-roadmap.md#cp-570-fechamento-08dez).
+
+**08/12/2026 — Flapo:** troca de personagem testada; 12ª prova da rodada enviada. Ver [CP 569](checkpoints-roadmap.md#cp-569-flapo-08dez).
+
+**08/12/2026 — FilmyWap:** pesquisa verificada; décima primeira prova enviada. Ver [CP 568](checkpoints-roadmap.md#cp-568-filmy-08dez).
+
+**08/12/2026 — Motu Patlu:** pesquisa verificada; décima prova enviada. Ver [CP 567](checkpoints-roadmap.md#cp-567-motu-08dez).
+
+**08/12/2026 — Pakistani Drama:** pesquisa de título verificada; nona prova enviada. Ver [CP 566](checkpoints-roadmap.md#cp-566-pak-08dez).
+
+**08/12/2026 — Smart Calculator:** código incompleto testado e oitava prova enviada. Ver [CP 565](checkpoints-roadmap.md#cp-565-calculator-08dez).
+
+**08/12/2026 — TrekViet:** validação de e-mail vazio conferida; sétima prova enviada. Ver [CP 564](checkpoints-roadmap.md#cp-564-trek-08dez).
+
+**08/12/2026 — Arrow Puzzle:** jogada elevou pontuação de 30 para 40; sexta prova do dia enviada. Ver [CP 563](checkpoints-roadmap.md#cp-563-arrow-08dez).
+
+**08/12/2026 — DragonDoku:** jogada de 480 pontos e prova enviada, quinta do dia. Ver [CP 562](checkpoints-roadmap.md#cp-562-dragon-08dez).
+
+**08/12/2026 — Burger Tycoon:** configuração de controle testada e prova enviada, quarta do dia. Ver [CP 561](checkpoints-roadmap.md#cp-561-burger-08dez).
+
+**08/12/2026 — Acompanhamento contínuo:** Play Console permanece em 12 testadores por 10 dias; rotina diária seguirá até os critérios oficiais e a reciprocidade de pelo menos 12 parceiros. Ver [CP 560](checkpoints-roadmap.md#cp-560-acompanhamento-08dez).
+
+**08/12/2026 — Play Console:** painel atualizado registra 12 testadores participando continuamente há 10 dias; solicitação de produção permanece desabilitada. Swaptest segue com 12/12, oito provas próprias pendentes e uma captura incorreta para revisão. Ver [CP 559](checkpoints-roadmap.md#cp-559-console-08dez).
+
+**08/12/2026 — 12 Testers:** aplicativo exibe oferta de serviço e opção de adicionar app; nenhum serviço contratado. Ver [CP 558](checkpoints-roadmap.md#cp-558-12testers-08dez).
+
+**08/12/2026 — Fila restante:** oito provas próprias ainda pendentes; nos dias anteriores conferidos não havia prova do parceiro. Ver [CP 557](checkpoints-roadmap.md#cp-557-restantes-08dez).
+
+**08/12/2026 — Histórico parcial:** Motu Patlu e Pakistani Drama sem provas nos dias 10 e 11; TrekViet sem provas nos dias 1 e 2. Acompanhar antes de concluir inatividade ou desinstalar. Ver [CP 556](checkpoints-roadmap.md#cp-556-historico-08dez).
+
+**08/12/2026 — Beleaf e Flapo:** evidência de instalação do Prisma aprovada e Beleaf testado; captura Flapo mostra app diferente e permanece pendente. Ver [CP 555](checkpoints-roadmap.md#cp-555-beleaf-flapo-08dez).
+
+**08/12/2026 — Azulejo:** prova recebida revisada e aprovada; preenchimento testado e prova do dia 12 enviada. Ver [CP 554](checkpoints-roadmap.md#cp-554-azulejo-08dez).
+
+**08/12/2026 — Sandooq:** mudança de idioma testada e prova do dia 11 enviada, aguardando aprovação. Ver [CP 553](checkpoints-roadmap.md#cp-553-sandooq-08dez).
+
+**08/12/2026 — Swaptest:** painel indica 12/12 participantes; prova de Sandooq revisada e aprovada, com outras pendências em andamento. Ver [CP 552](checkpoints-roadmap.md#cp-552-swaptest-08dez).
+
 **07/12/2026 — Fechamento da fila Swaptest:** 12 provas enviadas, duas provas recebidas aprovadas e fila sem pendências; o painel indica 12/12 testadores. Aprovação dos envios e contagem oficial permanecem a acompanhar. Ver [CP 527](checkpoints-roadmap.md#cp-527-fila-07dez).
 
 **07/12/2026 — Burger Tycoon:** menu de restaurante verificado; prova enviada, total de 12 na rodada. Ver [CP 526](checkpoints-roadmap.md#cp-526-burger-07dez).

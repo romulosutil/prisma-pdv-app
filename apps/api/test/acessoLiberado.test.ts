@@ -38,7 +38,7 @@ const cabecalho = (s: Sessao) => ({ authorization: `Bearer ${s.token}` });
 describe('produção sem cobrança', () => {
   it('assume disabled sem configuração e mantém as guardas de produção', () => {
     const e = { NODE_ENV: 'production', PORT: '3333', DATABASE_URL: 'postgres://db/pdv' };
-    expect(validarConfiguracao({ ...e, BILLING_PROVIDER: 'disabled' })).toEqual({ ambiente: 'production', porta: 3333, databaseUrl: e.DATABASE_URL, billingProvider: 'disabled' });
+    expect(validarConfiguracao({ ...e, BILLING_PROVIDER: 'disabled' })).toEqual({ ambiente: 'production', porta: 3333, databaseUrl: e.DATABASE_URL, billingProvider: 'disabled', migracoes: 'aplicar' });
     expect(validarConfiguracao(e).billingProvider).toBe('disabled');
     expect(() => validarConfiguracao({ ...e, BILLING_PROVIDER: 'mock' })).toThrow('Nenhum provedor');
     expect(() => validarConfiguracao({ ...e, DATABASE_URL: undefined, BILLING_PROVIDER: 'disabled' })).toThrow('DATABASE_URL é obrigatória');

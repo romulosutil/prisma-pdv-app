@@ -9,6 +9,20 @@ export interface Configuracao {
   porta: number;
   databaseUrl: string | undefined;
   billingProvider: 'mock' | 'disabled' | 'google_play';
+  /** `PDV_MIGRACOES`: `aplicar` (padrão) migra o banco na partida, com trava; `verificar` só confere e falha se houver pendentes. */
+  migracoes: ModoMigracoes;
+}
+
+export type ModoMigracoes = 'aplicar' | 'verificar';
+
+/** Mesma regra de `DATABASE_URL` usada na partida e no comando de migração; a mensagem nunca cita o valor. */
+export function validarDatabaseUrl(databaseUrl: string): void {
+  try {
+    const url = new URL(databaseUrl);
+    if (!['postgres:', 'postgresql:'].includes(url.protocol) || !url.hostname) throw new Error();
+  } catch {
+    throw new Error('DATABASE_URL deve ser uma URL PostgreSQL válida.');
+  }
 }
 
 /** Valida as variáveis antes de abrir conexões ou iniciar serviços. */
@@ -22,14 +36,7 @@ export function validarConfiguracao(env: NodeJS.ProcessEnv): Configuracao {
   if (databaseUrl === undefined && ambiente === 'production') {
     throw new Error('DATABASE_URL é obrigatória em produção.');
   }
-  if (databaseUrl !== undefined) {
-    try {
-      const url = new URL(databaseUrl);
-      if (!['postgres:', 'postgresql:'].includes(url.protocol) || !url.hostname) throw new Error();
-    } catch {
-      throw new Error('DATABASE_URL deve ser uma URL PostgreSQL válida.');
-    }
-  }
+  if (databaseUrl !== undefined) validarDatabaseUrl(databaseUrl);
 
   const portaTexto = env.PORT ?? (ambiente === 'production' ? '' : '3333');
   const porta = Number(portaTexto);
@@ -45,7 +52,12 @@ export function validarConfiguracao(env: NodeJS.ProcessEnv): Configuracao {
     throw new Error('Nenhum provedor de cobrança disponível é permitido em produção.');
   }
 
-  return { ambiente, porta, databaseUrl, billingProvider };
+  const migracoes = env.PDV_MIGRACOES?.trim() || 'aplicar';
+  if (migracoes !== 'aplicar' && migracoes !== 'verificar') {
+    throw new Error('PDV_MIGRACOES deve ser aplicar ou verificar.');
+  }
+
+  return { ambiente, porta, databaseUrl, billingProvider, migracoes };
 }
 
 export interface ConfiguracaoPagamentos {

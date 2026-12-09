@@ -15,6 +15,7 @@ const m = vi.hoisted(() => {
     canalObjeto: {}, canal: vi.fn(), cobranca: vi.fn(), agendar: vi.fn((_processar: () => unknown, _registrar: (mensagem: string) => void) => { ordem.push('agendar'); return pararEmail; }), processar: vi.fn((_db: unknown, _opcoes: unknown) => undefined) };
 });
 vi.mock('../src/db/conexao', () => ({ abrirPostgres: m.abrir }));
+vi.mock('../src/db/migracoes', () => ({ aplicarMigracoesPostgres: vi.fn(async () => []) }));
 vi.mock('../src/servidor', () => ({ criarApp: m.criarApp }));
 vi.mock('../src/email/filaCodigo', () => ({ encerrarEntregasExpiradas: m.expirar, validarPendenciasEntrega: m.validar, processarEntregasCodigo: m.processar }));
 vi.mock('../src/email/smtp', async (importOriginal) => ({ ...await importOriginal<typeof import('../src/email/smtp')>(), criarCanalSmtp: m.canal }));

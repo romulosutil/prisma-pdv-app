@@ -8,7 +8,9 @@
     "start": "tsx src/index.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "db:migrar": "tsx src/migrar.ts",
+    "db:verificar": "tsx src/migrar.ts --verificar"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.11",

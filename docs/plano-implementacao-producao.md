@@ -206,7 +206,7 @@ Contrato local implementado para perda do único aparelho: `POST /auth/recuperac
 **Tarefas**
 
 - [ ] **P0-07-A:** inventariar ambiente existente e documentar homologação/produção no Easypanel, versões de runtime, domínio, HTTPS, rede do banco, credenciais e configurações obrigatórias.
-- [ ] **P0-07-B:** criar build/deploy reproduzível do monorepo com `npm ci`, shared e migrações; separar migração controlada da subida concorrente das réplicas e definir compatibilidade para atualização/retorno da API.
+- [ ] **P0-07-B:** criar build/deploy reproduzível do monorepo com `npm ci`, shared e migrações; separar migração controlada da subida concorrente das réplicas e definir compatibilidade para atualização/retorno da API. CP 571 (09/12/2026): migração com `pg_advisory_lock`, `PDV_MIGRACOES=aplicar|verificar`, CLI `db:migrar`/`db:verificar`, guarda expand/contract a partir da 0019, Node 24.23.0 fixado na imagem/CI e passo de migração da imagem no CI; runbook em [deploy-easypanel.md](deploy-easypanel.md#migrações-e-réplicas). Validado só em PGlite (API 1032 testes PASS); faltam CI com PostgreSQL/Docker, deploy na homologação e ensaio de duas réplicas e de retorno.
 - [ ] **P0-07-C:** falhar de forma explícita em produção com API/billing/configuração inválidos; manter segredos fora do repositório, logs e variáveis públicas do app.
 - [ ] **P0-07-D:** configurar backup criptografado, retenção e restauração; meta inicial proposta: perda máxima de uma hora dos dados já sincronizados e recuperação do serviço em até quatro horas, a validar em exercício.
 - [ ] **P0-07-E:** adicionar logs estruturados sem dados sensíveis, rastreio de erros de app/API e alertas de indisponibilidade, falha de login, sync e eventos de assinatura; testar o recebimento de alertas.

@@ -1,6 +1,7 @@
 import { MockBillingProvider, relogioSistema } from '@pdv/shared';
 import type { FastifyInstance } from 'fastify';
 import { abrirPostgres, type Conexao } from './db/conexao';
+import { aplicarMigracoesPostgres } from './db/migracoes';
 import { lerConfiguracaoEntregaCodigo } from './email/configuracaoEntrega';
 import { encerrarEntregasExpiradas, processarEntregasCodigo, validarPendenciasEntrega } from './email/filaCodigo';
 import { criarCanalSmtp } from './email/smtp';
@@ -51,6 +52,7 @@ export async function iniciarHomologacaoEmail(env: NodeJS.ProcessEnv = process.e
     return parada;
   };
   try {
+    await aplicarMigracoesPostgres(databaseUrl);
     conexao = await abrirPostgres(databaseUrl);
     await encerrarEntregasExpiradas(conexao.db, relogioSistema);
     await validarPendenciasEntrega(conexao.db, emissao, relogioSistema);

@@ -15,6 +15,7 @@ import {
 import { asc, eq, getTableName, is, sql } from 'drizzle-orm';
 import { PgTable } from 'drizzle-orm/pg-core';
 import { abrirPglite, abrirPostgres, type Conexao, type Db } from '../src/db/conexao';
+import { aplicarMigracoesPostgres } from '../src/db/migracoes';
 import type { FonteEan } from '../src/fontes/fonte';
 import type { ConfigPagamentos } from '../src/deps';
 import type { ConectorPix } from '../src/pagamentos/conectores/tipos';
@@ -53,6 +54,7 @@ export const abrirBanco = async (): Promise<Conexao> => {
   if (!['postgres:', 'postgresql:'].includes(url.protocol) || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) || url.pathname !== '/pdv_test') {
     throw new Error('PDV_TEST_POSTGRES_URL deve apontar para o banco local dedicado pdv_test.');
   }
+  await aplicarMigracoesPostgres(endereco);
   const conexao = await abrirPostgres(endereco);
   try {
     // Em PGlite cada arquivo recebe um banco novo; PostgreSQL também começa isolado por arquivo.

@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { relogioSistema } from '@pdv/shared';
 const m = vi.hoisted(() => ({ fechar: vi.fn(), criar: vi.fn(), cobrar: vi.fn(), email: vi.fn(), listen: vi.fn(), close: vi.fn() }));
 vi.mock('../src/db/conexao', () => ({ abrirPostgres: async () => ({ db: {}, fechar: m.fechar }) }));
+vi.mock('../src/db/migracoes', async original => ({ ...await original<typeof import('../src/db/migracoes')>(), prepararBancoPostgres: vi.fn(async () => undefined) }));
 vi.mock('../src/email/filaCodigo', () => ({ encerrarEntregasExpiradas: vi.fn(), validarPendenciasEntrega: vi.fn(), processarEntregasCodigo: vi.fn() }));
 vi.mock('../src/email/smtp', async original => ({ ...await original<typeof import('../src/email/smtp')>(), criarCanalSmtp: vi.fn(() => ({})) }));
 vi.mock('../src/servidor', () => ({ criarApp: m.criar }));

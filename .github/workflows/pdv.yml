@@ -45,7 +45,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: 24.23.0
           cache: npm
       - run: npm ci
       - run: npm run typecheck
@@ -75,6 +75,25 @@ jobs:
           a.notEqual(process.getuid(),0);
           for(const p of ["/app/node_modules/tsx","/app/apps/api/drizzle","/app/packages/shared/src/index.ts"])a.ok(fs.existsSync(p),p);
           for(const p of ["/app/.git","/app/apps/mobile","/app/apps/api/.env.docker-context-check","/app/apps/api/.data","/app/node_modules/vitest","/app/node_modules/typescript","/app/apps/api/test"])a.ok(!fs.existsSync(p),p);'
+
+      - name: Verify controlled migration command in the image
+        run: |
+          set -eu
+          docker run --rm --network host -e PGPASSWORD=postgres postgres:17-alpine \
+            psql -h 127.0.0.1 -U postgres -d pdv_test -v ON_ERROR_STOP=1 -c 'CREATE DATABASE pdv_migracao_ci'
+          migrar() {
+            docker run --rm --network host \
+              -e DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/pdv_migracao_ci \
+              --entrypoint node pdv-api:ci --import tsx src/migrar.ts "$@"
+          }
+          # Banco novo: a verificação deve acusar pendências (código 1).
+          if saida=$(migrar --verificar 2>&1); then echo "A verificacao deveria falhar com migracoes pendentes."; exit 1; fi
+          echo "$saida"
+          echo "$saida" | grep -q 'pendentes'
+          migrar
+          migrar --verificar
+          # Segunda aplicacao: nada pendente.
+          migrar
 
   deploy:
     name: Deploy validated main

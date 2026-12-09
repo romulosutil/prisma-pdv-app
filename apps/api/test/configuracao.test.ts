@@ -30,9 +30,9 @@ describe('configuração da API', () => {
   });
 
   it.each(['development', 'test'])('mantém defaults e aceita PostgreSQL em %s', (ambiente) => {
-    expect(validarConfiguracao({ NODE_ENV: ambiente })).toEqual({ ambiente, porta: 3333, databaseUrl: undefined, billingProvider: 'disabled' });
+    expect(validarConfiguracao({ NODE_ENV: ambiente })).toEqual({ ambiente, porta: 3333, databaseUrl: undefined, billingProvider: 'disabled', migracoes: 'aplicar' });
     expect(validarConfiguracao({ NODE_ENV: ambiente, PORT: '8080', BILLING_PROVIDER: 'mock', DATABASE_URL: 'postgres://localhost/banco' }))
-      .toEqual({ ambiente, porta: 8080, databaseUrl: 'postgres://localhost/banco', billingProvider: 'mock' });
+      .toEqual({ ambiente, porta: 8080, databaseUrl: 'postgres://localhost/banco', billingProvider: 'mock', migracoes: 'aplicar' });
   });
 
   it('assume development quando NODE_ENV está ausente', () => {
@@ -83,5 +83,17 @@ describe('configuração da API', () => {
       expect(mensagem).toContain(trechoEsperado);
       expect(mensagem).not.toContain(segredo);
     }
+  });
+});
+
+describe('PDV_MIGRACOES', () => {
+  it('padrão é aplicar e aceita verificar', () => {
+    expect(validarConfiguracao({ NODE_ENV: 'test' }).migracoes).toBe('aplicar');
+    expect(validarConfiguracao({ NODE_ENV: 'test', PDV_MIGRACOES: ' verificar ' }).migracoes).toBe('verificar');
+    expect(validarConfiguracao({ NODE_ENV: 'test', PDV_MIGRACOES: 'aplicar' }).migracoes).toBe('aplicar');
+  });
+
+  it.each(['VERIFICAR', 'nao', 'true', 'pular'])('rejeita o valor inválido %s sem citá-lo', (valor) => {
+    expect(() => validarConfiguracao({ NODE_ENV: 'test', PDV_MIGRACOES: valor })).toThrow('PDV_MIGRACOES deve ser aplicar ou verificar.');
   });
 });

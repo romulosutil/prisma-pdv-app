@@ -12,6 +12,7 @@ import {
   validarConfiguracao,
 } from './configuracao';
 import { abrirPglite, abrirPostgres, type Conexao } from './db/conexao';
+import { ErroMigracoes, prepararBancoPostgres } from './db/migracoes';
 import { lerConfiguracaoEntregaCodigo } from './email/configuracaoEntrega';
 import { ErroCanalEmail } from './email/contrato';
 import { encerrarEntregasExpiradas, processarEntregasCodigo, validarPendenciasEntrega } from './email/filaCodigo';
@@ -95,8 +96,13 @@ export async function iniciarApi(): Promise<{ app: FastifyInstance; parar: () =>
     return parada;
   };
   try {
-    conexao = configuracao.databaseUrl ? await abrirPostgres(configuracao.databaseUrl)
-      : await abrirPglite(fileURLToPath(new URL('../.data/pglite', import.meta.url)));
+    if (configuracao.databaseUrl) {
+      // Migração fica fora da conexão de serviço: com PDV_MIGRACOES=verificar o schema não é alterado aqui.
+      await prepararBancoPostgres(configuracao.databaseUrl, configuracao.migracoes);
+      conexao = await abrirPostgres(configuracao.databaseUrl);
+    } else {
+      conexao = await abrirPglite(fileURLToPath(new URL('../.data/pglite', import.meta.url)));
+    }
     await encerrarEntregasExpiradas(conexao.db, relogio);
     await validarPendenciasEntrega(conexao.db, emissao, relogio);
     await limparSuporteConcluido(conexao.db, relogio);
@@ -147,7 +153,7 @@ export async function iniciarApi(): Promise<{ app: FastifyInstance; parar: () =>
     return { app, parar };
   } catch (erro) {
     try { await parar(); } catch { /* preservar somente erro local */ }
-    if (erro instanceof ErroCanalEmail) throw erro;
+    if (erro instanceof ErroCanalEmail || erro instanceof ErroMigracoes) throw erro;
     throw new Error('Falha ao iniciar a API.');
   }
 }

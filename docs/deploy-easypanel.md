@@ -6,9 +6,28 @@ Destino autorizado: projeto existente `aladdin`, serviços próprios `pdv-api` e
 
 - PostgreSQL17 com volume persistente, banco/usuário próprios e porta5432 somente na rede interna. Copiar a URL interna gerada para DATABASE_URL do serviço API, sem expor senha em logs ou commits.
 - Fonte da API: repositório `romulosutil/prisma-pdv-app`, branch `codex/pdv-deploy`, contexto `/`, builder Dockerfile da raiz. Desativar o auto deploy nativo para evitar pular o CI ou disparar implantação duplicada.
-- Runtime Node24, usuário node e porta interna3333. A imagem instala somente dependências de produção da API/shared; tsx é dependência de runtime, e shared continua como fonte TypeScript. Drizzle aplica migrações no início, antes de servir tráfego.
+- Runtime Node24, usuário node e porta interna3333. A imagem instala somente dependências de produção da API/shared; tsx é dependência de runtime, e shared continua como fonte TypeScript. A imagem base é fixada em versão exata do Node 24 (a mesma do `setup-node` do CI). O schema é migrado conforme a seção "Migrações e réplicas", antes de servir tráfego.
 - Configurar domínio HTTPS do serviço para HTTP interno3333. /saude executa SELECT1 no banco; o healthcheck da imagem usa essa rota. Não publicar porta do PostgreSQL.
 - Iniciar com uma réplica. Fazer backup antes de mudanças de schema e manter cópia fora da VPS com restauração testada. Backup não é considerado configurado apenas pela existência do volume.
+
+## Migrações e réplicas
+
+A migração do banco é separada da conexão de serviço da API e controlada por `PDV_MIGRACOES`:
+
+- `aplicar` (padrão): a partida aplica as migrações pendentes sob `pg_advisory_lock` (chave fixa do PDV, uma sessão só). É seguro com uma réplica e com partida simultânea de várias: as réplicas entram em fila e as seguintes não encontram nada pendente. Valor inválido impede a partida.
+- `verificar`: a API não altera o schema. Se houver migração pendente, a partida falha com a lista das tags e a orientação de migrar antes. Banco à frente do código (retorno de versão) sobe com aviso no log, com a quantidade de migrações desconhecidas.
+
+Para duas ou mais réplicas, ou para um deploy com janela controlada:
+
+1. Fazer backup do banco (e conferir a restauração conforme a seção acima).
+2. Rodar a migração uma vez, com a imagem da nova versão e a `DATABASE_URL` do serviço: `npm run db:migrar -w @pdv/api`, ou `node --import tsx src/migrar.ts` em `/app/apps/api` (console do container ou serviço one-off com a mesma imagem). Conferir sem alterar: `npm run db:verificar -w @pdv/api` ou `... src/migrar.ts --verificar` (código de saída 1 se houver pendentes). O comando não imprime a URL do banco.
+3. Com `PDV_MIGRACOES=verificar` nas réplicas, liberar a nova versão. Réplica que subir antes da migração falha na partida em vez de servir com schema antigo.
+
+Política expand/contract: a migração da versão N+1 tem de funcionar com a API da versão N (só adicionar tabelas, colunas anuláveis ou com padrão, índices). Contração (`DROP TABLE`, `DROP COLUMN`, `RENAME`, mudança de tipo, `SET NOT NULL`, `DROP CONSTRAINT`) só numa versão posterior, quando N deixou de ser alvo de retorno, e o arquivo SQL leva a linha `-- pdv:contracao-aprovada`. O teste `compatibilidadeMigracoes.test.ts` falha para contração sem esse marcador nas migrações a partir da 0019 (0000–0018 já foram aplicadas em produção).
+
+Retorno de versão: reimplantar o commit validado anterior, sem reverter o schema. Reverter código não desfaz migração; por isso o schema N+1 precisa continuar compatível com a API N (a API anterior sobe com aviso de migrações desconhecidas em modo `verificar`). Restauração de backup é recurso de incidente e perde os dados gravados depois do backup.
+
+O CI roda o comando de migração dentro da imagem construída, contra um PostgreSQL 17 descartável: `--verificar` (pendências, código 1), aplicar, `--verificar` (código 0). Isso valida a imagem no CI; não indica que o processo tenha sido executado em produção.
 
 ## Ambiente da API
 

@@ -6874,3 +6874,17 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
 - **Limites:** dados sintéticos pequenos de CI; não mede o RTO real nem o volume da homologação. Nada implantado no Easypanel; nenhuma chave do dono gerada. AC-P0-07-2 e P0-07-D continuam abertos.
 - **Pendências para `[x]`:** o dono gerar o par de chaves da homologação fora do servidor; implantar `pdv-backup-homologacao`; 24 h de backups horários com retenção observada; restauração cronometrada dos dados da homologação em banco isolado com `verificar` PASS e reconexão de aparelho; depois produção.
 - **Próximo passo:** gerar as chaves (`age-keygen -o pdv-backup-homologacao.key`, privada offline) e implantar o serviço em homologação conforme [backup-criptografado.md](backup-criptografado.md).
+
+<a id="cp-575-etapas-p0-07-d-no-roadmap"></a>
+
+## CP 575 — P0-07-D: etapas restantes registradas no plano e no roadmap
+
+- **Data:** 09/12/2026, aproximadamente 15h20, America/Sao_Paulo.
+- **Etapa:** P0-07-D ([plano](plano-implementacao-producao.md#p0-07--implantação-backups-e-operação)). Continuação do [CP 574](#cp-574-p0-07-d-ci-backup-restauracao). Pedido do usuário: deixar tudo documentado como etapas do roadmap.
+- **Construído (documentação):**
+  - Plano: o item P0-07-D ganhou as subetapas D1–D7 com caixa de seleção. D1 (construir e validar em CI) marcada `[x]` com base no CI 48330388165; D2 chaves do dono, D3 implantar `pdv-backup-homologacao`, D4 observar 24 h, D5 restauração cronometrada com aparelho substituto (AC-P0-07-2), D6 produção com chave própria e 7 dias sem falha, D7 decisão do usuário sobre o agendamento diário do Easypanel. O item pai só recebe `[x]` com D1–D6. AC-P0-07-2 aponta para D5.
+  - Roadmap: entrada datada de 09/12 no topo com a ordem D2→D7; em R5, item novo do backup criptografado e o item "Restaurar um backup do servidor..." ligado a D5; ordem de pendências (passo 4) citando D2–D5; backlog de cópia externa e alertas com o ponto de partida já existente (`.dump.age` cifrados, `estado.json` e `saude`).
+  - Runbook [backup-criptografado.md](backup-criptografado.md): estado atualizado para "aprovado no CI" e tabela "Etapas no roadmap" ligando cada etapa ao seu procedimento.
+- **Validado:** links relativos e âncoras dos arquivos alterados conferidos por script local.
+- **Não muda:** nada implantado, nenhuma chave gerada; P0-07-D e AC-P0-07-2 continuam abertos.
+- **Próximo passo:** D2, gerar as chaves da homologação (ação do usuário).

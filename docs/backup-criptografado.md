@@ -1,6 +1,22 @@
 # Backup criptografado do PDV (P0-07-D)
 
-Runbook do serviço `pdv-backup`. Estado: construído e validado só localmente (testes unitários e ida e volta com `age`). Nada foi implantado; a imagem, o `pg_dump`/`pg_restore` reais e o passo do CI ainda não rodaram. Ver [CP 573](checkpoints-roadmap.md#cp-573-p0-07-d-backup-criptografado) e o item P0-07-D do [plano](plano-implementacao-producao.md#p0-07--implantação-backups-e-operação).
+Runbook do serviço `pdv-backup`. Estado em 09/12/2026: construído e aprovado no CI 48330388165 com PostgreSQL 17 e dados sintéticos (imagem, backup cifrado, recusas, restauração e `verificar` PASS). Nada foi implantado no Easypanel e nenhuma chave do dono foi gerada. Ver [CP 573](checkpoints-roadmap.md#cp-573-p0-07-d-backup-criptografado) e [CP 574](checkpoints-roadmap.md#cp-574-p0-07-d-ci-backup-restauracao).
+
+## Etapas no roadmap
+
+As etapas com caixa de seleção ficam no item P0-07-D do [plano](plano-implementacao-producao.md#p0-07--implantação-backups-e-operação). Este runbook traz o procedimento de cada uma.
+
+| Etapa | Estado | Procedimento |
+|---|---|---|
+| D1 — construir e validar em CI | Concluída (CP 574) | Passo "Encrypted backup and timed restore" do CI |
+| D2 — chaves da homologação (dono) | Pendente, depende do usuário | [Gerar o par de chaves](#gerar-o-par-de-chaves-dono-fora-do-servidor) |
+| D3 — implantar `pdv-backup-homologacao` | Pendente | [Implantação no Easypanel](#implantação-no-easypanel) |
+| D4 — observar 24 h | Pendente | [Verificação diária manual](#verificação-diária-manual) |
+| D5 — restauração cronometrada com aparelho substituto | Pendente | [Restauração passo a passo](#restauração-passo-a-passo) |
+| D6 — produção com chave própria, 7 dias sem falha | Pendente | Repetir D2–D4 para `pdv-backup` |
+| D7 — decisão sobre o agendamento diário do Easypanel | Decisão do usuário, após D5 e D6 | [Agendamento diário atual](#agendamento-diário-atual-do-easypanel) |
+
+Fora da P0-07-D (backlog decidido pelo usuário em 01/11/2026): cópia externa à VPS e alertas de falha/atraso.
 
 ## Objetivo e metas
 

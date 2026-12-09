@@ -95,6 +95,85 @@ jobs:
           # Segunda aplicacao: nada pendente.
           migrar
 
+      - name: Encrypted backup and timed restore
+        run: |
+          set -eu
+          docker build --file scripts/pdv-backup/Dockerfile --tag pdv-backup:ci .
+          # Tudo efemero: chaves age, bancos e backups vivem so neste job.
+          trabalho="$RUNNER_TEMP/pdv-backup-ci"
+          chaves="$trabalho/chaves"; dados="$trabalho/backups"; saida="$trabalho/verificacao"
+          mkdir -p "$chaves" "$dados" "$saida"
+          usuario="$(id -u):$(id -g)"
+          origem=postgres://postgres:postgres@127.0.0.1:5432/pdv_backup_origem_ci
+          destino=postgres://postgres:postgres@127.0.0.1:5432/pdv_backup_restaurado_ci
+          pg() { docker run --rm -i --network host -e PGPASSWORD=postgres postgres:17-alpine psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 "$@"; }
+          bk() { # bk <imagem> <comando...>
+            docker run --rm --network host --user "$usuario" \
+              -v "$dados:/backups" -v "$chaves:/chaves" -v "$saida:/saida" \
+              -e DATABASE_URL="$origem" -e PDV_RESTAURACAO_DATABASE_URL="$destino" \
+              -e PDV_BACKUP_AGE_RECIPIENT="$publica" \
+              "$@"
+          }
+          cli() { bk pdv-backup:ci node /app/scripts/pdv-backup/pdv-backup.mjs "$@"; }
+          deve_falhar() { # deve_falhar <descricao> <comando...>
+            descricao="$1"; shift
+            if saida_cmd=$("$@" 2>&1); then echo "Deveria ter falhado: $descricao"; exit 1; fi
+            echo "Recusa esperada ($descricao): $saida_cmd" | head -c 600; echo
+          }
+
+          # Par de chaves age efemero gerado dentro do conteiner; a privada so e montada na restauracao.
+          publica=""
+          docker run --rm --user "$usuario" -v "$chaves:/chaves" --entrypoint sh pdv-backup:ci -c \
+            'age-keygen -o /chaves/id.txt 2>/dev/null; age-keygen -o /chaves/outra.txt 2>/dev/null'
+          publica="$(docker run --rm --user "$usuario" -v "$chaves:/chaves:ro" --entrypoint age-keygen pdv-backup:ci -y /chaves/id.txt)"
+          case "$publica" in age1*) ;; *) echo "Chave publica age invalida."; exit 1 ;; esac
+
+          # Origem migrada com a imagem da API e populada com dados representativos.
+          pg -d pdv_test -c 'CREATE DATABASE pdv_backup_origem_ci'
+          pg -d pdv_test -c 'CREATE DATABASE pdv_backup_restaurado_ci'
+          docker run --rm --network host -e DATABASE_URL="$origem" --entrypoint node pdv-api:ci --import tsx src/migrar.ts
+          pg -d pdv_backup_origem_ci -f - < scripts/test/fixtures/backup-semente.sql
+
+          # Backup cifrado.
+          cli executar
+          arquivo="$(ls "$dados"/pdv-pdv_backup_origem_ci-*.dump.age)"
+          test "$(ls "$dados"/pdv-pdv_backup_origem_ci-*.dump.age | wc -l)" = 1
+          test -s "$arquivo.json"
+          test "$(head -c 21 "$arquivo")" = 'age-encryption.org/v1'
+          if [ "$(head -c 5 "$arquivo")" = 'PGDMP' ]; then echo "Backup sem criptografia."; exit 1; fi
+          if ls "$dados"/*.partial >/dev/null 2>&1; then echo ".partial remanescente."; exit 1; fi
+          if grep -qE 'postgres(ql)?://' "$dados/estado.json" "$arquivo.json"; then echo "Estado ou manifesto citam credenciais."; exit 1; fi
+          nome="$(basename "$arquivo")"
+          cli saude
+
+          # Arquivo adulterado e recusado antes de tocar no destino.
+          cp "$arquivo" "$dados/adulterado.dump.age"; cp "$arquivo.json" "$dados/adulterado.dump.age.json"
+          printf 'x' >> "$dados/adulterado.dump.age"
+          deve_falhar "sha256 divergente" cli restaurar --arquivo /backups/adulterado.dump.age --identidade /chaves/id.txt
+          rm -f "$dados/adulterado.dump.age" "$dados/adulterado.dump.age.json"
+
+          # Destino igual a origem e recusado.
+          deve_falhar "destino igual a origem" \
+            docker run --rm --network host --user "$usuario" -v "$dados:/backups" -v "$chaves:/chaves" \
+              -e DATABASE_URL="$origem" -e PDV_RESTAURACAO_DATABASE_URL="$origem" \
+              pdv-backup:ci node /app/scripts/pdv-backup/pdv-backup.mjs restaurar --arquivo "/backups/$nome" --identidade /chaves/id.txt
+
+          # Chave errada falha e deixa o destino vazio (transacao unica).
+          deve_falhar "chave age errada" cli restaurar --arquivo "/backups/$nome" --identidade /chaves/outra.txt
+          tabelas="$(pg -d pdv_backup_restaurado_ci -At -c "SELECT count(*) FROM pg_tables WHERE schemaname IN ('public','drizzle')")"
+          test "$tabelas" = 0
+
+          # Restauracao cronometrada (RTO) e verificacao contra a origem.
+          inicio=$(date +%s)
+          cli restaurar --arquivo "/backups/$nome" --identidade /chaves/id.txt
+          echo "Restauracao concluida em $(( $(date +%s) - inicio )) s (incluindo inicio do conteiner)."
+          cli verificar --origem-env DATABASE_URL --destino-env PDV_RESTAURACAO_DATABASE_URL --saida /saida | tee "$saida/stdout.json"
+          grep -q '"resultado": "PASS"' "$saida/stdout.json"
+
+          # Segunda restauracao no mesmo destino (agora nao vazio) e recusada.
+          deve_falhar "destino nao vazio" cli restaurar --arquivo "/backups/$nome" --identidade /chaves/id.txt
+          rm -rf "$trabalho"
+
   deploy:
     name: Deploy validated main
     needs: validate

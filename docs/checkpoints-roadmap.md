@@ -6840,3 +6840,23 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
 - **Não validado:** nada foi implantado nem alterado no Easypanel. Não se sabe se `pdv-api` e `pdv-api-homologacao` já definem `BILLING_PROVIDER` e `PDV_API_PUBLIC_URL`, nem se, com `google_play`, têm credencial, token e chave completos. Se faltar algo, o próximo deploy não sobe, como planejado, e o log lista as variáveis.
 - **Pendências para `[x]`:** conferir as variáveis dos dois serviços no painel antes do deploy; implantar na homologação com `/saude` 200; ensaiar uma partida com variável inválida e conferir log e falha (AC-P0-07-1); conferir no log real que a query sai redigida.
 - **Próximo passo:** commitar, rodar o CI e conferir as variáveis no Easypanel antes do deploy.
+<a id="cp-573-p0-07-d-backup-criptografado"></a>
+
+## CP 573 — P0-07-D: backup criptografado com retenção e restauração verificável
+
+- **Data:** 09/12/2026, aproximadamente 14h40, America/Sao_Paulo.
+- **Etapa:** P0-07-D ([plano](plano-implementacao-producao.md#p0-07--implantação-backups-e-operação)). Continuação do CP 572.
+- **Já existia antes deste CP:** agendamento diário de backup no Easypanel (sete cópias), backups locais, healthchecks e evidências de restauração do R0/R5 ([r0-restauracao-backup.md](r0-restauracao-backup.md), [r5-piloto-backup-suporte.md](r5-piloto-backup-suporte.md)), `verificar-restauracao-r5.sql` e `comparar-restauracao.mjs`. Cópia externa e alertas de backup seguem no backlog (decisão do usuário em 01/11/2026).
+- **Construído (não commitado):**
+  - `scripts/pdv-backup/pdv-backup.mjs`: serviço `pdv-backup` com os subcomandos `agendar`, `executar`, `saude`, `restaurar` e `verificar`. `pg_dump --format=custom --no-owner --no-privileges` cifrado em fluxo com `age` para chaves públicas (`PDV_BACKUP_AGE_RECIPIENT`); chave privada recusada na variável e nunca presente no servidor. Arquivos `pdv-<banco>-<UTC>.dump.age`, manifesto `.json` (sha256, bytes, duração, versões) e `estado.json`. Intervalo `PDV_BACKUP_INTERVALO_MIN` (padrão 60). `restaurar` recusa destino igual à origem, destino não vazio e sha256 divergente, usa transação única e mede a duração. Logs saneados (sem URL, senha ou chave).
+  - `scripts/pdv-backup/retencao.mjs`: retenção GFS em America/Sao_Paulo (48 horários, 14 diários, 8 semanais por padrão), aplicada só após sucesso, e limpeza de parciais órfãos.
+  - `scripts/pdv-backup/Dockerfile` e `Dockerfile.dockerignore`: Node 24.23.0, `postgresql-client-17` do PGDG e `age`; usuário `node`; `HEALTHCHECK` com `saude`.
+  - `scripts/test/pdv-backup.test.mjs` e `scripts/test/fixtures/backup-semente.sql`: 20 testes novos e a semente de dados para o CI.
+  - `.github/workflows/pdv.yml`: passo "Encrypted backup and timed restore" (build da imagem, par de chaves efêmero, backup, checagem de formato cifrado e de ausência de credenciais, recusas esperadas, restauração cronometrada e `verificar` PASS).
+  - Docs: [backup-criptografado.md](backup-criptografado.md) (novo), [deploy-easypanel.md](deploy-easypanel.md), [operacao-backup-suporte.md](operacao-backup-suporte.md) e o item P0-07-D do plano.
+- **Validado localmente (09/12/2026):** `node --test scripts/test/*.test.mjs` = 30 testes, 30 PASS (20 novos, incluindo ida e volta com `age` real no Windows); `npm run typecheck` PASS; o workflow YAML foi analisado por js-yaml sem erro.
+- **Validado externamente:** nada.
+- **Aprovado pelo usuário:** nada.
+- **Não validado:** não há PostgreSQL nem Docker nesta máquina, e o download de binários portáteis do PostgreSQL foi bloqueado pela política da sessão. A imagem nunca foi construída; `pg_dump`, `pg_restore` e `psql` reais, a semente SQL e o passo do CI nunca rodaram. Nada foi implantado, o Easypanel não foi alterado e nenhum par de chaves de produção foi gerado. O ensaio cronometrado de restauração (RTO) com dados reais da homologação não foi feito, nem a posse do volume `/backups` pelo usuário `node`.
+- **Pendências para `[x]`:** CI verde com o passo novo (PostgreSQL 17 + Docker); o dono gerar o par de chaves da homologação fora do servidor e implantar `pdv-backup-homologacao`; 24 h de backups horários com a retenção observada; restauração cronometrada dos dados da homologação em banco isolado com `verificar` PASS e reconexão de aparelho; só então produção. O agendamento diário atual do Easypanel fica até 7 dias de sucesso do novo serviço e uma restauração aprovada. AC-P0-07-2 não é marcado. Limites mantidos: cópia ainda na mesma VPS e sem alertas automáticos.
+- **Próximo passo:** commitar, rodar o CI por `workflow_dispatch` nesta branch, sem deploy de produção. Depois, o dono gera as chaves e implanta em homologação.

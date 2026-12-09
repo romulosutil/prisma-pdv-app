@@ -1,0 +1,9 @@
+**
+!scripts/pdv-backup/
+!scripts/pdv-backup/**
+!scripts/verificar-restauracao-r5.sql
+!scripts/comparar-restauracao.mjs
+scripts/pdv-backup/Dockerfile
+scripts/pdv-backup/Dockerfile.dockerignore
+**/*.md
+**/.env*

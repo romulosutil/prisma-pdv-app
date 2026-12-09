@@ -8,7 +8,7 @@ Destino autorizado: projeto existente `aladdin`, serviços próprios `pdv-api` e
 - Fonte da API: repositório `romulosutil/prisma-pdv-app`, branch `codex/pdv-deploy`, contexto `/`, builder Dockerfile da raiz. Desativar o auto deploy nativo para evitar pular o CI ou disparar implantação duplicada.
 - Runtime Node24, usuário node e porta interna3333. A imagem instala somente dependências de produção da API/shared; tsx é dependência de runtime, e shared continua como fonte TypeScript. A imagem base é fixada em versão exata do Node 24 (a mesma do `setup-node` do CI). O schema é migrado conforme a seção "Migrações e réplicas", antes de servir tráfego.
 - Configurar domínio HTTPS do serviço para HTTP interno3333. /saude executa SELECT1 no banco; o healthcheck da imagem usa essa rota. Não publicar porta do PostgreSQL.
-- Iniciar com uma réplica. Fazer backup antes de mudanças de schema e manter cópia fora da VPS com restauração testada. Backup não é considerado configurado apenas pela existência do volume.
+- Iniciar com uma réplica. Fazer backup antes de mudanças de schema e manter cópia fora da VPS com restauração testada (a cópia externa está no backlog por decisão do usuário em 01/11/2026, mas continua exigida). Backup não é considerado configurado apenas pela existência do volume.
 
 ## Migrações e réplicas
 
@@ -28,6 +28,10 @@ Política expand/contract: a migração da versão N+1 tem de funcionar com a AP
 Retorno de versão: reimplantar o commit validado anterior, sem reverter o schema. Reverter código não desfaz migração; por isso o schema N+1 precisa continuar compatível com a API N (a API anterior sobe com aviso de migrações desconhecidas em modo `verificar`). Restauração de backup é recurso de incidente e perde os dados gravados depois do backup.
 
 O CI roda o comando de migração dentro da imagem construída, contra um PostgreSQL 17 descartável: `--verificar` (pendências, código 1), aplicar, `--verificar` (código 0). Isso valida a imagem no CI; não indica que o processo tenha sido executado em produção.
+
+## Backup criptografado
+
+O serviço `pdv-backup` (um por ambiente, `pdv-backup-homologacao` primeiro) gera backups horários cifrados com `age`, com retenção e restauração verificável. Imagem própria em `scripts/pdv-backup/Dockerfile`, contexto raiz, volume em `/backups`, sem porta pública. Variáveis, geração de chaves, restauração e limites estão em [backup-criptografado.md](backup-criptografado.md). Enquanto não for implantado e validado, vale o agendamento diário atual do Easypanel.
 
 ## Ambiente da API
 

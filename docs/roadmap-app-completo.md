@@ -1,5 +1,9 @@
 # Roadmap do PDV completo com caixa por usuário
 
+**09/12/2026 — Build 0.1.23 (28):** API `2a34dc9` implantada em homologação (`/sync/revisoes` 401, migrações 0016–0018 aplicadas); AAB 28 assinado com o certificado de upload, validado e enviado para revisão na faixa Play Billing Homologação junto com as listas de testadores. Falta a aprovação da Play e o teste no Samsung. Ver [CP 577](checkpoints-roadmap.md#cp-577-vc28-play-api-homologacao).
+
+**09/12/2026 — Teste fechado:** Play Console confirma 12 testadores por 11 dias; Samsung conectado, porém bloqueado, impedindo a rodada Swaptest. Ver [CP 576](checkpoints-roadmap.md#cp-576-console-samsung-09dez).
+
 **09/12/2026 — Backup criptografado (P0-07-D):** serviço `pdv-backup` construído e aprovado no CI 48330388165 com PostgreSQL 17 (backup cifrado, recusas, restauração e `verificar` PASS com dados sintéticos). Próximas etapas, em ordem: D2 chaves do dono → D3 implantar em homologação → D4 observar 24 h → D5 restauração cronometrada com aparelho substituto → D6 produção → D7 decisão sobre o agendamento diário do Easypanel. Ver [etapas no plano](plano-implementacao-producao.md#p0-07--implantação-backups-e-operação), [runbook](backup-criptografado.md), [CP 573](checkpoints-roadmap.md#cp-573-p0-07-d-backup-criptografado), [CP 574](checkpoints-roadmap.md#cp-574-p0-07-d-ci-backup-restauracao) e [CP 575](checkpoints-roadmap.md#cp-575-etapas-p0-07-d-no-roadmap).
 
 **08/12/2026 — Fechamento:** 12 provas próprias enviadas hoje; painel Swaptest indica 12/12 e fila zerada. Aprovação e reciprocidade continuam a acompanhar. Ver [CP 570](checkpoints-roadmap.md#cp-570-fechamento-08dez).

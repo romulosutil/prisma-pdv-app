@@ -6888,3 +6888,28 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
 - **Validado:** links relativos e âncoras dos arquivos alterados conferidos por script local.
 - **Não muda:** nada implantado, nenhuma chave gerada; P0-07-D e AC-P0-07-2 continuam abertos.
 - **Próximo passo:** D2, gerar as chaves da homologação (ação do usuário).
+<a id="cp-576-console-samsung-09dez"></a>
+
+## CP 576 — Play Console e disponibilidade do Samsung
+
+- **Data:** 09/12/2026, aproximadamente 19h31, America/Sao_Paulo; **etapa:** R7, continuação do CP 570.
+- **Validado externamente:** Play Console atualizado mostra 12 testadores participando continuamente há 11 dias; requisito de 14 dias permanece pendente e botão de solicitação de produção desabilitado. O Samsung SM-S938B foi encontrado pela depuração Wi-Fi, mas estava bloqueado e em repouso.
+- **Limitações:** o Swaptest não foi consultado nesta rodada; não houve teste, envio de prova, revisão, instalação ou desinstalação hoje nesta execução. A contagem oficial não comprova reciprocidade de 12 parceiros.
+- **Arquivos:** roadmap e histórico; sem novo commit.
+- **Próximo passo:** desbloquear o Samsung, conferir a fila e retribuir aos parceiros, mantendo a rotina e a contagem oficial.
+
+<a id="cp-577-vc28-play-api-homologacao"></a>
+
+## CP 577 — API `2a34dc9` em homologação e 0.1.23 (28) enviada à Play
+
+- **Data:** 09/12/2026, aproximadamente 19h48, America/Sao_Paulo. **Etapa:** R6/R7, continuação do [CP 447](#cp-447-r6-api-implantada-em-homologacao-e-0123-27-enviada-a-play-02122026) (última build Play, `16b7235`). Pedido do usuário: gerar e subir a build nova; deploy da API em homologação autorizado.
+- **Correção (construída e validada localmente):** o primeiro build do AAB falhou em `:app:createBundleReleaseJsAndAssets` com "Variáveis públicas não permitidas: EXPO_PUBLIC_PROJECT_ROOT". A trava de `bd281e5` recusava a variável que o próprio Expo CLI (`withMetroMultiPlatform`) define no Metro. `apps/mobile/config/ambiente.js` passou a aceitar só essa variável do Expo, mantendo a recusa de qualquer outra `EXPO_PUBLIC_*`; teste novo em `apps/mobile/test/ambienteBuild.test.ts` (vitest 8/8).
+- **API (validado externamente):** CI 48330388165 verde em `f002923` (HEAD `2a34dc9` só acrescenta docs). `2a34dc9` implantado somente em `aladdin/pdv-api-homologacao` pelo botão Implantar, com nomes e formatos das 27 variáveis conferidos sem ler valores e `PDV_MIGRACOES` ausente (modo `aplicar`). Por HTTPS: `/saude` 200, `/sync/revisoes` 401 (antes 404), `/suporte/solicitacoes` 401, `/assinatura/configuracao` e `/auth/cadastro/configuracao` 200, cabeçalho `X-Pdv-Agora` presente. Como a API só sobe depois de migrar, as migrações 0016–0018 (aditivas) foram aplicadas. Produção não foi tocada.
+- **App:**
+  - `builds/pdv-homologacao-0.1.23-play-billing-vc28-aab-sem-assinatura.aab`: SHA-256 `b4d59490be3142615068ee4760412e7186ee17678c8cefeb8b0c8f98ff92f486`, verificador PASS (bundle JS de 4.537.344 bytes, host de homologação, 1.921 fontes).
+  - O titular digitou a senha no `jarsigner` e gerou `builds/pdv-homologacao-0.1.23-play-billing-vc28-assinado.aab`: 49.754.276 bytes, SHA-256 `02d662b88a51ab6f0793958b9e4a3942987e411571322592a469bdf07f7cf4e3`, `jar verified`, certificado SHA-256 `8B:86:81:…:D9:40` (o mesmo das versões 26 e 27), `bundletool validate` 1.18.3 PASS, versionCode 28, versionName 0.1.23, pacote `br.com.pdv.mobile`.
+- **Play Console (validado externamente):**
+  - O titular anexou o AAB (limite de 10 MB no envio pelo navegador). Na faixa "Teste fechado - Play Billing Homologação" foi criada a versão "0.1.23 (28)": App bundle 28, API 24+, alvo 36, notas pt-BR, "Tudo pronto para o lançamento", nenhum aparelho perdeu compatibilidade. A 27 deixa de ser incluída.
+  - A Visão geral da publicação tinha 2 mudanças na faixa: a versão 28 e uma pendência anterior (adicionar as listas "Testadores iniciais" e "Teste fechado MVP"). O Play Console só as envia juntas; com a delegação do usuário ("tome as decisões pragmáticas"), as duas foram enviadas para revisão. Às 19h47 estavam nas verificações rápidas (até 16 min), antes da revisão do Google.
+- **Não comprovado:** aprovação da Play, instalação da 28 no Samsung e o fluxo de revisão de venda contra a API real.
+- **Próximo passo:** acompanhar a revisão; após a aprovação, atualizar o Samsung pela Play e testar Revisões, troco/"Desfazer recebimento" e os estados da compra Play contra a homologação.

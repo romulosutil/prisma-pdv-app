@@ -6927,3 +6927,17 @@ Cada novo checkpoint deve conter identificador único, data em America/Sao_Paulo
   - Foram ativadas as Opções do desenvolvedor da Play Store e tocado o interruptor "Compartilhamento interno de apps"; o estado final não foi confirmado porque o aparelho passou a ser usado pelo titular.
 - **Não comprovado:** instalação da 28 no S25.
 - **Próximo passo:** com o compartilhamento interno ligado, abrir `https://play.google.com/apps/test/br.com.pdv.mobile/28` no S25 e instalar; ou aguardar a aprovação da revisão e instalar pela página do app.
+
+<a id="cp-579-vc28-s25-instalada"></a>
+
+## CP 579 — 0.1.23 (28) instalada no S25 pelo compartilhamento interno da Play
+
+- **Data:** 09/12/2026, aproximadamente 20h16, America/Sao_Paulo. **Etapa:** R6/R7, correção do [CP 578](#cp-578-vc28-s25-instalacao). Pedido do usuário: tentar de novo e atualizar o número da versão.
+- **Causa da falha anterior:** o link do Pesquisador de pacotes (`/apps/test/br.com.pdv.mobile/28`) é um link de versão histórica; a Play só o resolve para versões já lançadas em faixa. Com a 28 ainda em revisão, o log da Play mostrou `reason=historical_version_link`, `version=0`, `status_code 1010`. Além disso, o interruptor "Compartilhamento interno de apps" do S25 ainda pedia a confirmação "Ativar", agora dada.
+- **Validado externamente:**
+  - O titular soltou o AAB assinado de [CP 577](#cp-577-vc28-play-api-homologacao) (SHA-256 `02d662b8…f4e3`) na página de compartilhamento interno; o nome da versão foi definido como "0.1.23 (28) homologação Play Billing" (link válido até 7 de fev. de 2027).
+  - No S25 (SM-S938B), a Play abriu a página "versão de teste interno compartilhada com você" e instalou: `versionCode=28`, `versionName=0.1.23 (28) homologação Play Billing`, `installerPackageName=com.android.vending`.
+  - O app abriu na tela de boas-vindas ("Seu balcão inteiro no celular."), sem o bloqueio da proteção automática e sem falha no buffer de crash.
+- **Limitação:** o compartilhamento interno assina com a chave de teste interno (certificado SHA-256 `C9:E4:F2:…:BE:F3`), diferente da chave de assinatura do app. Quando a revisão da faixa fechada for aprovada, a atualização pela página normal exigirá desinstalar esta cópia (sem dados relevantes; instalação nova).
+- **Não comprovado:** fluxos de Revisões, troco/"Desfazer recebimento" e estados da compra Play contra a homologação; aprovação da Play.
+- **Próximo passo:** fazer login com a conta de teste no S25 e testar esses fluxos contra `pdv-api-homologacao`.
